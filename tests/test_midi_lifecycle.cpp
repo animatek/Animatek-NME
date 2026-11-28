@@ -349,7 +349,6 @@ TEST_CASE("A port that leaves the system disconnects the editor")
     auto synthIn = juce::MidiInput::createNewDevice("NME test synth in", nullptr);
     if (synthOut == nullptr || synthIn == nullptr)
         return;
-    dispatchFor(200);
 
     const auto find = [](const juce::Array<juce::MidiDeviceInfo>& devices, const juce::String& name) {
         for (const auto& d : devices)
@@ -358,8 +357,14 @@ TEST_CASE("A port that leaves the system disconnects the editor")
         return juce::String();
     };
     // Our virtual output is an input to everyone else, and the other way round.
-    const auto inputId = find(juce::MidiInput::getAvailableDevices(), "NME test synth out");
-    const auto outputId = find(juce::MidiOutput::getAvailableDevices(), "NME test synth in");
+    // New ports take a while to be listed: ALSA is quick, CoreMIDI needs ~300 ms.
+    juce::String inputId, outputId;
+    for (int i = 0; i < 20 && (inputId.isEmpty() || outputId.isEmpty()); ++i)
+    {
+        dispatchFor(100);
+        inputId = find(juce::MidiInput::getAvailableDevices(), "NME test synth out");
+        outputId = find(juce::MidiOutput::getAvailableDevices(), "NME test synth in");
+    }
     REQUIRE(inputId.isNotEmpty());
     REQUIRE(outputId.isNotEmpty());
 

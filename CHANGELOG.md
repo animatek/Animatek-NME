@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The vanished-port test passes on macOS** (2026-11-28, Claude). *A port that leaves the system
+  disconnects the editor* waited a fixed 200 ms for its virtual ports to be listed; CoreMIDI takes
+  about 300 ms, so it failed on a Mac (CI only runs Ubuntu). It now polls up to 2 s until both
+  ports show up. 222/222 on macOS, plain and under ASan/UBSan. `tests/test_midi_lifecycle.cpp`.
+
 ## 0.27.0 — 2026-11-16
 
 - **Release notes for 0.27.0** (2026-11-16, Claude): `docs/releases/RELEASE_NOTES_0.27.0.md`, with
