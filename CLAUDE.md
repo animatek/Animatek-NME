@@ -12,11 +12,14 @@ Animatek NME (Nord Modular Editor G1, formerly Nomad2026) reimplements the Nomad
 # Configure (from project root, first time or after CMakeLists.txt changes)
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 
-# Build
-cmake --build build -j$(nproc)
+# Build (macOS has no nproc: the fallback asks sysctl)
+cmake --build build -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 
-# Run
+# Run (Linux)
 ./build/AnimatekNME_artefacts/Debug/AnimatekNME
+
+# Run (macOS: the target is an .app bundle)
+open build/AnimatekNME_artefacts/Debug/AnimatekNME.app
 
 # Run original Java editor (for reference/comparison)
 cd nomad-0-3_2 && ../jdk8u482-b08/bin/java -jar nomad.jar
@@ -31,7 +34,7 @@ cmake --build build --target nme_tests && ctest --test-dir build --output-on-fai
 cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
   -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
-cmake --build build-asan --target nme_tests -j$(nproc)
+cmake --build build-asan --target nme_tests -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
   ctest --test-dir build-asan --output-on-failure
 ```
@@ -68,7 +71,7 @@ built locally (`VERSION=x.y.z bash packaging/build-appimage.sh`) and dropped int
 
 All reverse-engineering docs live in `docs/RESEARCH.md` — protocol spec, patch format, module system, PDL2 grammar, and architecture of the original editor. This is the primary reference for implementation work.
 
-### Key data sources (gitignored, present locally)
+### Key data sources (gitignored, present on the Linux workstation only)
 | Path | Content |
 |------|---------|
 | `nmedit/libs/codecs/midi.pdl2` | Binary spec for MIDI SysEx protocol |
@@ -87,10 +90,34 @@ All reverse-engineering docs live in `docs/RESEARCH.md` — protocol spec, patch
 
 ## Environment Notes
 
+The project is worked on from two machines. Check which one you are on (`uname`) before
+following a path or a tool below.
+
+### Linux workstation
+
 - Filesystem is NTFS at `/mnt/SPEED` — shell scripts need `bash -c` wrappers, no exec bit support
 - The Write tool may produce CRLF line endings on this filesystem — verify with `xxd` when binary-sensitive
 - Fish shell escapes `!` in shebangs — use python or heredocs when generating shell scripts
 - `nmedit/`, `nomad-0-3_2/`, and `jdk8u482-b08/` are gitignored (local reference only)
+
+### macOS
+
+- Checkout at `~/Documents/GitHub/Animatek-NME` (APFS, zsh, LF line endings: none of the
+  Linux notes above apply). AppleClang from the Command Line Tools, CMake from Homebrew.
+- The build makes `AnimatekNME.app`; the binary is in `Contents/MacOS/AnimatekNME`.
+- AppleClang reports ~430 warnings in a full build (sign and precision conversions,
+  missing `override`, hidden overloads). They are not new and not errors.
+- Not on this machine: the reference trees (`nmedit/`, `nomad-0-3_2/`, the JDK), so
+  `/nomad source` and `/nomad run` have nothing to read, and `/mnt/SPEED`, so neither the
+  shared CODE changelog nor `cambios`. Write this repo's `CHANGELOG.md` and report the
+  shared entry as pending for the Linux side; do not create the file or a stand-in here.
+- Git: `origin` is a fork; `upstream` is `animatek/Animatek-NME`, which the account `gh` is
+  signed in with can only read. Push to the fork and open a PR to `upstream`. CI does not
+  run on the fork (Actions off), and on such a PR it waits as `action_required` until a
+  maintainer approves the workflows.
+- CoreMIDI lists a new virtual port only after ~300 ms (ALSA at once): a test that makes
+  virtual ports must poll for them, not wait a fixed time. CI only runs on Ubuntu, so
+  macOS-only failures show up only when the tests are run here.
 
 ## Slash Commands
 
@@ -116,7 +143,8 @@ path to this repo's changelog. Technical detail stays here and is not duplicated
 - **Write entries with `cambios apuntar "<project>" "<what changed, verification, commit>" -a <agent>`**, not by editing the file: it files them under the date and project without rewriting anything or breaking the symlink (`cambios proyectos` lists the names; if the link is already broken, `cambios reparar`). Never `sed -i`, `>` or a whole-file write on it: that is how the symlink broke three times.
 - The path is a **symlink** to the canonical Obsidian note `00 - Sistema/CHANGELOG - CODE.md`.
   Resolve it and edit the target; never replace it with a separate file or start a second copy.
-  If it is unavailable, report the blocker instead of inventing another location.
+  If it is unavailable, report the blocker instead of inventing another location. It is
+  always unavailable on the Mac (see Environment Notes).
 - Write under the local date (Europe/Madrid), newest first, one section per project. Re-read the
   current dated block first and patch only your own entry: several agents write there.
 - Uncommitted work is marked explicitly as `cambio local, sin commit`.
