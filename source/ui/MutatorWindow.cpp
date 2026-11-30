@@ -651,6 +651,10 @@ void MutatorPanel::showBoxMenu(int index)
 
 bool MutatorPanel::keyPressed(const juce::KeyPress& key)
 {
+    // The focused panel gets the key before its window and its global shortcuts.
+    if (onComputerKey && onComputerKey(key))
+        return true;
+
     // Ctrl-modified keys are app-wide shortcuts — let the window forward them
     if (key.getModifiers().isCommandDown())
         return false;

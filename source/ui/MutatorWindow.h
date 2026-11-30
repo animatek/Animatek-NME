@@ -38,6 +38,7 @@ public:
     MutatorPanel();
     ~MutatorPanel() override;
 
+    std::function<bool(const juce::KeyPress&)> onComputerKey;
     std::function<ParamSnapshot()> onCaptureCurrent;
     std::function<ParamSnapshot(GenOp, const ParamSnapshot& mother,
                                 const ParamSnapshot& father,

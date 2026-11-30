@@ -177,6 +177,8 @@ public:
     // File command callback: "new", "open", "save", "close"
     using FileCommandCallback = std::function<void(const juce::String&)>;
     void setFileCommandCallback(FileCommandCallback cb) { fileCommandCallback = std::move(cb); }
+    void setComputerKeyCallback(std::function<bool(const juce::KeyPress&)> cb)
+    { computerKeyCallback = std::move(cb); }
     void setUndoManager(juce::UndoManager* um) { undoManager = um; }
     void setPresetLibrary(ModulePresetLibrary* library) { presetLibrary = library; repaint(); }
 
@@ -478,6 +480,7 @@ private:
     std::function<void()> undoCallback;
     std::function<void()> redoCallback;
     FileCommandCallback fileCommandCallback;
+    std::function<bool(const juce::KeyPress&)> computerKeyCallback;
     juce::UndoManager* undoManager = nullptr;
 
     // Module drop preview
@@ -1000,6 +1003,9 @@ public:
 
     void setFileCommandCallback(PatchCanvas::FileCommandCallback cb)
     { toBothCanvases(&PatchCanvas::setFileCommandCallback, std::move(cb)); }
+
+    void setComputerKeyCallback(std::function<bool(const juce::KeyPress&)> cb)
+    { toBothCanvases(&PatchCanvas::setComputerKeyCallback, std::move(cb)); }
 
     void setUndoManager(juce::UndoManager* um)
     {

@@ -4911,6 +4911,8 @@ void MainComponent::toggleMutatorWindow() {
     mutatorWindow = std::make_unique<MutatorWindow>();
     mutatorWindow->onGlobalKey =
         [this](const juce::KeyPress& k) { return handleFloaterShortcut(k); };
+    mutatorWindow->getPanel().onComputerKey =
+        [this](const juce::KeyPress& k) { return playComputerKey(k); };
     mutatorWindow->onClosed = [this]() {
       PatchCanvas::setMutatorMode(false);
       mainLayout->getHeaderBar().setMutatorOpen(false);
@@ -5075,6 +5077,8 @@ void MainComponent::repaintAllCanvases() {
 // through the `slot == activeSlot` guards below.
 void MainComponent::wireSlotView(int slot) {
   auto& canvas = canvasFor(slot);
+  canvas.setComputerKeyCallback(
+      [this](const juce::KeyPress& key) { return playComputerKey(key); });
 
   auto patch   = [this, slot]() -> Patch* { return slotPatches[slot].get(); };
   auto ctx     = [this, slot]() -> UndoContext* { return slotUndoContexts[slot].get(); };

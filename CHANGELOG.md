@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Prioridad al teclado musical con Caps Lock** (#127). Las teclas de notas y octava
+  llegan al teclado antes que a los atajos del Patch Mutator y del lienzo.
+- **Etiquetas completas en las capas del patch** (#128). Los indicadores de MIDI CC,
+  asignaciones, valores y coste usan la medición de texto de JUCE 8 con margen adicional.
+
 ## 0.27.0 — 2026-11-16
 
 - **Release notes for 0.27.0** (2026-11-16, Claude): `docs/releases/RELEASE_NOTES_0.27.0.md`, with

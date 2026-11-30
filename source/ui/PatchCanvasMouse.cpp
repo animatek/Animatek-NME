@@ -2634,6 +2634,9 @@ void PatchCanvas::mouseUp(const juce::MouseEvent& e)
 
 bool PatchCanvas::keyPressed(const juce::KeyPress& key)
 {
+    if (computerKeyCallback && computerKeyCallback(key))
+        return true;
+
     // Escape drops whatever is hanging off the pointer before it means
     // anything else
     if (key == juce::KeyPress::escapeKey && pendingDrop.active())

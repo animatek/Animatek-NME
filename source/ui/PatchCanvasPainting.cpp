@@ -632,7 +632,7 @@ void PatchCanvas::paintModuleCostBadge(juce::Graphics& g, juce::Rectangle<int> m
     // Wide enough for the longest "name  cost" (about 206px for "Level Multi
     // (Attenuator/Phase Shift)"): at 110px the cost, which comes last, was cut off (#104).
     const float badgeW = juce::jlimit(18.0f, 240.0f,
-                                      g.getCurrentFont().getStringWidthFloat(text) + 10.0f);
+                                      juce::GlyphArrangement::getStringWidth(g.getCurrentFont(), text) + 12.0f);
 
     // Hung from the module's top right; a badge wider than the module would stick
     // out to the left, maybe past the canvas edge, so it starts at the left edge instead.
@@ -662,7 +662,7 @@ void PatchCanvas::paintOverlayBadge(juce::Graphics& g, juce::Rectangle<float> co
     // Measured rather than estimated from the character count: a formatted value
     // ("2.30kHz", "-63.5 dB") is far wider than the "+34" this used to show.
     const float badgeW = juce::jlimit(18.0f, 82.0f,
-                                      g.getCurrentFont().getStringWidthFloat(text) + 10.0f);
+                                      juce::GlyphArrangement::getStringWidth(g.getCurrentFont(), text) + 12.0f);
     float bx = controlBounds.getCentreX() - badgeW * 0.5f;
     float by = controlBounds.getY() - badgeH - 2.0f;
 
