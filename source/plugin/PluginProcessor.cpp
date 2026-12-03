@@ -41,24 +41,62 @@ void NmePluginProcessor::clearSessionHooks()
     restoreHook = nullptr;
 }
 
+juce::MemoryBlock NmePluginProcessor::getSessionBlock() const
+{
+    const juce::ScopedLock lock(sessionLock);
+    return sessionBlock;
+}
+
+void NmePluginProcessor::keepSessionBlock(const juce::MemoryBlock& block)
+{
+    if (isRestorePending())
+        return;
+    const juce::ScopedLock lock(sessionLock);
+    sessionBlock = block;
+}
+
 void NmePluginProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
-    // The editor's patches live in components, which only the message thread may read: a host
-    // that asks from another thread gets the last state seen instead of a race.
-    if (captureHook && juce::MessageManager::getInstance()->isThisTheMessageThread())
+    // The editor's patches live in components, which only the message thread may read. From
+    // there the state is read fresh; a host asking from another thread gets the block the
+    // open editor keeps refreshing (NmePluginEditor's timer), never one older than a moment.
+    if (captureHook && !isRestorePending()
+        && juce::MessageManager::getInstance()->isThisTheMessageThread())
         if (auto block = captureHook(); block.getSize() > 0)   // empty = the editor cannot say yet
-            sessionBlock = std::move(block);
-    destData = sessionBlock;
+            keepSessionBlock(block);
+    destData = getSessionBlock();
 }
 
 void NmePluginProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
     if (data == nullptr || sizeInBytes <= 0)
         return;
-    sessionBlock.replaceAll(data, static_cast<size_t>(sizeInBytes));
-    // An editor already open takes it now; one opened later reads it as it starts.
-    if (restoreHook)
-        restoreHook(sessionBlock);
+    juce::MemoryBlock block(data, static_cast<size_t>(sizeInBytes));
+    {
+        const juce::ScopedLock lock(sessionLock);
+        sessionBlock = block;
+    }
+
+    // An editor already open takes it now; one opened later reads it as it starts. The editor
+    // is JUCE components, so the restore always runs on the message thread: a host calling
+    // from a worker thread has it handed over, with a copy of the block.
+    if (juce::MessageManager::getInstance()->isThisTheMessageThread())
+    {
+        if (restoreHook)
+            restoreHook(block);
+        return;
+    }
+
+    ++pendingRestores;
+    std::weak_ptr<bool> token = alive;
+    juce::MessageManager::callAsync([this, token, block]()
+    {
+        if (token.expired())
+            return;
+        if (restoreHook)
+            restoreHook(block);
+        --pendingRestores;
+    });
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

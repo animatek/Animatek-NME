@@ -6,6 +6,38 @@
   llegan al teclado antes que a los atajos del Patch Mutator y del lienzo.
 - **Etiquetas completas en las capas del patch** (#128). Los indicadores de MIDI CC,
   asignaciones, valores y coste usan la medición de texto de JUCE 8 con margen adicional.
+- **Revisión de Codex (`reviewCODEX.md`) resuelta** (2026-12-03, Claude). Compilan la app, el
+  plugin (VST3/CLAP) y los tests, que pasan normales y con ASan/UBSan; sin probar aún en un DAW
+  ni con un G1 físico.
+  - **Guardar en banco no se queda armado tras una carga rechazada.** Un patch con módulos de
+    G1-Mods en un sinte sin ese OS se rechaza antes de nada, con aviso; y una carga rechazada
+    retira lo que tenía que seguirla, para que la siguiente (New Patch) no escriba un patch
+    distinto en esa posición del banco. `MainComponent::storeSlotPatchToBank`, `ConnectionManager::startUpload`.
+  - **Plugin y estado del proyecto (#94).** El editor abierto refresca cada 2 s la copia del
+    estado que guarda el procesador, así un DAW que la pide desde otro hilo no guarda una vieja
+    o vacía; la copia va bajo lock. Una restauración que llega desde otro hilo se pasa al hilo de
+    mensajes con una copia del bloque, y mientras espera no se pisa con el estado viejo.
+    `PluginProcessor.*`, `PluginEditor.*`.
+  - **Restaurar una sesión vacía las ranuras que no trae**, en vez de dejar el patch anterior para
+    que el siguiente guardado lo meta en el proyecto; las ranuras con solo un «Init Patch» vacío
+    no se guardan. `MainComponent::restoreSessionState`, `isBlankSessionSlot`.
+  - **Sobrescribir un `.pch` sin snapshots borra su `.var` viejo**, que si no volvía con el
+    archivo y movía otros módulos. `saveSlotPatchToFile`.
+  - **Los valores de Morph de los snapshots cuentan para guardar los extras**: recapturar A o B
+    cambiando solo un Morph ya se guarda. La huella de cada snapshot es un hash de todas sus
+    entradas (sección, módulo, parámetro, valor) y de los cuatro Morph. `extrasRevision`.
+  - **Borrar desde el navegador ya no borra para siempre en silencio**: si la papelera no acepta
+    el `.pch` o su `.var`, pregunta antes de borrarlos definitivamente. `PresetBrowserWindow.*`.
+  - **El fin de nota del teclado del ordenador va al sinte que recibió el inicio**, aunque se
+    cambie de sinte con la tecla pulsada; y **las notas se sueltan al perder la aplicación el
+    foco** (X11 no avisa de la tecla soltada en otra ventana). `MainComponent.cpp`, `KeyboardFloaterWindow.cpp`.
+  - **Caps Lock en Linux se lee del servidor X** (estado lógico, `XQueryPointer` con libX11
+    abierta en tiempo de ejecución), con los LED de `/sys/class/leds` solo si no hay X: las
+    sesiones virtuales o remotas no tienen LED. `CapsLock.cpp`.
+  - **Shift+Z vuelve a restablecer el zoom** con Caps Lock activado; Z sola baja la octava.
+  - **El parche de ALSA de JUCE limita el SysEx sin terminar** a 1 MB, lo descarta si llega otro
+    byte de estado (salvo tiempo real) y al desconectarse el emisor del puerto. CMake reaplica el
+    parche nuevo sobre un JUCE con el viejo. `packaging/patches/juce-alsa-sysex-reassembly.patch`.
 
 ## 0.27.0 — 2026-11-16
 

@@ -104,6 +104,9 @@ bool KeyboardFloaterPanel::playComputerKey(const juce::KeyPress& key)
 
     if (offset == ComputerKeys::octaveDown || offset == ComputerKeys::octaveUp)
     {
+        // Shift+Z is Reset Zoom: only the bare key shifts the octave.
+        if (mods.isShiftDown())
+            return false;
         shiftOctave(offset == ComputerKeys::octaveUp ? 12 : -12);
         return true;
     }
@@ -125,9 +128,12 @@ bool KeyboardFloaterPanel::playComputerKey(const juce::KeyPress& key)
 
 void KeyboardFloaterPanel::releaseLiftedComputerKeys()
 {
+    // A key let go in another application never reaches JUCE, which goes on reporting it down
+    // until NME has the focus again: with the focus gone, every computer key is let go now.
+    const bool focused = juce::Process::isForegroundProcess();
     for (auto it = computerKeys.begin(); it != computerKeys.end();)
     {
-        if (juce::KeyPress::isKeyCurrentlyDown(it->first))
+        if (focused && juce::KeyPress::isKeyCurrentlyDown(it->first))
         {
             ++it;
             continue;

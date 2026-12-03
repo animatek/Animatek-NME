@@ -3323,6 +3323,15 @@ bool MainComponent::storeSlotPatchToBank(int slot, int bankSection, int position
     return false;
   }
 
+  // A patch this synth's OS cannot take (G1-Mods modules without the G1-Mods OS) is refused
+  // before anything is armed: the store waits on the upload's ACK, and a refused upload left
+  // it waiting for the next one, whatever patch that turned out to be.
+  if (const auto refused = synthHub.forSlot(slot).firstModuleRefused(*slotPatches[slot]);
+      refused.isNotEmpty()) {
+    error = "This synth cannot take " + refused + ": it needs an OS with G1-Mods";
+    return false;
+  }
+
   // Upload the editor patch to the synth slot first so the bank stores exactly
   // this patch, then send the store once the synth ACKs the upload.
   juce::Component::SafePointer<MainComponent> safeThis(this);
@@ -3350,8 +3359,13 @@ bool MainComponent::saveSlotPatchToFile(int slot, const juce::File &file) {
     for (auto& mod : slotPatches[slot]->getContainer(sec).getModules())
       if (mod && mod->isExcludedFromMutation())
         vars.mutationExcluded.emplace_back(sec, mod->getContainerIndex());
+  const auto varFile = file.withFileExtension("var");
   if (vars.anyFilled() || !vars.mutationExcluded.empty() || vars.hasMorphAB())
-    saveVarFile(vars, file.withFileExtension("var"));
+    saveVarFile(vars, varFile);
+  else if (varFile.existsAsFile())
+    // Overwriting a patch that had snapshots with one that has none: the old sidecar would
+    // come back with the file and drive modules that are not the ones it captured.
+    varFile.deleteFile();
 
   return true;
 }
@@ -4341,7 +4355,7 @@ juce::MemoryBlock MainComponent::captureSessionState() {
     return state.toBlock();
 
   for (int slot = 0; slot < numSlots; ++slot) {
-    if (slotPatches[slot] == nullptr)
+    if (slotPatches[slot] == nullptr || isBlankSessionSlot(slot))
       continue;
     flushExtras(slot);   // comments typed a moment ago are not in the patch yet
     const auto file = dir.getChildFile("slot" + juce::String(slot) + ".pch");
@@ -4363,13 +4377,34 @@ juce::MemoryBlock MainComponent::captureSessionState() {
 
 void MainComponent::restoreSessionState(const juce::MemoryBlock& block) {
   SessionState state;
-  if (!SessionState::fromBlock(block.getData(), block.getSize(), state) || state.slots.empty())
+  if (!SessionState::fromBlock(block.getData(), block.getSize(), state))
     return;
 
   const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory)
                        .getNonexistentChildFile("nme-session", {}, false);
   if (!dir.createDirectory().wasOk())
     return;
+
+  // The project is the whole editor: a slot it does not name was empty when it was saved, so
+  // whatever this instance holds there now goes. Left alone, the next save would put it in a
+  // project it never belonged to. An empty session (an instance saved before anything was
+  // opened) empties every slot.
+  bool inSession[numSlots] = {};
+  for (const auto& s : state.slots)
+    if (s.slot >= 0 && s.slot < numSlots)
+      inSession[s.slot] = true;
+  // Named as a new patch is, since a .pch takes its name from the file.
+  const auto blank = dir.getChildFile("blank").getChildFile(Patch().getName() + ".pch");
+  for (int slot = 0; slot < numSlots; ++slot) {
+    if (inSession[slot] || slotPatches[slot] == nullptr || isBlankSessionSlot(slot))
+      continue;
+    if (!blank.existsAsFile()
+        && (!blank.getParentDirectory().createDirectory().wasOk()
+            || !PchFileIO(moduleDescs).writeFile(Patch(), blank)))
+      break;
+    loadPatchFromFile(blank, slot, /*localOnly=*/true);
+    slotPatchFiles[slot] = juce::File();
+  }
 
   int restored = 0;
   for (const auto& s : state.slots) {
@@ -4396,6 +4431,17 @@ void MainComponent::restoreSessionState(const juce::MemoryBlock& block) {
     mainLayout->getStatusBar().showMessage(
         "Restored " + juce::String(restored) + (restored == 1 ? " patch" : " patches")
             + " from the project (editor only: nothing was sent to the synth)", 6000);
+}
+
+// A slot holding nothing but a fresh "Init Patch" (or one a restore emptied) is not part of a
+// project: saving it would only bring back an empty window.
+bool MainComponent::isBlankSessionSlot(int slot) const {
+  const auto* patch = slotPatches[slot].get();
+  if (patch == nullptr)
+    return true;
+  return patch->getContainer(0).getModules().empty() && patch->getContainer(1).getModules().empty()
+         && patch->getName() == Patch().getName() && patch->getComments().empty()
+         && patch->patchNotes.isEmpty();
 }
 
 // Zoom of the whole interface (#105). Only the standalone app owns the desktop:
@@ -4810,11 +4856,20 @@ void MainComponent::ensureKeyboardFloater() {
     keyboardFloaterWindow->onGlobalKey =
         [this](const juce::KeyPress& k) { return handleFloaterShortcut(k); };
 
+    // The release goes to the synth that took the note, not to the one on screen when the
+    // key comes up: switching synths with a key held left the first one sounding.
     keyboardFloaterWindow->onNoteOn = [this](int note, int velocity) {
-      synthHub.active().sendNoteOn(note, velocity);
+      if (note < 0 || note > 127) return;
+      const int synth = synthHub.activeSynth();
+      keyboardNoteSynth[static_cast<size_t>(note)] = synth;
+      synthHub.synth(synth).sendNoteOn(note, velocity);
     };
     keyboardFloaterWindow->onNoteOff = [this](int note) {
-      synthHub.active().sendNoteOff(note);
+      if (note < 0 || note > 127) return;
+      auto& owner = keyboardNoteSynth[static_cast<size_t>(note)];
+      const int synth = owner >= 0 ? owner : synthHub.activeSynth();
+      owner = -1;
+      synthHub.synth(synth).sendNoteOff(note);
     };
     keyboardFloaterWindow->onOctaveChanged = [this](const juce::String& c) {
       if (mainLayout)
@@ -6355,6 +6410,23 @@ void MainComponent::bindExtrasFromPatch(int slot) {
   flushExtras(slot);
 }
 
+// One snapshot as a short string: filled, size, and a hash of every entry (where it is as
+// well as its value) and of the four Morph values, which a capture changes on their own.
+static juce::String snapshotDigest(const ParamSnapshot& snap) {
+  juce::uint64 h = 1469598103934665603ull;   // FNV-1a
+  auto mix = [&h](int v) {
+    h ^= static_cast<juce::uint64>(static_cast<juce::uint32>(v));
+    h *= 1099511628211ull;
+  };
+  for (const auto& e : snap.entries) {
+    mix(e.section); mix(e.moduleId); mix(e.paramId); mix(e.value);
+  }
+  for (int m : snap.morphValues)
+    mix(m);
+  return juce::String(snap.filled ? 1 : 0) + ":" + juce::String(static_cast<int>(snap.entries.size()))
+         + ":" + juce::String::toHexString(static_cast<juce::int64>(h));
+}
+
 juce::int64 MainComponent::extrasRevision(int slot) const {
   if (slot < 0 || slot >= numSlots || !slotPatches[slot]) return 0;
 
@@ -6375,24 +6447,14 @@ juce::int64 MainComponent::extrasRevision(int slot) const {
   summary << "active:" << vars.activeIndex << "\n";
   for (int i = 0; i < PatchVariations::kNumSlots; ++i) {
     const auto& s = vars.slots[i];
-    summary << "v" << i << ":" << (s.filled ? 1 : 0) << ":"
-            << static_cast<int>(s.entries.size());
     // Values as well, so capturing a variation or letting the live write-through
-    // change one is noticed. Summed rather than listed: this runs on a timer.
-    juce::int64 sum = 0;
-    for (const auto& e : s.entries)
-      sum += static_cast<juce::int64>(e.value) * (e.paramId + 1);
-    summary << ":" << juce::String(sum) << "\n";
+    // change one is noticed. Hashed rather than listed: this runs on a timer.
+    summary << "v" << i << ":" << snapshotDigest(s) << "\n";
   }
   // The A-B Snapshot (#119): its ends, the control driving it, and where the
   // fader was left. Moving the fader is a change worth keeping too.
-  for (const auto* end : { &vars.morphA, &vars.morphB }) {
-    juce::int64 sum = 0;
-    for (const auto& e : end->entries)
-      sum += static_cast<juce::int64>(e.value) * (e.paramId + 1);
-    summary << "ab:" << (end->filled ? 1 : 0) << ":" << static_cast<int>(end->entries.size())
-            << ":" << juce::String(sum) << "\n";
-  }
+  for (const auto* end : { &vars.morphA, &vars.morphB })
+    summary << "ab:" << snapshotDigest(*end) << "\n";
   {
     const auto& f = vars.morphFader;
     summary << "abf:" << f.section << ":" << f.module << ":" << f.param << ":" << f.knobIndex

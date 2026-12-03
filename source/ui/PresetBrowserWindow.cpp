@@ -754,12 +754,51 @@ void DiskPresetBrowserPanel::deleteEntryFromDisk(const juce::File& file)
         {
             if (button != 1 || safeThis == nullptr)
                 return;
-            const bool ok = file.moveToTrash() || file.deleteFile();
-            if (ok && hasSidecar && !sidecar.moveToTrash())
-                sidecar.deleteFile();
-            if (!ok)
-                juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Delete from disk",
-                                                       "Could not delete " + file.getFullPathName());
+            // The dialog promised the trash. What the trash will not take (no permission,
+            // a disk without one) is not quietly deleted for good: that is asked again.
+            juce::Array<juce::File> refused;
+            if (!file.moveToTrash())
+                refused.add(file);
+            if (hasSidecar && !sidecar.moveToTrash())
+                refused.add(sidecar);
+            if (refused.isEmpty())
+            {
+                safeThis->refresh();
+                return;
+            }
+            safeThis->deletePermanentlyAfterAsking(refused);
+        });
+}
+
+void DiskPresetBrowserPanel::deletePermanentlyAfterAsking(const juce::Array<juce::File>& files)
+{
+    juce::String names;
+    for (const auto& f : files)
+        names << "\n" << f.getFileName();
+    juce::Component::SafePointer<DiskPresetBrowserPanel> safeThis(this);
+    juce::AlertWindow::showAsync(
+        juce::MessageBoxOptions()
+            .withIconType(juce::MessageBoxIconType::WarningIcon)
+            .withTitle("Delete from disk")
+            .withMessage("The trash did not take:" + names
+                         + "\n\nDelete permanently instead? This cannot be undone.")
+            .withButton("Delete permanently")
+            .withButton("Cancel")
+            .withAssociatedComponent(this),
+        [safeThis, files](int button)
+        {
+            if (safeThis == nullptr)
+                return;
+            if (button == 1)
+            {
+                juce::String failed;
+                for (const auto& f : files)
+                    if (!f.deleteFile())
+                        failed << "\n" << f.getFullPathName();
+                if (failed.isNotEmpty())
+                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                                                           "Delete from disk", "Could not delete:" + failed);
+            }
             safeThis->refresh();
         });
 }

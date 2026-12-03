@@ -1,7 +1,9 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <atomic>
 #include <functional>
+#include <memory>
 
 class NmePluginProcessor : public juce::AudioProcessor
 {
@@ -40,12 +42,20 @@ public:
     void setSessionHooks(std::function<juce::MemoryBlock()> capture,
                          std::function<void(const juce::MemoryBlock&)> restore);
     void clearSessionHooks();
-    const juce::MemoryBlock& getSessionBlock() const { return sessionBlock; }
-    void keepSessionBlock(const juce::MemoryBlock& block) { sessionBlock = block; }
+    // The block is read by the host from any thread, so these copy it under a lock.
+    juce::MemoryBlock getSessionBlock() const;
+    // Kept unless a restore the host sent is still on its way to the editor: the editor's
+    // state is then the one the project is replacing, not the one to save.
+    void keepSessionBlock(const juce::MemoryBlock& block);
+    bool isRestorePending() const { return pendingRestores.load() > 0; }
 
 private:
     juce::ApplicationProperties appProperties;
+    mutable juce::CriticalSection sessionLock;
     juce::MemoryBlock sessionBlock;
+    std::atomic<int> pendingRestores { 0 };
+    // Lets a restore queued for the message thread see that the processor is gone.
+    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
     std::function<juce::MemoryBlock()> captureHook;
     std::function<void(const juce::MemoryBlock&)> restoreHook;
 

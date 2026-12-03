@@ -999,6 +999,10 @@ void ConnectionManager::startUpload(int slot, const Patch& patch, int bankSectio
             refusedCallback(slot, refused);
         if (toBank)
             notifyBankUploadResult(false);   // told it failed, not left waiting
+        else
+            // Whatever was to follow this upload (a store to the bank) belongs to it: kept,
+            // the next upload to complete, of another patch, would have run it.
+            uploadCompleteCallback = nullptr;
         return;
     }
 

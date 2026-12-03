@@ -35,10 +35,15 @@ endif()
 # git status; a dirty submodule ("m JUCE") is the expected, correct state.
 if(UNIX AND NOT APPLE)
     execute_process(
-        COMMAND grep -q sysexAccumulators
+        COMMAND grep -q maxSysexAccumulation
                 ${CMAKE_CURRENT_SOURCE_DIR}/JUCE/modules/juce_audio_devices/native/juce_Midi_linux.cpp
         RESULT_VARIABLE NME_JUCE_PATCH_MISSING)
     if(NME_JUCE_PATCH_MISSING)
+        # An older version of the patch (no size limit) is taken off first: the file is
+        # the only one the patch touches, so it goes back to JUCE's own and is patched again.
+        execute_process(
+            COMMAND git checkout -- modules/juce_audio_devices/native/juce_Midi_linux.cpp
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/JUCE)
         execute_process(
             COMMAND git apply ${CMAKE_CURRENT_SOURCE_DIR}/packaging/patches/juce-alsa-sysex-reassembly.patch
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/JUCE

@@ -34,10 +34,13 @@ NmePluginEditor::NmePluginEditor(NmePluginProcessor& processor)
     // Default plugin window size
     setSize(1280, 800);
     setResizable(true, true);
+
+    startTimer(2000);
 }
 
 NmePluginEditor::~NmePluginEditor()
 {
+    stopTimer();
     // What the editor holds is kept for the project before it goes: the host may save after
     // the window is closed, and a window opened again starts from it.
     if (!restorePending)
@@ -47,6 +50,14 @@ NmePluginEditor::~NmePluginEditor()
     // Destroy MainComponent before the editor's Component base class destructor
     // runs — prevents dangling child-component and async callback crashes.
     mainComponent.reset();
+}
+
+void NmePluginEditor::timerCallback()
+{
+    if (restorePending || nmeProcessor.isRestorePending() || mainComponent == nullptr)
+        return;
+    if (auto block = mainComponent->captureSessionState(); block.getSize() > 0)
+        nmeProcessor.keepSessionBlock(block);
 }
 
 void NmePluginEditor::resized()

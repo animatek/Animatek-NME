@@ -1,8 +1,19 @@
 diff --git a/modules/juce_audio_devices/native/juce_Midi_linux.cpp b/modules/juce_audio_devices/native/juce_Midi_linux.cpp
-index 058e0c65cc..895a934bfb 100644
+index 058e0c65cc..3c880b53a6 100644
 --- a/modules/juce_audio_devices/native/juce_Midi_linux.cpp
 +++ b/modules/juce_audio_devices/native/juce_Midi_linux.cpp
-@@ -197,12 +197,42 @@ struct AlsaMidiHelpers
+@@ -174,6 +174,10 @@ struct AlsaMidiHelpers
+                 if (seqEvent->type == SND_SEQ_EVENT_PORT_EXIT)
+                     portExit.portExit (seqEvent->data.addr);
+ 
++                // A port that lost its sender drops the half message it was gathering.
++                if (seqEvent->type == SND_SEQ_EVENT_PORT_UNSUBSCRIBED)
++                    sysexAccumulators.erase (seqEvent->data.connect.dest.port);
++
+                 return;
+             }
+ 
+@@ -197,12 +201,54 @@ struct AlsaMidiHelpers
                  return;
              }
  
@@ -21,6 +32,13 @@ index 058e0c65cc..895a934bfb 100644
 +                    if (firstByte == 0xf0)
 +                        pending.clear();
 +
++                    // A SysEx that never ends is dropped rather than gathered without limit.
++                    if (pending.size() + (size_t) numBytes > maxSysexAccumulation)
++                    {
++                        std::vector<std::byte>().swap (pending);
++                        return;
++                    }
++
 +                    pending.insert (pending.end(), buffer.data(), buffer.data() + numBytes);
 +
 +                    if (lastByte == 0xf7)
@@ -33,6 +51,10 @@ index 058e0c65cc..895a934bfb 100644
 +
 +                    return;
 +                }
++
++                // Any other status byte but real-time ends an unfinished SysEx (MIDI 1.0).
++                if (! pending.empty() && firstByte >= 0x80 && firstByte < 0xf8)
++                    std::vector<std::byte>().swap (pending);
 +            }
 +
              const Span bytes (buffer.data(), (size_t) numBytes);
@@ -41,6 +63,7 @@ index 058e0c65cc..895a934bfb 100644
          }
  
          static constexpr auto maxEventSize = 16 * 1024;
++        static constexpr size_t maxSysexAccumulation = 1024 * 1024;
 +        std::map<int, std::vector<std::byte>> sysexAccumulators;
          snd_seq_t* seqHandle = nullptr;
          int queueId = seqHandle != nullptr ? snd_seq_alloc_queue (seqHandle) : -1;

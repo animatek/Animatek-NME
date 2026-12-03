@@ -110,6 +110,7 @@ private:
     // The right-click menu on a row: show it in the file manager, or delete it (with a question first).
     void showRowMenu(int row);
     void deleteEntryFromDisk(const juce::File& file);
+    void deletePermanentlyAfterAsking(const juce::Array<juce::File>& files);
     void returnKeyPressed(int lastRowSelected) override;
     void selectedRowsChanged(int lastRowSelected) override;
     juce::var getDragSourceDescription(const juce::SparseSet<int>& selectedRows) override;

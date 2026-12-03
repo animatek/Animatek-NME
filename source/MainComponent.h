@@ -65,6 +65,7 @@ public:
     // reason to overwrite what is on a real G1.
     juce::MemoryBlock captureSessionState();
     void restoreSessionState(const juce::MemoryBlock& block);
+    bool isBlankSessionSlot(int slot) const;
 
     // Small slot-indexed accessors for McpRequestHandler (source/mcp/), which
     // needs to reach a specific slot's model/undo state without duplicating
@@ -466,6 +467,7 @@ private:
     bool communityBusy = false;
     juce::String communityStatus;
     std::unique_ptr<KeyboardFloaterWindow> keyboardFloaterWindow;
+    std::array<int, 128> keyboardNoteSynth = [] { std::array<int, 128> a{}; a.fill(-1); return a; }();   // synth each held note went to
     std::unique_ptr<PatchNotesFloaterWindow> patchNotesFloaterWindow;
     std::unique_ptr<MutatorWindow> mutatorWindow;
     std::unique_ptr<SysexMonitorWindow> sysexMonitorWindow;
