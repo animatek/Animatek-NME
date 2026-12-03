@@ -1,4 +1,5 @@
 #include "PatchCanvasComponent.h"
+#include "ShortcutTable.h"
 #include "../model/ModulePlacement.h"
 #include "../format/ValueFormatters.h"
 #include <cmath>
@@ -97,19 +98,19 @@ bool PatchCanvas::handleOverlayKey(const juce::KeyPress& key, juce::Component& r
         return true;
     };
 
-    if (key == juce::KeyPress::F5Key) return toggle(OverlayMode::Values);
-
-    if (key == juce::KeyPress::F7Key) return toggle(OverlayMode::MorphGroups);
-    if (key == juce::KeyPress::F8Key) return toggle(OverlayMode::Knobs);
-    if (key == juce::KeyPress::F9Key) return toggle(OverlayMode::MidiCtrls);
-    // Not one of the original's keys: it has no whole-patch cost readout, only
-    // the per-module answer on a double-click. Worth having when you are hunting
-    // for what to cut in a patch that is over budget. It moved from F10, which
-    // Windows and some Linux desktops reserve for the menu bar; F10 stays as a
-    // quiet alias.
-    if (key == juce::KeyPress::F3Key || key == juce::KeyPress::F10Key)
-        return toggle(OverlayMode::ModuleCosts);
-
+    using Shortcuts::Action;
+    // F3 has no counterpart in the original: it has no whole-patch cost readout, only the
+    // per-module answer on a double-click. Worth having when you are hunting for what to cut
+    // in a patch that is over budget.
+    static const std::pair<Action, OverlayMode> overlays[] = {
+        { Action::OverlayValues, OverlayMode::Values },   { Action::OverlayMorphGroups, OverlayMode::MorphGroups },
+        { Action::OverlayKnobs, OverlayMode::Knobs },     { Action::OverlayMidiCtrls, OverlayMode::MidiCtrls },
+        { Action::OverlayModuleCosts, OverlayMode::ModuleCosts },
+    };
+    const auto action = Shortcuts::match(key, Shortcuts::Scope::Editor);
+    for (const auto& [a, mode] : overlays)
+        if (a == action)
+            return toggle(mode);
     return false;
 }
 

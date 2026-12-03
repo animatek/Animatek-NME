@@ -1,4 +1,5 @@
 #include "PatchCanvasComponent.h"
+#include "ShortcutTable.h"
 #include "QuickAddPopup.h"
 #include "KnobDrag.h"
 #include "KnobMenu.h"
@@ -2637,6 +2638,11 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     if (computerKeyCallback && computerKeyCallback(key))
         return true;
 
+    // The keys of the actions are in ui/ShortcutTable (#110). Escape, Enter, the arrows and the
+    // + / - steps are fixed and tested for here, as they depend on what is going on.
+    using Shortcuts::Action;
+    const auto action = Shortcuts::match(key, Shortcuts::Scope::Editor);
+
     // Escape drops whatever is hanging off the pointer before it means
     // anything else
     if (key == juce::KeyPress::escapeKey && pendingDrop.active())
@@ -2646,7 +2652,7 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     }
 
     // Delete / Backspace → delete selection
-    if (key == juce::KeyPress::deleteKey || key == juce::KeyPress::backspaceKey)
+    if (action == Action::DeleteSelection)
     {
         // Modules and a selected text note alike: deleteSelection takes both.
         if (hasSelection())
@@ -2664,7 +2670,7 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     }
 
     // Ctrl+A → select all modules in this section
-    if (key == juce::KeyPress('a', juce::ModifierKeys::commandModifier, 0))
+    if (action == Action::SelectAll)
     {
         if (patch != nullptr)
         {
@@ -2739,13 +2745,13 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     }
 
     // Ctrl+C → copy. A selected text note copies like a module.
-    if (key == juce::KeyPress('c', juce::ModifierKeys::commandModifier, 0))
+    if (action == Action::Copy)
     {
         if (hasSelection()) { copySelectionToClipboard(); return true; }
     }
 
     // Ctrl+X → cut (copy + delete)
-    if (key == juce::KeyPress('x', juce::ModifierKeys::commandModifier, 0))
+    if (action == Action::Cut)
     {
         if (hasSelection())
         {
@@ -2757,7 +2763,7 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
 
     // Ctrl+V → hang the copied modules off the pointer, to be dropped by the
     // click that follows
-    if (key == juce::KeyPress('v', juce::ModifierKeys::commandModifier, 0))
+    if (action == Action::Paste)
     {
         if (canPaste())
         {
@@ -2767,7 +2773,7 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     }
 
     // Ctrl+D → duplicate with cables
-    if (key == juce::KeyPress('d', juce::ModifierKeys::commandModifier, 0))
+    if (action == Action::Duplicate)
     {
         if (hasSelection()) { duplicateSelection(true); return true; }
     }
@@ -2792,72 +2798,42 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
         return true;
     }
 
-    // Ctrl+R → randomize (simple), Ctrl+Shift+R → randomize (gaussian)
-    if (key == juce::KeyPress('r', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0))
-    {
-        if (fileCommandCallback) { fileCommandCallback("randomizeGaussian"); return true; }
-    }
-    if (key == juce::KeyPress('r', juce::ModifierKeys::commandModifier, 0))
-    {
-        if (fileCommandCallback) { fileCommandCallback("randomize"); return true; }
-    }
+    // Randomize (simple / gaussian), undo and redo
+    if (action == Action::RandomizeGaussian && fileCommandCallback)
+        { fileCommandCallback("randomizeGaussian"); return true; }
+    if (action == Action::Randomize && fileCommandCallback)
+        { fileCommandCallback("randomize"); return true; }
+    if (action == Action::Undo && undoCallback)
+        { undoCallback(); return true; }
+    if (action == Action::Redo && redoCallback)
+        { redoCallback(); return true; }
 
-    // Ctrl+Z → undo
-    if (key == juce::KeyPress('z', juce::ModifierKeys::commandModifier, 0))
-    {
-        if (undoCallback) { undoCallback(); return true; }
-    }
-
-    // Ctrl+Shift+Z → redo
-    if (key == juce::KeyPress('z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0))
-    {
-        if (redoCallback) { redoCallback(); return true; }
-    }
-
-    // Ctrl+Y → redo (alternative)
-    if (key == juce::KeyPress('y', juce::ModifierKeys::commandModifier, 0))
-    {
-        if (redoCallback) { redoCallback(); return true; }
-    }
-
-    // File commands and slot switching
+    // File commands, slot switching and the floaters: the ones that name a patch act on this
+    // canvas's slot (MainComponent::handleSlotFileCommand)
     if (fileCommandCallback)
     {
-        if (key == juce::KeyPress('s', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0))
-            { fileCommandCallback("saveAs"); return true; }
-        if (key == juce::KeyPress('n', juce::ModifierKeys::commandModifier, 0))
-            { fileCommandCallback("new"); return true; }
-        if (key == juce::KeyPress('o', juce::ModifierKeys::commandModifier, 0))
-            { fileCommandCallback("open"); return true; }
-        if (key == juce::KeyPress('s', juce::ModifierKeys::commandModifier, 0))
-            { fileCommandCallback("save"); return true; }
-        if (key == juce::KeyPress('p', juce::ModifierKeys::commandModifier, 0))
-            { fileCommandCallback("patchSettings"); return true; }
-        if (key == juce::KeyPress('g', juce::ModifierKeys::commandModifier, 0))
-            { fileCommandCallback("synthSettings"); return true; }
-        if (key == juce::KeyPress('b', juce::ModifierKeys::commandModifier, 0))
-            { fileCommandCallback("presetBrowser"); return true; }
-
-        // Ctrl+1..4 → slot A..D; Ctrl+5..8 → floaters (Knob/Keyboard/Notes/Mutator)
-        if (key.getModifiers().isCommandDown() && !key.getModifiers().isShiftDown())
+        static const std::pair<Action, const char*> commands[] = {
+            { Action::SaveAs, "saveAs" },     { Action::NewPatch, "new" },   { Action::OpenPatch, "open" },
+            { Action::Save, "save" },         { Action::PatchSettings, "patchSettings" },
+            { Action::SynthSettings, "synthSettings" }, { Action::PresetBrowser, "presetBrowser" },
+            { Action::SlotA, "slot0" },       { Action::SlotB, "slot1" },
+            { Action::SlotC, "slot2" },       { Action::SlotD, "slot3" },
+            { Action::KnobFloater, "floater0" }, { Action::KeyboardFloater, "floater1" },
+            { Action::PatchNotes, "floater2" },  { Action::PatchMutator, "floater3" },
+        };
+        const char* command = nullptr;
+        for (const auto& [a, name] : commands)
+            if (a == action)
+                command = name;
+        if (command != nullptr)
         {
-            int code = key.getKeyCode();
-            if (code == 127) code = '8';  // X11 legacy: Ctrl+8 arrives as DEL (0x7F)
-            if (code >= '1' && code <= '4')
-            {
-                fileCommandCallback("slot" + juce::String(code - '1'));
-                return true;
-            }
-            if (code >= '5' && code <= '8')
-            {
-                fileCommandCallback("floater" + juce::String(code - '5'));
-                return true;
-            }
+            fileCommandCallback(command);
+            return true;
         }
     }
 
     // F1 → show help popup for the selected/hovered module
-    if (key == juce::KeyPress::F1Key)
+    if (action == Action::ModuleHelp)
     {
         // Prefer the module under the mouse cursor, fall back to last selected
         Module* target = nullptr;
@@ -2927,18 +2903,15 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     };
 
     // Ctrl++ → Zoom In, Ctrl+- → Zoom Out
-    if (key.getModifiers().isCommandDown())
+    if (action == Action::ZoomIn)
     {
-        if (isPlusKey(key.getKeyCode()))
-        {
-            setZoomLevel(zoomLevel + zoomStep);
-            return true;
-        }
-        if (isMinusKey(key.getKeyCode()))
-        {
-            setZoomLevel(zoomLevel - zoomStep);
-            return true;
-        }
+        setZoomLevel(zoomLevel + zoomStep);
+        return true;
+    }
+    if (action == Action::ZoomOut)
+    {
+        setZoomLevel(zoomLevel - zoomStep);
+        return true;
     }
 
     // + / - → step the control the pointer is over (issue #66). The same target
@@ -2963,21 +2936,21 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     }
 
     // Shift+Z → always reset zoom to 100%
-    if (key == juce::KeyPress('z', juce::ModifierKeys::shiftModifier, 0))
+    if (action == Action::ResetZoom)
     {
         resetZoom();
         return true;
     }
 
     // Z → zoom to the selection; Z again goes back to where it was. Nothing selected: reset to 100%
-    if (key.getTextCharacter() == 'z' && !key.getModifiers().isCommandDown())
+    if (action == Action::ZoomToSelection)
     {
         toggleZoomToSelection();
         return true;
     }
 
     // S → shake cables (matches the View menu hint)
-    if (key.getTextCharacter() == 's' && !key.getModifiers().isAnyModifierKeyDown())
+    if (action == Action::ShakeCables)
     {
         shakeCables();
         return true;

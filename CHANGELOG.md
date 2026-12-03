@@ -6,6 +6,19 @@
   llegan al teclado antes que a los atajos del Patch Mutator y del lienzo.
 - **Etiquetas completas en las capas del patch** (#128). Los indicadores de MIDI CC,
   asignaciones, valores y coste usan la medición de texto de JUCE 8 con margen adicional.
+- **Los atajos de teclado, en una tabla** (2026-12-03, Claude; #110, fase 1). Cada atajo es una
+  acción con nombre, tecla por defecto, grupo y texto en `source/ui/ShortcutTable.cpp`. Los
+  manejadores (`MainComponent::keyPressed`, `handleFloaterShortcut`, el lienzo, los overlays F3-F10
+  y el Patch Mutator) preguntan a la tabla qué acción es la tecla y ejecutan solo las que ya
+  ejecutaban; la ventana Keyboard Shortcuts y los textos de los menús salen de la misma tabla. Las
+  rarezas de X11 (Ctrl+8 como DEL, Ctrl+Shift+1 como «!», el menos del teclado numérico) se leen
+  allí. Esc, Enter, flechas, +/- y los gestos son filas fijas, solo documentación; ninguna acción
+  queda sin tecla. Nada cambia en pantalla: las 70 filas de la ventana salieron idénticas a la
+  lista anterior. Diferencias mínimas: Ctrl/Cmd con un modificador de más (Ctrl+Alt+I…) ya no
+  dispara el atajo, C con Caps Lock activo también muestra u oculta los cables, y en macOS
+  Cmd+Retroceso ya no abre el Mutator. Tests nuevos (`tests/test_shortcut_table.cpp`): cada acción
+  una vez y con tecla, ninguna tecla repetida en el mismo ámbito, Esc/Enter/flechas fijas, alias y
+  textos de los menús. Pasan normales y con ASan/UBSan; compilan la app y el plugin.
 - **Revisión de Codex (`reviewCODEX.md`) resuelta** (2026-12-03, Claude). Compilan la app, el
   plugin (VST3/CLAP) y los tests, que pasan normales y con ASan/UBSan; sin probar aún en un DAW
   ni con un G1 físico.

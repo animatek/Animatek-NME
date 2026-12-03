@@ -1,4 +1,5 @@
 #include "MutatorWindow.h"
+#include "ShortcutTable.h"
 #include "AppTheme.h"
 #include "../model/Mutator.h"
 
@@ -659,25 +660,27 @@ bool MutatorPanel::keyPressed(const juce::KeyPress& key)
     if (key.getModifiers().isCommandDown())
         return false;
 
-    const auto c = key.getTextCharacter();
     const int code = key.getKeyCode();
 
+    // The letters are in ui/ShortcutTable (#110); the arrows below are fixed.
+    using Shortcuts::Action;
+    const auto action = Shortcuts::match(key, Shortcuts::Scope::Mutator);
     // 1..8 = focus Mother / Children / Father (G2 layout)
-    if (c >= '1' && c <= '8') { focusBox(static_cast<int>(c - '1'), true); return true; }
-
-    if (c == 'o' || c == 'O') { copyToParent(focusedIndex, kMother); return true; }
-    if (c == 't' || c == 'T') { copyToParent(focusedIndex, kFather); return true; }
-    if (c == 'e' || c == 'E')
+    const int box = static_cast<int>(action) - static_cast<int>(Action::MutatorFocus1);
+    if (box >= 0 && box < 8) { focusBox(box, true); return true; }
+    if (action == Action::MutatorToMother) { copyToParent(focusedIndex, kMother); return true; }
+    if (action == Action::MutatorToFather) { copyToParent(focusedIndex, kFather); return true; }
+    if (action == Action::MutatorMutateFocused)
     {
         copyToParent(focusedIndex, kMother);
         generate(GenOp::Mutate);
         return true;
     }
-    if (c == 'u' || c == 'U') { generate(GenOp::Mutate); return true; }
-    if (c == 'n' || c == 'N') { generate(GenOp::Randomize); return true; }
-    if (c == 'i' || c == 'I') { generate(GenOp::Interpolate); return true; }
-    if (c == 'x' || c == 'X') { generate(GenOp::Cross); return true; }
-    if (c == 's' || c == 'S') { saveFocusedToTemp(); return true; }
+    if (action == Action::MutatorMutate)      { generate(GenOp::Mutate);      return true; }
+    if (action == Action::MutatorRandomize)   { generate(GenOp::Randomize);   return true; }
+    if (action == Action::MutatorInterpolate) { generate(GenOp::Interpolate); return true; }
+    if (action == Action::MutatorCross)       { generate(GenOp::Cross);       return true; }
+    if (action == Action::MutatorSaveToTemp)  { saveFocusedToTemp();          return true; }
 
     if (code == juce::KeyPress::leftKey || code == juce::KeyPress::rightKey)
     {

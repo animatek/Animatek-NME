@@ -1,105 +1,23 @@
 #include "ShortcutsDialog.h"
+#include "ShortcutTable.h"
 
-// Where the "toggle a slot's window" chord differs by platform
-#if JUCE_MAC
- #define NME_SC_ZOOM_WHEEL   "Cmd+wheel, pinch"
- #define NME_SC_WIREFRAME    "Cmd+Shift+W"
- #define NME_SC_HARDWARE     "Cmd+Shift+H"
- #define NME_SC_REROUTE      "Cmd+drag connector"
- #define NME_SC_SLOT_TOGGLE  "Cmd+Alt+1..4"
-#else
- #define NME_SC_ZOOM_WHEEL   "Ctrl+wheel"
- #define NME_SC_WIREFRAME    "Ctrl+W"
- #define NME_SC_HARDWARE     "Ctrl+H"
- #define NME_SC_REROUTE      "Ctrl+drag connector"
- #define NME_SC_SLOT_TOGGLE  "Ctrl+Shift+1..4"
-#endif
-
-// Keep in sync with manual/07-shortcuts.md
+// Built from ui/ShortcutTable (#110), the table the keys themselves are read from, so what
+// this window says is what the keys do.
 const std::vector<ShortcutsDialog::Group>& ShortcutsDialog::groups()
 {
-    static const std::vector<Group> g = {
-        { "File", {}, {
-            { "Ctrl+N", "New patch" },
-            { "Ctrl+O", "Open patch" },
-            { "Ctrl+S", "Save" },
-            { "Ctrl+Shift+S", "Save as" },
-            { "Ctrl+B", "Preset browser" },
-            { "Ctrl+P", "Patch settings" },
-            { "Ctrl+G", "Synth settings" },
-            { "Ctrl+M", "MIDI setup" },
-            { "Ctrl+,", "Editor options" },
-            { "Ctrl+Q", "Quit" } } },
-        { "Edit", {}, {
-            { "Ctrl+Z", "Undo" },
-            { "Ctrl+Shift+Z, Ctrl+Y", "Redo" },
-            { "Ctrl+A", "Select all modules (section)" },
-            { "Ctrl+X / C / V", "Cut / copy / paste modules" },
-            { "Ctrl+D", "Duplicate with cables" },
-            { "Delete, Backspace", "Delete selection" },
-            { "Escape", "Clear selection" },
-            { "Arrow keys", "Nudge selected modules" },
-            { "Ctrl+R", "Randomize parameters" },
-            { "Ctrl+Shift+R", "Randomize (gaussian)" } } },
-        { "Canvas", {}, {
-            { "Enter, Double-click", "Quick Add module at the mouse" },
-            { "F1", "Module help (hovered or selected)" },
-            { "F5", "Parameter values overlay" },
-            { "F7", "Morph groups overlay" },
-            { "F8", "Knob assignments overlay" },
-            { "F9", "MIDI CC assignments overlay" },
-            { "F3, F10", "Module DSP cost overlay" },
-            { "Double-click module", "Module DSP cost" },
-            { "+ / -", "Step the control under the pointer" },
-            { "Z", "Zoom to the selection; again, back where it was" },
-            { "Shift+Z", "Reset zoom to 100%" },
-            { "Ctrl++ / Ctrl+-", "Zoom in / out" },
-            { NME_SC_ZOOM_WHEEL, "Zoom around the pointer" },
-            { "Ctrl+T", "Cycle colour theme" },
-            { NME_SC_WIREFRAME, "Toggle wireframe modules" },
-            { NME_SC_HARDWARE, "Toggle hardware look" },
-            { "Ctrl+I", "Toggle inspector panel (left)" },
-            { "Ctrl+Shift+I", "Toggle patch browser (right)" },
-            { "S", "Shake cables" },
-            { "C", "Show or hide all cables" },
-            { "Ctrl+L", "Lock opening to the active slot: no slot question until unlocked" },
-            { "Middle-drag", "Pan canvas" },
-            { NME_SC_REROUTE, "Re-route: lift the cable off that end and drop it on another connector (Alt works too)" } } },
-        { "Slots", "Open slots tile themselves: one fills the area, two split it, three go in thirds, four go 2x2. "
-                   "Dragging or resizing a sub-window leaves the windows where you put them; View > Slots > Tile Slots "
-                   "re-flows. The ABCD button of the module bar goes further and puts the slots back in A, B, C, D order "
-                   "within the tiling.", {
-            { "Ctrl+1..4", "Switch to slot A..D (opens it if closed)" },
-            { NME_SC_SLOT_TOGGLE, "Show or hide slot A..D's sub-window" },
-            { "F4, F11", "Focus mode: blow the focused slot up, and back" },
-            { "F6", "Zen mode: panels away, every module zoomed to fill the area; again to restore" },
-            { "Shift+F6", "Performance mode: no panels, bars or cables, only the modules and the header macros; Esc or Shift+F6 to leave" },
-            { "Maximise button", "The same, on that sub-window's title bar" },
-            { "Ctrl+Shift+arrows", "Move the focused slot to the neighbouring tile (up and down only in the 2x2)" },
-            { "Right-click slot", "Show or hide that slot's sub-window" },
-            { "Ctrl+click slot", "Enable or disable without selecting" } } },
-        { "Floaters", {}, {
-            { "Ctrl+5", "Knob Floater" },
-            { "Ctrl+6", "Keyboard Floater" },
-            { "Ctrl+7", "Patch Notes" },
-            { "Ctrl+8", "Patch Mutator" },
-            { "Ctrl+9", "SysEx Monitor" },
-            { "Caps Lock on", "The computer keyboard plays the synth through the Keyboard Floater (standalone app)" },
-            { "A W S E D F T G Y H U J K O L P ;", "C up to the E of the next octave (; is the key right of L)" },
-            { "Z / X", "Octave down / up, while Caps Lock is on" } } },
-        { "Sub-window", "These act on the slot and the selection of the sub-window that has the focus.", {
-            { "Ctrl+R / Ctrl+Shift+R", "Randomize (uniform / gaussian)" },
-            { "Ctrl+S / Ctrl+Shift+S", "Save / Save as" } } },
-        { "Mutator", "With the Patch Mutator window focused.", {
-            { "1-8", "Focus Mother / Children / Father" },
-            { "O / T", "Copy the focused sound to Mother / Father" },
-            { "E / U", "Mutate from the focused sound / from Mother" },
-            { "N", "Randomize" },
-            { "I / X", "Interpolate / Cross (Mother + Father)" },
-            { "S", "Save the focused sound to Temporary Storage" },
-            { "Shift+drag", "Interpolate two sounds" },
-            { "Ctrl+drag", "Cross two sounds" } } },
-    };
+    static const std::vector<Group> g = []
+    {
+        std::vector<Group> out;
+        for (const auto& group : Shortcuts::groups())
+        {
+            Group shown { group.name, group.note != nullptr ? juce::String (group.note) : juce::String(), {} };
+            for (const auto& e : Shortcuts::entries())
+                if (juce::String (e.group) == group.name && e.label != nullptr)
+                    shown.entries.push_back ({ Shortcuts::windowText (e), e.label });
+            out.push_back (std::move (shown));
+        }
+        return out;
+    }();
     return g;
 }
 

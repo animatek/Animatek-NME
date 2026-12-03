@@ -59,7 +59,9 @@ built locally (`VERSION=x.y.z bash packaging/build-appimage.sh`) and dropped int
 
 ## Documentation Layout
 
-- `manual/` — user manual (chapters + `07-shortcuts.md`, keep in sync with the in-app shortcuts dialog)
+- `manual/` — user manual (chapters + `07-shortcuts.md`, keep in sync with the in-app shortcuts dialog).
+  Every shortcut lives in `source/ui/ShortcutTable.cpp` (#110): the key handlers, the shortcuts dialog and
+  the menus all read it. A new shortcut is a row there plus a branch in the handler that runs it.
 - `docs/` — project docs: STATUS, ROADMAP, MODULE_CHECKLIST, RELEASE_CHECKLIST, PLUGIN_ARCHITECTURE, RESEARCH, MDI_PLAN
 - `docs/releases/` — per-version release notes (`RELEASE_NOTES_x.y.z.md`)
 - Root keeps only README.md, CHANGELOG.md, CLAUDE.md/AGENTS.md, LICENSE

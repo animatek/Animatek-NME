@@ -16,6 +16,7 @@
 #include "help/ModuleHelpPopup.h"
 #include "ui/ThemesDialog.h"
 #include "ui/ShortcutsDialog.h"
+#include "ui/ShortcutTable.h"
 #include "ui/FlatCloseButton.h"
 #include "ui/EditorOptionsDialog.h"
 #include "ui/SaveSlotSetDialog.h"
@@ -1340,15 +1341,8 @@ void MainComponent::resized() {
   mainLayout->setBounds(area);
 }
 
-// Which slot Ctrl+Shift+<digit> means.
-//
-// X11 reports a shifted digit by its symbol rather than by the digit: when Ctrl
-// swallows the character, JUCE falls back to the *shifted* keysym, so
-// Ctrl+Shift+1 arrives as '!' and never as '1'. It is the same mechanism behind
-// the "Ctrl+8 arrives as DEL" workaround in the canvas. Letters survive it
-// because KeyPress::operator== case-folds 'S' onto 's'; digits have no such
-// luck. Cover the layouts we know and let the View menu carry the rest.
-// macOS keeps Cmd+Shift+3 and Cmd+Shift+4 for its own screen capture and never
+// The chord that shows or hides a slot's sub-window, for the View menu's slot items. The
+// shifted digits X11 delivers are read in ui/ShortcutTable.cpp. macOS keeps Cmd+Shift+3 and Cmd+Shift+4 for its own screen capture and never
 // passes them on, so two of the four slots could not be toggled there at all
 // (issue #49). Option is used by nothing in this editor, so the Mac gets
 // Cmd+Alt+<digit> instead. Windows and Linux keep Ctrl+Shift+<digit>, which
@@ -1358,22 +1352,6 @@ void MainComponent::resized() {
 #else
  #define NME_SLOT_TOGGLE_CHORD "Ctrl+Shift+"
 #endif
-
-static int slotDigitFromShiftedKey(const juce::KeyPress& key)
-{
-  const int code = key.getKeyCode();
-  if (code >= '1' && code <= '4')
-    return code - '1';
-
-  switch (code)
-  {
-    case '!':               return 0;
-    case '@': case '"':     return 1;   // US, Spanish
-    case '#': case 0xB7: case 0xA3: return 2;   // US, Spanish middle dot, UK pound
-    case '$':               return 3;
-    default:                return -1;
-  }
-}
 
 bool MainComponent::keyPressed(const juce::KeyPress& key) {
   // Modules waiting on the pointer answer Enter and Escape from here as well as
@@ -1390,48 +1368,23 @@ bool MainComponent::keyPressed(const juce::KeyPress& key) {
   if (playComputerKey(key))
     return true;
 
-  if (key == juce::KeyPress(',', juce::ModifierKeys::commandModifier, 0))
-  {
-    showEditorOptionsDialog();
+  // Escape leaves Zen or Performance mode (issue #118): a fixed key, not in the table.
+  if (key == juce::KeyPress::escapeKey && viewMode != ViewMode::Normal) {
+    leaveViewMode();
     return true;
   }
-  if (key == juce::KeyPress('m', juce::ModifierKeys::commandModifier, 0))
-  {
-    showMidiSettingsDialog();
-    return true;
-  }
-  if (key == juce::KeyPress('b', juce::ModifierKeys::commandModifier, 0))
-  {
-    togglePresetBrowser();
-    return true;
-  }
-  if (key == juce::KeyPress('t', juce::ModifierKeys::commandModifier, 0))
-  {
-    cycleUiThemeFromKey();
-    return true;
-  }
-  // On macOS the naked Cmd+W belongs to "close window" and fired both ways
-  // (issue #55), so wireframe takes Shift there; elsewhere Ctrl+W is free.
- #if JUCE_MAC
-  if (key == juce::KeyPress('w', juce::ModifierKeys::commandModifier
-                                     | juce::ModifierKeys::shiftModifier, 0))
- #else
-  if (key == juce::KeyPress('w', juce::ModifierKeys::commandModifier, 0))
- #endif
-  {
-    toggleWireframe();
-    return true;
-  }
-  // Hardware look rides the same modifier pattern as wireframe (Shift on macOS).
-  // Both cases of the key code are matched: the shifted variant reports the
-  // upper-case one on some platforms.
-  if (key.getModifiers().isCommandDown()
-      && (key.getKeyCode() == 'h' || key.getKeyCode() == 'H')
- #if JUCE_MAC
-      && key.getModifiers().isShiftDown()
- #endif
-      )
-  {
+
+  // The keys themselves are in ui/ShortcutTable (#110); this runs the actions the main window
+  // owns. The canvas has taken its own before the key gets here.
+  using Shortcuts::Action;
+  const auto action = Shortcuts::match(key, Shortcuts::Scope::Editor);
+  const auto is = [action](Action a) { return action == a; };
+  if (is(Action::EditorOptions)) { showEditorOptionsDialog(); return true; }
+  if (is(Action::MidiSetup))     { showMidiSettingsDialog();  return true; }
+  if (is(Action::PresetBrowser)) { togglePresetBrowser();     return true; }
+  if (is(Action::CycleTheme))    { cycleUiThemeFromKey();     return true; }
+  if (is(Action::Wireframe))     { toggleWireframe();         return true; }
+  if (is(Action::HardwareLook)) {
     editorOptions.hardwareLook = !editorOptions.hardwareLook;
     // Re-apply the current theme so the canvas rebuilds with the new flag; persist.
     applyUiTheme(editorOptions.uiThemeIndex, true);
@@ -1440,92 +1393,36 @@ bool MainComponent::keyPressed(const juce::KeyPress& key) {
           editorOptions.hardwareLook ? "Hardware look: on" : "Hardware look: off", 2000);
     return true;
   }
-  // Ctrl+I hides the left panel, Ctrl+Shift+I the right one (issue #38).
-  // Both cases of the key code are matched: the shifted variant reports the
-  // upper-case one on some platforms.
-  if (key.getModifiers().isCommandDown()
-      && (key.getKeyCode() == 'i' || key.getKeyCode() == 'I'))
-  {
-    if (key.getModifiers().isShiftDown())
-      toggleRightPanel();
-    else
-      toggleLeftPanel();
-    return true;
-  }
-  if (key == juce::KeyPress('l', juce::ModifierKeys::commandModifier, 0)) {
-    toggleSlotLock();
-    return true;
-  }
-  // C shows or hides every cable at once (issue #116). Plain letter, so it only gets here when
-  // nothing that takes text has the keyboard, the way S shakes the cables.
-  if (key.getTextCharacter() == 'c' && !key.getModifiers().isAnyModifierKeyDown()) {
-    mainLayout->getHeaderBar().toggleAllCables();
-    return true;
-  }
-  // F6 is Zen mode (editing, panels out of the way), Shift+F6 Performance mode (only the
-  // modules and the header's macros). Escape leaves either (issue #118).
-  if (key == juce::KeyPress::F6Key) {
-    toggleViewMode(ViewMode::Zen);
-    return true;
-  }
-  if (key == juce::KeyPress(juce::KeyPress::F6Key, juce::ModifierKeys::shiftModifier, 0)) {
-    toggleViewMode(ViewMode::Performance);
-    return true;
-  }
-  if (key == juce::KeyPress::escapeKey && viewMode != ViewMode::Normal) {
-    leaveViewMode();
-    return true;
-  }
-  // F4 blows the focused slot up to fill the work area and back, the way a
-  // tiling window manager's monocle does. It lived on F11 first, but macOS
-  // owns F11 for Show Desktop (issue #55); F11 stays as a quiet alias for
-  // fingers that learned it.
-  if (key == juce::KeyPress::F4Key || key == juce::KeyPress::F11Key)
-  {
-    toggleFocusMode();
-    return true;
-  }
-  // Show or hide a slot's sub-window. Ctrl+1..4 (no second modifier) still means
-  // "make this slot the active one", which also opens it.
-  if (key.getModifiers().isCommandDown())
-  {
-   #if JUCE_MAC
-    // Option is ignored by charactersIgnoringModifiers, so the digit arrives as
-    // itself and needs none of the X11 unshifting below.
-    const int code = key.getKeyCode();
-    const int slot = (key.getModifiers().isAltDown() && ! key.getModifiers().isShiftDown()
-                      && code >= '1' && code <= '4') ? code - '1' : -1;
-   #else
-    const int slot = key.getModifiers().isShiftDown() ? slotDigitFromShiftedKey(key) : -1;
-   #endif
-    if (slot >= 0)
-    {
-      toggleSlotOpen(SynthSlot::global(synthHub.activeSynth(), slot));   // the digits are the active synth's slots
+  // The left panel and the right one (issue #38)
+  if (is(Action::ToggleLeftPanel))  { toggleLeftPanel();  return true; }
+  if (is(Action::ToggleRightPanel)) { toggleRightPanel(); return true; }
+  if (is(Action::LockSlot))         { toggleSlotLock();   return true; }
+  // Every cable at once (issue #116). A plain letter, so it only gets here when nothing
+  // that takes text has the keyboard, the way S shakes the cables.
+  if (is(Action::ToggleAllCables)) { mainLayout->getHeaderBar().toggleAllCables(); return true; }
+  // Zen mode (editing, panels out of the way) and Performance mode (only the modules and
+  // the header's macros), issue #118.
+  if (is(Action::ZenMode))         { toggleViewMode(ViewMode::Zen);         return true; }
+  if (is(Action::PerformanceMode)) { toggleViewMode(ViewMode::Performance); return true; }
+  // The focused slot blown up to fill the work area and back, the way a tiling window
+  // manager's monocle does.
+  if (is(Action::FocusMode)) { toggleFocusMode(); return true; }
+  // Show or hide a slot's sub-window: the digits are the active synth's slots.
+  for (int i = 0; i < kSlotsPerSynth; ++i)
+    if (static_cast<int>(action) == static_cast<int>(Action::ToggleSlotA) + i) {
+      toggleSlotOpen(SynthSlot::global(synthHub.activeSynth(), i));
       return true;
     }
-  }
-  // Moving a slot between tiles stays on Ctrl+Shift+arrows everywhere: the
-  // arrows clash with nothing, and their keysyms are stable under Shift.
-  if (key.getModifiers().isCommandDown() && key.getModifiers().isShiftDown())
-  {
-    // Which slot sits in which tile, the way Hyprland's swapwindow and rollnext
-    // reorder a layout without changing what is in it.
-    // All four arrows move the focused slot to the neighbouring tile in that
-    // direction. Rotating every slot at once is a separate command, on the View
-    // menu only, so the arrows mean one thing and mean it literally.
-    using Dir = SlotMdiArea::Direction;
-    const int code = key.getKeyCode();
-    if (code == juce::KeyPress::leftKey  || code == juce::KeyPress::rightKey
-        || code == juce::KeyPress::upKey || code == juce::KeyPress::downKey)
-    {
-      mainLayout->getPatchArea().moveFocusedTile(
-          code == juce::KeyPress::leftKey  ? Dir::Left
-        : code == juce::KeyPress::rightKey ? Dir::Right
-        : code == juce::KeyPress::upKey    ? Dir::Up
-                                           : Dir::Down);
+  // Which slot sits in which tile, the way Hyprland's swapwindow reorders a layout without
+  // changing what is in it. Rotating every slot at once is on the View menu only.
+  using Dir = SlotMdiArea::Direction;
+  const std::pair<Action, Dir> moves[] = { { Action::MoveSlotLeft, Dir::Left }, { Action::MoveSlotRight, Dir::Right },
+                                           { Action::MoveSlotUp, Dir::Up },     { Action::MoveSlotDown, Dir::Down } };
+  for (const auto& [a, dir] : moves)
+    if (is(a)) {
+      mainLayout->getPatchArea().moveFocusedTile(dir);
       return true;
     }
-  }
   if (handleFloaterShortcut(key))
     return true;
   // The overlay readouts (F5, F7-F10) set an editor-wide mode and repaint every
@@ -1610,31 +1507,31 @@ juce::PopupMenu MainComponent::getMenuForIndex(int menuIndex,
 
   if (menuIndex == 0) // File
   {
-    addShortcutItem(menu, 1, "New Patch", "Ctrl+N");
-    addShortcutItem(menu, 2, "Open...", "Ctrl+O");
+    addShortcutItem(menu, 1, "New Patch", Shortcuts::menuText(Shortcuts::Action::NewPatch));
+    addShortcutItem(menu, 2, "Open...", Shortcuts::menuText(Shortcuts::Action::OpenPatch));
     menu.addSeparator();
-    addShortcutItem(menu, 3, "Save", "Ctrl+S");
-    addShortcutItem(menu, 4, "Save As...", "Ctrl+Shift+S");
+    addShortcutItem(menu, 3, "Save", Shortcuts::menuText(Shortcuts::Action::Save));
+    addShortcutItem(menu, 4, "Save As...", Shortcuts::menuText(Shortcuts::Action::SaveAs));
     menu.addSeparator();
     // The editor option that skips the slot question, at hand: lock the loads to the slot on
     // screen while browsing, unlock to be asked again (issue #117).
-    addShortcutItem(menu, 14, "Lock Loading to Active Slot", "Ctrl+L", true, !editorOptions.askSlotOnOpen);
+    addShortcutItem(menu, 14, "Lock Loading to Active Slot", Shortcuts::menuText(Shortcuts::Action::LockSlot), true, !editorOptions.askSlotOnOpen);
     menu.addItem(13, "Open Slot Set...");
     menu.addItem(12, "Save Slot Set...");
     menu.addSeparator();
     menu.addItem(5, "Import Snippet...", currentPatch() != nullptr);
-    addShortcutItem(menu, 6, "Preset Browser...", "Ctrl+B");
+    addShortcutItem(menu, 6, "Preset Browser...", Shortcuts::menuText(Shortcuts::Action::PresetBrowser));
     menu.addSeparator();
-    addShortcutItem(menu, 8, "Patch Settings...", "Ctrl+P", currentPatch() != nullptr);
-    addShortcutItem(menu, 9, "Synth Settings...", "Ctrl+G");
-    addShortcutItem(menu, 11, "Editor Options...", "Ctrl+,");
+    addShortcutItem(menu, 8, "Patch Settings...", Shortcuts::menuText(Shortcuts::Action::PatchSettings), currentPatch() != nullptr);
+    addShortcutItem(menu, 9, "Synth Settings...", Shortcuts::menuText(Shortcuts::Action::SynthSettings));
+    addShortcutItem(menu, 11, "Editor Options...", Shortcuts::menuText(Shortcuts::Action::EditorOptions));
     menu.addSeparator();
-    addShortcutItem(menu, 10, "Quit", "Ctrl+Q");
+    addShortcutItem(menu, 10, "Quit", Shortcuts::menuText(Shortcuts::Action::Quit));
   } else if (menuIndex == 1) // Edit
   {
-    addShortcutItem(menu, 20, "Undo " + undoManager().getUndoDescription(), "Ctrl+Z",
+    addShortcutItem(menu, 20, "Undo " + undoManager().getUndoDescription(), Shortcuts::menuText(Shortcuts::Action::Undo),
                     undoManager().canUndo());
-    addShortcutItem(menu, 21, "Redo " + undoManager().getRedoDescription(), "Ctrl+Shift+Z",
+    addShortcutItem(menu, 21, "Redo " + undoManager().getRedoDescription(), Shortcuts::menuText(Shortcuts::Action::Redo),
                     undoManager().canRedo());
     menu.addSeparator();
     // These have always been on the keyboard and on the module's own
@@ -1642,26 +1539,26 @@ juce::PopupMenu MainComponent::getMenuForIndex(int menuIndex,
     // (issue #42).
     auto& canvas = activeCanvas();
     const bool anySelected = canvas.hasSelection();
-    addShortcutItem(menu, 24, "Cut", "Ctrl+X", anySelected);
-    addShortcutItem(menu, 25, "Copy", "Ctrl+C", anySelected);
-    addShortcutItem(menu, 26, "Paste", "Ctrl+V", canvas.canPaste());
-    addShortcutItem(menu, 27, "Duplicate", "Ctrl+D", anySelected);
+    addShortcutItem(menu, 24, "Cut", Shortcuts::menuText(Shortcuts::Action::Cut), anySelected);
+    addShortcutItem(menu, 25, "Copy", Shortcuts::menuText(Shortcuts::Action::Copy), anySelected);
+    addShortcutItem(menu, 26, "Paste", Shortcuts::menuText(Shortcuts::Action::Paste), canvas.canPaste());
+    addShortcutItem(menu, 27, "Duplicate", Shortcuts::menuText(Shortcuts::Action::Duplicate), anySelected);
     menu.addSeparator();
     bool hasPatch = (currentPatch() != nullptr);
-    addShortcutItem(menu, 22, "Randomize (Simple)", "Ctrl+R", hasPatch);
-    addShortcutItem(menu, 23, "Randomize (Gaussian)", "Ctrl+Shift+R", hasPatch);
+    addShortcutItem(menu, 22, "Randomize (Simple)", Shortcuts::menuText(Shortcuts::Action::Randomize), hasPatch);
+    addShortcutItem(menu, 23, "Randomize (Gaussian)", Shortcuts::menuText(Shortcuts::Action::RandomizeGaussian), hasPatch);
   } else if (menuIndex == 2) // View
   {
     float zoom = activeCanvas().getZoomLevel();
-    addShortcutItem(menu, 60, "Zoom In", "Ctrl++");
-    addShortcutItem(menu, 61, "Zoom Out", "Ctrl+-");
-    addShortcutItem(menu, 62, "Reset Zoom (100%)", "Shift+Z");
-    addShortcutItem(menu, 63, "Zoom to Selection (again: back)", "Z", !activeCanvas().isDragging(0, 0, 0));  // always enabled
+    addShortcutItem(menu, 60, "Zoom In", Shortcuts::menuText(Shortcuts::Action::ZoomIn));
+    addShortcutItem(menu, 61, "Zoom Out", Shortcuts::menuText(Shortcuts::Action::ZoomOut));
+    addShortcutItem(menu, 62, "Reset Zoom (100%)", Shortcuts::menuText(Shortcuts::Action::ResetZoom));
+    addShortcutItem(menu, 63, "Zoom to Selection (again: back)", Shortcuts::menuText(Shortcuts::Action::ZoomToSelection), !activeCanvas().isDragging(0, 0, 0));  // always enabled
     menu.addSeparator();
     juce::String zoomLabel = "Zoom: " + juce::String(juce::roundToInt(zoom * 100)) + "%";
     menu.addItem(-1, zoomLabel, false);
     menu.addSeparator();
-    addShortcutItem(menu, 64, "Shake Cables", "S");
+    addShortcutItem(menu, 64, "Shake Cables", Shortcuts::menuText(Shortcuts::Action::ShakeCables));
     menu.addSeparator();
     // Every theme choice and option lives in one window (ThemesDialog); Ctrl+T still cycles
     if (communityNewCount() > 0)
@@ -1670,13 +1567,10 @@ juce::PopupMenu MainComponent::getMenuForIndex(int menuIndex,
       menu.addItem(197, "Themes...");
     // Cmd+W is "close window" on macOS and the system wins the argument, so
     // wireframe rides with Shift there (issue #55).
-   #if JUCE_MAC
-    addShortcutItem(menu, 66, "Wireframe Modules", "Cmd+Shift+W", true, editorOptions.wireframe);
-    addShortcutItem(menu, 65, "Hardware Look", "Cmd+Shift+H", true, editorOptions.hardwareLook);
-   #else
-    addShortcutItem(menu, 66, "Wireframe Modules", "Ctrl+W", true, editorOptions.wireframe);
-    addShortcutItem(menu, 65, "Hardware Look", "Ctrl+H", true, editorOptions.hardwareLook);
-   #endif
+    addShortcutItem(menu, 66, "Wireframe Modules", Shortcuts::menuText(Shortcuts::Action::Wireframe),
+                    true, editorOptions.wireframe);
+    addShortcutItem(menu, 65, "Hardware Look", Shortcuts::menuText(Shortcuts::Action::HardwareLook),
+                    true, editorOptions.hardwareLook);
     menu.addSeparator();
 
     auto& patchArea = mainLayout->getPatchArea();
@@ -1690,17 +1584,18 @@ juce::PopupMenu MainComponent::getMenuForIndex(int menuIndex,
         // Ctrl+Shift+1..4 are the active synth's four slots; the others have the menu.
         addShortcutItem(slotMenu, kSlotMenuIdBase + i, "Slot " + letter + " - " + name,
                         SynthSlot::synthOf(i) == synthHub.activeSynth()
-                            ? NME_SLOT_TOGGLE_CHORD + juce::String(SynthSlot::localOf(i) + 1)
+                            ? Shortcuts::menuText(static_cast<Shortcuts::Action>(
+                                  static_cast<int>(Shortcuts::Action::ToggleSlotA) + SynthSlot::localOf(i)))
                             : juce::String(),
                         true, patchArea.isSlotOpen(i));
     }
     slotMenu.addSeparator();
     const bool severalOpen = patchArea.getNumOpenSlots() > 1;
     const bool grid = patchArea.getNumOpenSlots() >= 4;  // up/down only exist in a grid
-    addShortcutItem(slotMenu, 96, "Move Slot Left", "Ctrl+Shift+Left", severalOpen);
-    addShortcutItem(slotMenu, 97, "Move Slot Right", "Ctrl+Shift+Right", severalOpen);
-    addShortcutItem(slotMenu, 99, "Move Slot Up", "Ctrl+Shift+Up", grid);
-    addShortcutItem(slotMenu, 100, "Move Slot Down", "Ctrl+Shift+Down", grid);
+    addShortcutItem(slotMenu, 96, "Move Slot Left", Shortcuts::menuText(Shortcuts::Action::MoveSlotLeft), severalOpen);
+    addShortcutItem(slotMenu, 97, "Move Slot Right", Shortcuts::menuText(Shortcuts::Action::MoveSlotRight), severalOpen);
+    addShortcutItem(slotMenu, 99, "Move Slot Up", Shortcuts::menuText(Shortcuts::Action::MoveSlotUp), grid);
+    addShortcutItem(slotMenu, 100, "Move Slot Down", Shortcuts::menuText(Shortcuts::Action::MoveSlotDown), grid);
     slotMenu.addItem(98, "Rotate Slots", severalOpen);
     slotMenu.addSeparator();
     slotMenu.addItem(94, "Tile Slots", severalOpen,
@@ -1709,7 +1604,7 @@ juce::PopupMenu MainComponent::getMenuForIndex(int menuIndex,
     // only puts the windows back into the tiling; this also puts the slots back
     // into A, B, C, D order within it.
     slotMenu.addItem(101, "Reset Slot Order (ABCD)", patchArea.canResetTileOrder());
-    addShortcutItem(slotMenu, 95, "Focus Mode", "F4", patchArea.getNumOpenSlots() > 1,
+    addShortcutItem(slotMenu, 95, "Focus Mode", Shortcuts::menuText(Shortcuts::Action::FocusMode), patchArea.getNumOpenSlots() > 1,
                     patchArea.isFocusMode());
     menu.addSubMenu("Slots", slotMenu);
 
@@ -1719,37 +1614,37 @@ juce::PopupMenu MainComponent::getMenuForIndex(int menuIndex,
     using Overlay = PatchCanvas::OverlayMode;
     const auto overlay = PatchCanvas::getOverlayMode();
     juce::PopupMenu overlayMenu;
-    addShortcutItem(overlayMenu, 110, "Parameter Values", "F5", true, overlay == Overlay::Values);
-    addShortcutItem(overlayMenu, 111, "Morph Groups", "F7", true, overlay == Overlay::MorphGroups);
-    addShortcutItem(overlayMenu, 112, "Knob Assignments", "F8", true, overlay == Overlay::Knobs);
-    addShortcutItem(overlayMenu, 113, "MIDI CC Assignments", "F9", true, overlay == Overlay::MidiCtrls);
-    addShortcutItem(overlayMenu, 114, "Module DSP Cost", "F3", true, overlay == Overlay::ModuleCosts);
+    addShortcutItem(overlayMenu, 110, "Parameter Values", Shortcuts::menuText(Shortcuts::Action::OverlayValues), true, overlay == Overlay::Values);
+    addShortcutItem(overlayMenu, 111, "Morph Groups", Shortcuts::menuText(Shortcuts::Action::OverlayMorphGroups), true, overlay == Overlay::MorphGroups);
+    addShortcutItem(overlayMenu, 112, "Knob Assignments", Shortcuts::menuText(Shortcuts::Action::OverlayKnobs), true, overlay == Overlay::Knobs);
+    addShortcutItem(overlayMenu, 113, "MIDI CC Assignments", Shortcuts::menuText(Shortcuts::Action::OverlayMidiCtrls), true, overlay == Overlay::MidiCtrls);
+    addShortcutItem(overlayMenu, 114, "Module DSP Cost", Shortcuts::menuText(Shortcuts::Action::OverlayModuleCosts), true, overlay == Overlay::ModuleCosts);
     overlayMenu.addSeparator();
     overlayMenu.addItem(115, "None", overlay != Overlay::Off);
     menu.addSubMenu("Overlays", overlayMenu);
 
     menu.addSeparator();
-    addShortcutItem(menu, 116, "Zen Mode", "F6", true, viewMode == ViewMode::Zen);
-    addShortcutItem(menu, 117, "Performance Mode", "Shift+F6", true, viewMode == ViewMode::Performance);
+    addShortcutItem(menu, 116, "Zen Mode", Shortcuts::menuText(Shortcuts::Action::ZenMode), true, viewMode == ViewMode::Zen);
+    addShortcutItem(menu, 117, "Performance Mode", Shortcuts::menuText(Shortcuts::Action::PerformanceMode), true, viewMode == ViewMode::Performance);
     menu.addSeparator();
     menu.addItem(69, "Module Icon Bar", true, mainLayout->isModuleIconBarVisible());
-    addShortcutItem(menu, 67, "Inspector Panel", "Ctrl+I", true, mainLayout->isLeftPanelVisible());
-    addShortcutItem(menu, 68, "Patch Browser", "Ctrl+Shift+I", true, mainLayout->isRightPanelVisible());
+    addShortcutItem(menu, 67, "Inspector Panel", Shortcuts::menuText(Shortcuts::Action::ToggleLeftPanel), true, mainLayout->isLeftPanelVisible());
+    addShortcutItem(menu, 68, "Patch Browser", Shortcuts::menuText(Shortcuts::Action::ToggleRightPanel), true, mainLayout->isRightPanelVisible());
     menu.addSeparator();
-    addShortcutItem(menu, 80, "Knob Floater", "Ctrl+5", true,
+    addShortcutItem(menu, 80, "Knob Floater", Shortcuts::menuText(Shortcuts::Action::KnobFloater), true,
                     knobFloaterWindow != nullptr && knobFloaterWindow->isVisible());
-    addShortcutItem(menu, 81, "Keyboard Floater", "Ctrl+6", true,
+    addShortcutItem(menu, 81, "Keyboard Floater", Shortcuts::menuText(Shortcuts::Action::KeyboardFloater), true,
                     keyboardFloaterWindow != nullptr && keyboardFloaterWindow->isVisible());
-    addShortcutItem(menu, 82, "Patch Notes", "Ctrl+7", true,
+    addShortcutItem(menu, 82, "Patch Notes", Shortcuts::menuText(Shortcuts::Action::PatchNotes), true,
                     patchNotesFloaterWindow != nullptr && patchNotesFloaterWindow->isVisible());
-    addShortcutItem(menu, 83, "Patch Mutator", "Ctrl+8", true,
+    addShortcutItem(menu, 83, "Patch Mutator", Shortcuts::menuText(Shortcuts::Action::PatchMutator), true,
                     mutatorWindow != nullptr && mutatorWindow->isVisible());
-    addShortcutItem(menu, 84, "SysEx Monitor", "Ctrl+9", true,
+    addShortcutItem(menu, 84, "SysEx Monitor", Shortcuts::menuText(Shortcuts::Action::SysexMonitor), true,
                     sysexMonitorWindow != nullptr && sysexMonitorWindow->isVisible());
   }
   else if (menuIndex == 3) // Device
   {
-    addShortcutItem(menu, 30, "MIDI Settings...", "Ctrl+M");
+    addShortcutItem(menu, 30, "MIDI Settings...", Shortcuts::menuText(Shortcuts::Action::MidiSetup));
     menu.addItem(37, "Connect to G1-Emu Automatically", true, autoConnectEmulatorsEnabled());
     menu.addSeparator();
     bool connected = synthHub.active().isConnected();
@@ -4927,27 +4822,22 @@ void MainComponent::togglePatchNotesFloater() {
 bool MainComponent::handleFloaterShortcut(const juce::KeyPress& key) {
   if (playComputerKey(key))
     return true;
-  if (!key.getModifiers().isCommandDown() || key.getModifiers().isShiftDown())
-    return false;
-  int code = key.getKeyCode();
-  if (code == 127) code = '8';  // X11 legacy: Ctrl+8 arrives as DEL (0x7F)
-  switch (code) {
-    case '1': case '2': case '3': case '4':
-      switchToSlot(SynthSlot::global(synthHub.activeSynth(), code - '1'));
+  // What a floater or a slot window forwards: the slots, the floaters and the theme, so they
+  // work while one of those has the keyboard focus instead of only the main window.
+  using Shortcuts::Action;
+  const auto action = Shortcuts::match(key, Shortcuts::Scope::Editor);
+  for (int i = 0; i < kSlotsPerSynth; ++i)
+    if (static_cast<int>(action) == static_cast<int>(Action::SlotA) + i) {
+      switchToSlot(SynthSlot::global(synthHub.activeSynth(), i));
       return true;
-    case '5': toggleKnobFloater(); return true;
-    case '6': toggleKeyboardFloater(); return true;
-    case '7': togglePatchNotesFloater(); return true;
-    case '8': toggleMutatorWindow(); return true;
-    case '9': toggleSysexMonitor(); return true;
-    case 't':
-      // Ctrl+T cycles the theme from the main window (MainComponent::
-      // keyPressed) — forward it here too so it also works while a floater
-      // or slot window has keyboard focus instead of only the main one.
-      cycleUiThemeFromKey();
-      return true;
-    default: return false;
-  }
+    }
+  if (action == Action::KnobFloater)     { toggleKnobFloater();       return true; }
+  if (action == Action::KeyboardFloater) { toggleKeyboardFloater();   return true; }
+  if (action == Action::PatchNotes)      { togglePatchNotesFloater(); return true; }
+  if (action == Action::PatchMutator)    { toggleMutatorWindow();     return true; }
+  if (action == Action::SysexMonitor)    { toggleSysexMonitor();      return true; }
+  if (action == Action::CycleTheme)      { cycleUiThemeFromKey();     return true; }
+  return false;
 }
 
 void MainComponent::toggleMutatorWindow() {
