@@ -159,7 +159,7 @@ en todo el patch y `F5` muestra el recorrido que barre cada parámetro con morph
   seleccionados, solo randomiza esos.
 - **Excluir módulos.** Haz clic derecho en un módulo y marca **Exclude from
   Random & Mutation**, o selecciona varios y hazlo desde el menú contextual de la
-  selección. Los módulos excluidos llevan un marco rojo, y `Ctrl+R`,
+  selección. Los módulos excluidos llevan un marco fino y discreto, y `Ctrl+R`,
   `Ctrl+Shift+R`, el Patch Mutator y `mutate_patch` del puente MCP no los
   tocan. La barra de estado dice cuántos se han saltado.
 - Tampoco se tocan los parámetros bloqueados, ni los interruptores on/off, mutes,

@@ -67,6 +67,34 @@ public:
     }
 };
 
+// The - and + beside a number box (Voices, BPM...): just the sign, thin, with no outline, so the
+// number is what the eye finds; a faint wash under the mouse. The whole button still takes the click.
+class StepButton : public juce::Button
+{
+public:
+    explicit StepButton (bool increment) : juce::Button (increment ? "+" : "-"), plus (increment) {}
+
+    void paintButton (juce::Graphics& g, bool over, bool down) override
+    {
+        const auto& pal = AppTheme::palette();
+        const auto r = getLocalBounds().toFloat();
+        if (isEnabled() && (over || down))
+        {
+            g.setColour (pal.textPrimary.withAlpha (down ? 0.10f : 0.05f));
+            g.fillRoundedRectangle (r.reduced (1.0f), 2.0f);
+        }
+        const float s = juce::jmin (4.5f, r.getHeight() * 0.18f);
+        const auto c = r.getCentre();
+        g.setColour (! isEnabled() ? pal.textMuted.withAlpha (0.5f) : over ? pal.textPrimary : pal.textSecondary);
+        g.fillRect (c.x - s, c.y - 0.75f, s * 2.0f, 1.5f);
+        if (plus)
+            g.fillRect (c.x - 0.75f, c.y - s, 1.5f, s * 2.0f);
+    }
+
+private:
+    bool plus;
+};
+
 // The app's default LookAndFeel: JUCE's V4, coloured by AppTheme, plus a red dot on a
 // menu bar title that ends in `newMarker()` (View, when there are community themes
 // the user has not seen, #91). The dot as text took the menu's colour and was easy
@@ -171,10 +199,9 @@ public:
         }
         else if (!on)
         {
-            g.setColour(isMouseOver ? pal.buttonHover : pal.inputBackground);
-            g.fillRoundedRectangle(box, 5.0f);
-            g.setColour(pal.borderColor);
-            g.drawRoundedRectangle(box.reduced(0.5f), 5.0f, 1.0f);
+            // Off: just the outline, like every other control
+            g.setColour(outlineColour(enabled, isMouseOver));
+            g.drawRoundedRectangle(box.reduced(0.5f), 5.0f, 1.2f);
         }
         else
         {
@@ -237,7 +264,15 @@ public:
         if (isSeparator)
             idealHeight = 11;
         else if (standardMenuItemHeight < 0)
-            idealWidth += 40;   // a section heading: JUCE asks with -1, and adds half its height again
+        {
+            // A section heading: JUCE asks with -1, and adds half its height again. "Title\tWhere" puts
+            // a quiet second part at its right (the module, over a parameter's menu): room for both.
+            const auto title = text.upToFirstOccurrenceOf("\t", false, false);
+            const auto where = text.fromFirstOccurrenceOf("\t", false, false);
+            idealWidth = static_cast<int>(juce::GlyphArrangement::getStringWidth(headingFont(), title)) + 40;
+            if (where.isNotEmpty())
+                idealWidth += static_cast<int>(juce::GlyphArrangement::getStringWidth(juce::Font(AppTheme::uiFont(12.0f)), where)) + 24;
+        }
         else
         {
             idealHeight = juce::jmax(idealHeight, 32);
@@ -245,12 +280,32 @@ public:
         }
     }
 
-    // A section heading ("value" over a parameter's menu): bold, in the accent, level with the words
+    static juce::Font headingFont() { return juce::Font(AppTheme::uiFont(15.0f)).boldened(); }
+
+    // A section heading, as the title of the module help: bold, in the text colour, its first letter
+    // in capitals ("Rate", not the descriptor's "rate"), level with the words of the rows under it.
+    // "Title\tWhere" adds a quiet second part at the right: the module, over a parameter's menu.
     void drawPopupMenuSectionHeader(juce::Graphics& g, const juce::Rectangle<int>& area, const juce::String& sectionName) override
     {
-        g.setFont(getPopupMenuFont().boldened());
-        g.setColour(findColour(juce::PopupMenu::headerTextColourId));
-        g.drawFittedText(sectionName, area.reduced(6 + 14, 0).withTrimmedTop(2), juce::Justification::centredLeft, 1);
+        const auto& pal = AppTheme::palette();
+        // JUCE hands a heading a box 12px further in than the rows: 8 more on the left puts the title
+        // level with their words, 9 on the right puts the module level with their chevrons
+        auto r = area.withTrimmedLeft(8).withTrimmedRight(9).withTrimmedTop(2);
+        auto title = sectionName.upToFirstOccurrenceOf("\t", false, false);
+        const auto where = sectionName.fromFirstOccurrenceOf("\t", false, false);
+        if (title.isNotEmpty())
+            title = title.substring(0, 1).toUpperCase() + title.substring(1);
+        if (where.isNotEmpty())
+        {
+            g.setFont(AppTheme::uiFont(12.0f));
+            g.setColour(pal.textMuted);
+            const int w = static_cast<int>(juce::GlyphArrangement::getStringWidth(g.getCurrentFont(), where)) + 2;
+            g.drawFittedText(where, r.removeFromRight(w), juce::Justification::centredRight, 1);
+            r.removeFromRight(12);
+        }
+        g.setFont(headingFont());
+        g.setColour(pal.textPrimary);
+        g.drawFittedText(title, r, juce::Justification::centredLeft, 1);
     }
 
     void drawPopupMenuItem(juce::Graphics& g, const juce::Rectangle<int>& fullArea, bool isSeparator, bool isActive,
@@ -283,26 +338,31 @@ public:
             g.setColour(textColour.withMultipliedAlpha(isActive ? 1.0f : 0.5f));
         }
 
-        auto r = area.reduced(14, 0);   // so the words sit 8px inside the highlight
+        auto r = area.reduced(14, 0);   // so the words sit 8px inside the highlight, level with the heading
         auto font = getPopupMenuFont();
         g.setFont(font);
 
-        // The mark column: an icon, or a check in the accent when the item is on
-        auto mark = r.removeFromLeft(16).toFloat();
+        // No column of marks on the left, which pushed every word right in menus that have none: an
+        // icon (no menu uses one today) takes room only where it is, and the check sits at the right
         if (icon != nullptr)
-            icon->drawWithin(g, mark, juce::RectanglePlacement::centred | juce::RectanglePlacement::onlyReduceInSize, 1.0f);
-        else if (isTicked)
         {
+            icon->drawWithin(g, r.removeFromLeft(16).toFloat(),
+                             juce::RectanglePlacement::centred | juce::RectanglePlacement::onlyReduceInSize, 1.0f);
+            r.removeFromLeft(6);
+        }
+        if (isTicked)
+        {
+            const auto mark = r.removeFromRight(16).toFloat();
             juce::Path tick;
-            tick.startNewSubPath(mark.getX() + 3.0f, mark.getCentreY());
-            tick.lineTo(mark.getX() + 7.0f, mark.getCentreY() + 4.0f);
-            tick.lineTo(mark.getX() + 14.0f, mark.getCentreY() - 4.5f);
+            tick.startNewSubPath(mark.getX() + 2.0f, mark.getCentreY());
+            tick.lineTo(mark.getX() + 6.0f, mark.getCentreY() + 4.0f);
+            tick.lineTo(mark.getX() + 13.0f, mark.getCentreY() - 4.5f);
             g.saveState();
             g.setColour(isHighlighted && isActive ? findColour(juce::PopupMenu::highlightedTextColourId) : pal.accentActive);
             g.strokePath(tick, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             g.restoreState();
+            r.removeFromRight(6);
         }
-        r.removeFromLeft(4);
 
         if (hasSubMenu)
         {
@@ -463,25 +523,150 @@ public:
         AppTheme::drawWindowFrame(g, { 0, 0, width, height });
     }
 
-    // Text fields with rounded corners, like the buttons
-    void fillTextEditorBackground(juce::Graphics& g, int width, int height, juce::TextEditor& editor) override
+    // ---- Controls: no fill, a thin outline -------------------------------------------------
+    // Buttons, selectors and text fields let the window's own background show through and are
+    // marked by a thin outline, fainter at rest and in the full text colour under the mouse. A
+    // button that is the thing to press (OK, Save, Start: given an accent as its colour) or that
+    // is switched on is outlined in that accent, with a faint wash of it.
+    static constexpr float controlRadius = 2.0f;
+
+    static juce::Colour outlineColour(bool enabled, bool over)
     {
-        g.setColour(editor.findColour(juce::TextEditor::backgroundColourId));
-        g.fillRoundedRectangle(0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height), 6.0f);
+        const auto& pal = AppTheme::palette();
+        if (!enabled)
+            return pal.textMuted.withAlpha(0.35f);
+        return over ? pal.textPrimary : pal.textSecondary.withAlpha(0.6f);
     }
+
+    static void drawOutline(juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c, float thickness = 1.0f)
+    {
+        g.setColour(c);
+        g.drawRoundedRectangle(r.reduced(thickness * 0.5f), controlRadius, thickness);
+    }
+
+    // A load meter's fill (PVA/E, a synth's row): the theme's success colour, then its warning, then red.
+    static juce::Colour loadColour(float load)
+    {
+        const auto& p = AppTheme::palette();
+        return load < 0.6f ? p.accentSuccess : load < 0.85f ? p.accentWarning : juce::Colour(0xffcb4f4f);
+    }
+
+    // A thin load meter: an outline for the track and the fill inside it, so the fill never sits over it.
+    static void drawLoadMeter(juce::Graphics& g, juce::Rectangle<float> bar, float load)
+    {
+        const float r = bar.getHeight() * 0.5f;
+        g.setColour(outlineColour(true, false));
+        g.drawRoundedRectangle(bar.reduced(0.5f), r, 1.0f);
+        if (load < 0.0f) return;
+        auto in = bar.reduced(2.0f);
+        g.setColour(loadColour(load));
+        g.fillRoundedRectangle(in.withWidth(juce::jmax(in.getHeight(), in.getWidth() * juce::jlimit(0.0f, 1.0f, load))),
+                               in.getHeight() * 0.5f);
+    }
+
+    static void wash(juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c, float amount)
+    {
+        g.setColour(c.withAlpha(amount));
+        g.fillRoundedRectangle(r, controlRadius);
+    }
+
+    // A colour that says something (an accent), rather than one of the theme's greys
+    static bool isAccent(juce::Colour c) { return c.getAlpha() > 0 && c.getSaturation() > 0.35f && c.getBrightness() > 0.25f; }
+
+    void drawButtonBackground(juce::Graphics& g, juce::Button& b, const juce::Colour&,
+                              bool highlighted, bool down) override
+    {
+        const auto& pal = AppTheme::palette();
+        const auto r = b.getLocalBounds().toFloat();
+        const bool over = b.isEnabled() && (highlighted || down);
+        const auto own = b.findColour(juce::TextButton::buttonColourId);
+        const bool on = b.getToggleState();
+        if (b.isEnabled() && (on || isAccent(own)))
+        {
+            const auto accent = on ? pal.accentActive : own;
+            wash(g, r, accent, down ? 0.30f : over ? 0.22f : 0.14f);
+            drawOutline(g, r, accent, over ? 1.6f : 1.2f);
+            return;
+        }
+        if (over)
+            wash(g, r, pal.textPrimary, down ? 0.08f : 0.04f);
+        drawOutline(g, r, outlineColour(b.isEnabled(), over));
+    }
+
+    // The words of a button in the text colour, whatever the button was told: a button with no fill
+    // sits on the window's background, where a colour chosen to read on a gold fill would not
+    void drawButtonText(juce::Graphics& g, juce::TextButton& b, bool, bool) override
+    {
+        const auto& pal = AppTheme::palette();
+        const auto font = getTextButtonFont(b, b.getHeight());
+        g.setFont(font);
+        g.setColour(b.isEnabled() ? pal.textPrimary : pal.textMuted);
+        const int yIndent = juce::jmin(4, b.proportionOfHeight(0.3f));
+        const int fontHeight = juce::roundToInt(font.getHeight() * 0.6f);
+        const int indent = juce::jmin(fontHeight, 2 + juce::jmin(b.getWidth(), b.getHeight()) / 4);
+        g.drawFittedText(b.getButtonText(), indent, yIndent, b.getWidth() - indent * 2,
+                         b.getHeight() - yIndent * 2, juce::Justification::centred, 2);
+    }
+
+    void drawComboBox(juce::Graphics& g, int width, int height, bool isDown,
+                      int, int, int, int, juce::ComboBox& box) override
+    {
+        const auto& pal = AppTheme::palette();
+        const auto r = juce::Rectangle<int>(width, height).toFloat();
+        const bool over = box.isEnabled() && (box.isMouseOver(true) || isDown);
+        if (over)
+            wash(g, r, pal.textPrimary, isDown ? 0.08f : 0.04f);
+        drawOutline(g, r, outlineColour(box.isEnabled(), over));
+
+        const float s = juce::jmin(4.5f, r.getHeight() * 0.18f);
+        const float cx = r.getRight() - juce::jmin(18.0f, r.getHeight() * 0.6f), cy = r.getCentreY();
+        juce::Path chevron;
+        chevron.startNewSubPath(cx - s, cy - s * 0.5f);
+        chevron.lineTo(cx, cy + s * 0.5f);
+        chevron.lineTo(cx + s, cy - s * 0.5f);
+        g.setColour(!box.isEnabled() ? pal.textMuted.withAlpha(0.5f) : over ? pal.textPrimary : pal.textSecondary);
+        g.strokePath(chevron, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    }
+
+    void positionComboBoxText(juce::ComboBox& box, juce::Label& label) override
+    {
+        const int arrowRoom = juce::jmin(30, juce::roundToInt(box.getHeight() * 1.1f));
+        label.setBounds(6, 1, box.getWidth() - 6 - arrowRoom, box.getHeight() - 2);
+        label.setFont(getComboBoxFont(box));
+    }
+
+    juce::Button* createSliderButton(juce::Slider&, bool isIncrement) override
+    {
+        return new StepButton(isIncrement);
+    }
+
+    // A slider's number box (Voices, BPM, opacity...): the same, no fill and a thin outline
+    juce::Label* createSliderTextBox(juce::Slider& slider) override
+    {
+        auto* l = LookAndFeel_V4::createSliderTextBox(slider);
+        l->setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
+        const bool wantsOutline = !slider.findColour(juce::Slider::textBoxOutlineColourId).isTransparent();
+        l->setColour(juce::Label::outlineColourId, wantsOutline ? outlineColour(slider.isEnabled(), false)
+                                                                : juce::Colours::transparentBlack);
+        l->setColour(juce::Label::textColourId, AppTheme::palette().textPrimary);
+        return l;
+    }
+
+    // Text fields: no fill (the colour a component asked for is left out on purpose), a thin
+    // outline, the accent while typing. A field told to have no outline keeps none.
+    void fillTextEditorBackground(juce::Graphics&, int, int, juce::TextEditor&) override {}
 
     void drawTextEditorOutline(juce::Graphics& g, int width, int height, juce::TextEditor& editor) override
     {
-        if (!editor.isEnabled())
+        if (editor.isColourSpecified(juce::TextEditor::outlineColourId)
+            && editor.findColour(juce::TextEditor::outlineColourId).isTransparent())
             return;
-        const bool focused = editor.hasKeyboardFocus(true) && !editor.isReadOnly();
-        const auto colour = editor.findColour(focused ? juce::TextEditor::focusedOutlineColourId
-                                                      : juce::TextEditor::outlineColourId);
-        if (colour.isTransparent())
-            return;
-        g.setColour(colour);
-        g.drawRoundedRectangle(0.5f, 0.5f, static_cast<float>(width) - 1.0f, static_cast<float>(height) - 1.0f,
-                               6.0f, focused ? 1.8f : 1.0f);
+        const bool typing = editor.isEnabled() && editor.hasKeyboardFocus(true) && !editor.isReadOnly();
+        const auto r = juce::Rectangle<int>(width, height).toFloat();
+        if (typing)
+            drawOutline(g, r, AppTheme::palette().accentActive, 1.4f);
+        else
+            drawOutline(g, r, outlineColour(editor.isEnabled(), editor.isMouseOver(true)));
     }
 
     // The menu bar: the ground colour with a rule under it, each title a pill that lights up under the

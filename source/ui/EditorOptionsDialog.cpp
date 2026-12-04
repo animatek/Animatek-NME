@@ -18,9 +18,10 @@ static void styleLabel (juce::Label& l, bool section = false)
 }
 static void styleBtn (juce::TextButton& b)
 {
-    b.setColour (juce::TextButton::buttonColourId,   p().buttonBackground);
-    b.setColour (juce::TextButton::buttonOnColourId, p().buttonActive);
-    b.setColour (juce::TextButton::textColourOffId,  p().textSecondary);
+    // AppLookAndFeel draws the button: no fill, a thin outline
+    b.setColour (juce::TextButton::buttonColourId,   juce::Colours::transparentBlack);
+    b.setColour (juce::TextButton::buttonOnColourId, juce::Colours::transparentBlack);
+    b.setColour (juce::TextButton::textColourOffId,  p().textPrimary);
     b.setColour (juce::TextButton::textColourOnId,   p().textPrimary);
 }
 static void styleTextEditor (juce::TextEditor& e)
@@ -30,7 +31,7 @@ static void styleTextEditor (juce::TextEditor& e)
     e.setFont (juce::Font (AppTheme::uiFont (14.0f)));
     e.setJustification (juce::Justification::centredLeft);
     e.setIndents (12, 0);
-    e.setColour (juce::TextEditor::backgroundColourId, p().inputBackground);
+    e.setColour (juce::TextEditor::backgroundColourId, juce::Colours::transparentBlack);
     e.setColour (juce::TextEditor::textColourId,       p().textSecondary);
     e.setColour (juce::TextEditor::outlineColourId,    p().borderColor);
     e.setColour (juce::TextEditor::focusedOutlineColourId, p().buttonActive);
@@ -40,7 +41,9 @@ static void styleTextEditor (juce::TextEditor& e)
 
 const std::vector<float>& EditorOptions::uiScales()
 {
-    static const std::vector<float> scales { 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f };
+    // Up to 200 %: at 300 % the Options window itself no longer fit a screen, so there was
+    // no way back to a smaller size from inside the editor.
+    static const std::vector<float> scales { 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
     return scales;
 }
 
@@ -98,7 +101,9 @@ EditorOptions EditorOptions::load(juce::PropertiesFile* props)
     o.moduleIconBarCategory = props->getValue ("moduleIconBarCategory", "In/Out");
     o.mcpBridgeEnabled = props->getBoolValue("mcpBridgeEnabled", false);
     o.cableOpacity   = static_cast<float>   (props->getDoubleValue("cableOpacity", 0.80));
-    o.uiScale        = juce::jlimit (1.0f, 3.0f, static_cast<float> (props->getDoubleValue ("uiScale", 1.0)));
+    // A size saved before the list got shorter (250 %, 300 %) comes back as the largest there is now
+    o.uiScale        = juce::jlimit (uiScales().front(), uiScales().back(),
+                                     static_cast<float> (props->getDoubleValue ("uiScale", 1.0)));
     o.sendRateIndex  = juce::jlimit (0, static_cast<int> (sendRates().size()) - 1,
                                      props->getIntValue ("sendRateIndex", 1));
     auto libraryPath = props->getValue ("presetLibraryRoot", {});
@@ -195,7 +200,7 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
                                          McpBridgeStatusKind mcpStatus,
                                          const juce::String& mcpStatusText,
                                          const juce::String& mcpCommand)
-    : options(current), openingOpacity(current.cableOpacity)
+    : options(current), revertOpacity(current.cableOpacity)
 {
     setOpaque (true);
     setWantsKeyboardFocus (true);
@@ -226,9 +231,9 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
     knobStyleSelector.addItem ("Aluminium knurled",  3);
     knobStyleSelector.setSelectedId (options.hardwareKnobStyle + 1, juce::dontSendNotification);
     knobStyleSelector.setEnabled (options.hardwareLook);
-    knobStyleSelector.setColour (juce::ComboBox::backgroundColourId, p().inputBackground);
+    knobStyleSelector.setColour (juce::ComboBox::backgroundColourId, juce::Colours::transparentBlack);
     knobStyleSelector.setColour (juce::ComboBox::outlineColourId,    p().borderColor);
-    knobStyleSelector.setColour (juce::ComboBox::textColourId,       p().textSecondary);
+    knobStyleSelector.setColour (juce::ComboBox::textColourId,       p().textPrimary);
     knobStyleSelector.setColour (juce::ComboBox::arrowColourId,      p().textSecondary);
     addAndMakeVisible (knobStyleLabel);
     addAndMakeVisible (knobStyleSelector);
@@ -256,12 +261,12 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
         }
         uiScaleSelector.setSelectedId (selected, juce::dontSendNotification);
     }
-    uiScaleSelector.setColour (juce::ComboBox::backgroundColourId, p().inputBackground);
+    uiScaleSelector.setColour (juce::ComboBox::backgroundColourId, juce::Colours::transparentBlack);
     uiScaleSelector.setColour (juce::ComboBox::outlineColourId,    p().borderColor);
-    uiScaleSelector.setColour (juce::ComboBox::textColourId,       p().textSecondary);
+    uiScaleSelector.setColour (juce::ComboBox::textColourId,       p().textPrimary);
     uiScaleSelector.setColour (juce::ComboBox::arrowColourId,      p().textSecondary);
     uiScaleSelector.setTooltip ("Makes every window, menu and text bigger, for 4K screens. "
-                                "Applies when you press OK; windows grow with it.");
+                                "Applies when you press Apply or OK; windows grow with it.");
     addAndMakeVisible (uiScaleLabel);
     addAndMakeVisible (uiScaleSelector);
 
@@ -291,8 +296,8 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
     cableOpacitySlider.setValue (juce::roundToInt (options.cableOpacity * 100.0f),
                                  juce::dontSendNotification);
     cableOpacitySlider.setColour (juce::Slider::textBoxTextColourId,       p().textSecondary);
-    cableOpacitySlider.setColour (juce::Slider::textBoxBackgroundColourId, p().inputBackground);
-    cableOpacitySlider.setColour (juce::Slider::textBoxOutlineColourId,    p().borderColor);
+    cableOpacitySlider.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
+    cableOpacitySlider.setColour (juce::Slider::textBoxOutlineColourId,    juce::Colours::transparentBlack);
     cableOpacitySlider.setColour (juce::Slider::thumbColourId,             p().accentActive);
     cableOpacitySlider.setColour (juce::Slider::trackColourId,             p().buttonActive);
     cableOpacitySlider.setTooltip ("How solid the cables are drawn. Lower it to read the modules "
@@ -365,9 +370,9 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
     for (int i = 0; i < static_cast<int> (rates.size()); ++i)
         sendRateSelector.addItem (rates[static_cast<size_t> (i)].label, i + 1);
     sendRateSelector.setSelectedId (options.sendRateIndex + 1, juce::dontSendNotification);
-    sendRateSelector.setColour (juce::ComboBox::backgroundColourId, p().inputBackground);
+    sendRateSelector.setColour (juce::ComboBox::backgroundColourId, juce::Colours::transparentBlack);
     sendRateSelector.setColour (juce::ComboBox::outlineColourId,    p().borderColor);
-    sendRateSelector.setColour (juce::ComboBox::textColourId,       p().textSecondary);
+    sendRateSelector.setColour (juce::ComboBox::textColourId,       p().textPrimary);
     sendRateSelector.setColour (juce::ComboBox::arrowColourId,      p().textSecondary);
     sendRateSelector.setTooltip ("How fast parameter changes are streamed to the synth. "
                                  "Higher is more responsive for the Mutator but may overrun "
@@ -423,10 +428,14 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
     addAndMakeVisible (browseLibraryButton);
 
     // Buttons
+    styleBtn (applyButton);
     styleBtn (okButton);
     styleBtn (cancelButton);
+    applyButton .setTooltip ("Use these settings now and keep the window open");
+    applyButton .onClick = [this]() { applyNow(); };
     okButton    .onClick = [this]() { apply(); };
     cancelButton.onClick = [this]() { close(); };
+    addAndMakeVisible (applyButton);
     addAndMakeVisible (okButton);
     addAndMakeVisible (cancelButton);
 
@@ -440,9 +449,9 @@ void EditorOptionsDialog::populateThemeSelector()
     for (int i = 0; i < themeNames.size(); ++i)
         themeSelector.addItem(themeNames[i], i + 1);
     themeSelector.setSelectedId(options.uiThemeIndex + 1, juce::dontSendNotification);
-    themeSelector.setColour(juce::ComboBox::backgroundColourId, p().inputBackground);
+    themeSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colours::transparentBlack);
     themeSelector.setColour(juce::ComboBox::outlineColourId, p().borderColor);
-    themeSelector.setColour(juce::ComboBox::textColourId, p().textSecondary);
+    themeSelector.setColour(juce::ComboBox::textColourId, p().textPrimary);
     themeSelector.setColour(juce::ComboBox::arrowColourId, p().textSecondary);
 }
 
@@ -471,7 +480,7 @@ void EditorOptionsDialog::paint (juce::Graphics& g)
         const bool on = (i == page);
         if (on)
         {
-            g.setColour (pal.buttonBackground);
+            g.setColour (pal.textPrimary.withAlpha (0.06f));   // a wash, not a grey box
             g.fillRoundedRectangle (r, 7.0f);
             g.setColour (pal.accentActive);
             g.fillRoundedRectangle (r.getX(), r.getY() + 8.0f, 3.0f, r.getHeight() - 16.0f, 1.5f);
@@ -584,7 +593,7 @@ int EditorOptionsDialog::layoutComponents (bool apply)
 
     int y = top;   // Appearance
     y = info (0, "Theme", "Colours of the editor and the modules.", y, rowD, themeSelector, 230, 34);
-    y = info (0, "UI size", "Makes every window, menu and text bigger, for 4K screens. Applies when you press OK.", y, rowD, uiScaleSelector, 140, 34);
+    y = info (0, "UI size", "Makes every window, menu and text bigger, for 4K screens. Applies with Apply or OK.", y, rowD, uiScaleSelector, 140, 34);
     y = option (hardwareLookToggle, y, rowD);
     y = info (0, "Knob style", "Used by the hardware look.", y, rowD, knobStyleSelector, 210, 34);
     y = option (flatKnobsToggle, y, rowD);
@@ -629,10 +638,11 @@ int EditorOptionsDialog::layoutComponents (bool apply)
               mcpBridgeCopyButton, 100, 34);
     place (mcpBridgeCommand, { x0, y + 2, cw, 38 });
 
-    // OK and Cancel, at the right of the footer
+    // Apply, OK and Cancel, at the right of the footer
     const int by = h - footerH + (footerH - 36) / 2;
     place (cancelButton, { w - 32 - 100, by, 100, 36 });
     place (okButton,     { w - 32 - 100 - 12 - 100, by, 100, 36 });
+    place (applyButton,  { w - 32 - 2 * (100 + 12) - 100, by, 100, 36 });
 
     return h;
 }
@@ -675,9 +685,10 @@ void EditorOptionsDialog::mouseDrag (const juce::MouseEvent& e)
 void EditorOptionsDialog::close()
 {
     // Escape, the X and Cancel all land here. Anything but OK has to undo the
-    // opacity the canvas has been previewing while the slider moved.
+    // opacity the canvas has been previewing while the slider moved: back to
+    // what it was when the window opened, or when Apply was last pressed.
     if (! applied && onCableOpacityPreview)
-        onCableOpacityPreview (openingOpacity);
+        onCableOpacityPreview (revertOpacity);
 
     removeFromDesktop();
     delete this;
@@ -710,6 +721,27 @@ void EditorOptionsDialog::browseLibraryRoot()
 
 void EditorOptionsDialog::apply()
 {
+    applyNow();
+    applied = true;
+    close();
+}
+
+void EditorOptionsDialog::syncRender (const EditorOptions& now)
+{
+    // The editor's options after Apply: a theme may have brought its own render
+    // style (#90), and the toggles have to show it, or the next Apply undoes it.
+    options = now;
+    hardwareLookToggle.setToggleState (now.hardwareLook, juce::dontSendNotification);
+    knobStyleSelector .setSelectedId  (now.hardwareKnobStyle + 1, juce::dontSendNotification);
+    knobStyleSelector .setEnabled     (now.hardwareLook);
+    flatKnobsToggle   .setToggleState (now.flatKnobs, juce::dontSendNotification);
+    flatKnobsToggle   .setEnabled     (! now.hardwareLook);
+    wireframeToggle   .setToggleState (now.wireframe, juce::dontSendNotification);
+    repaint();
+}
+
+void EditorOptionsDialog::applyNow()
+{
     if (cableCurvedThick  .getToggleState()) options.cableStyle = EditorOptions::CableStyle::CurvedThick;
     if (cableStraightThick.getToggleState()) options.cableStyle = EditorOptions::CableStyle::StraightThick;
     if (cableCurvedThin   .getToggleState()) options.cableStyle = EditorOptions::CableStyle::CurvedThin;
@@ -739,11 +771,9 @@ void EditorOptionsDialog::apply()
     options.mcpBridgeEnabled = mcpBridgeToggle.getToggleState();
     options.cableOpacity   = static_cast<float> (cableOpacitySlider.getValue()) * 0.01f;
 
-    applied = true;
+    revertOpacity = options.cableOpacity;
     if (onChange)
         onChange (options);
-
-    close();
 }
 
 // ─── static show ─────────────────────────────────────────────────────────────

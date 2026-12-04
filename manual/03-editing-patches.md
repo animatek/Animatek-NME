@@ -242,7 +242,7 @@ parameter's swept range.
   only those are randomized.
 - **Excluding modules.** Right-click a module and tick **Exclude from Random &
   Mutation**, or select several and do it from the selection's right-click
-  menu. Excluded modules get a red frame, and `Ctrl+R`, `Ctrl+Shift+R`, the
+  menu. Excluded modules get a faint thin frame, and `Ctrl+R`, `Ctrl+Shift+R`, the
   Patch Mutator and the MCP bridge's `mutate_patch` all leave them alone. The
   status bar says how many were skipped.
 - Locked parameters are never touched either, and neither are on/off switches,

@@ -1,4 +1,5 @@
 #include "MutatorWindow.h"
+#include "AppLookAndFeel.h"
 #include "ShortcutTable.h"
 #include "AppTheme.h"
 #include "../model/Mutator.h"
@@ -23,7 +24,7 @@ const juce::Colour& accent()   { return AppTheme::palette().accentActive; }
 // KnobLookAndFeel — same drawing as the canvas module knobs (e.g. the Level
 // knob on "2 Outputs"): compact circle at 0.78 scale, grip line, ±135° ticks.
 // ============================================================================
-class MutatorPanel::KnobLookAndFeel : public juce::LookAndFeel_V4
+class MutatorPanel::KnobLookAndFeel : public AppLookAndFeel
 {
 public:
     void drawRotarySlider(juce::Graphics& g, int x, int y, int width, int height,
@@ -76,8 +77,13 @@ public:
     void paint(juce::Graphics& g) override
     {
         auto r = getLocalBounds().toFloat().reduced(1.0f);
-        g.setColour(snap.filled ? panelBg().brighter(0.06f) : panelBg().darker(0.15f));
-        g.fillRoundedRectangle(r, 8.0f);
+        // No fill of its own, like every control: a faint wash of the text colour says the box
+        // holds a sound, and an empty one is only its outline
+        if (snap.filled)
+        {
+            g.setColour(text().withAlpha(0.05f));
+            g.fillRoundedRectangle(r, 4.0f);
+        }
 
         // Chromosome: the sound walked as a path (Mutator::chromosomePath), fitted
         // to the box. Children of one mother walk alike; a new module bends it.
@@ -110,8 +116,9 @@ public:
             }
         }
 
-        g.setColour(focused ? accent() : (dragOver ? text() : border()));
-        g.drawRoundedRectangle(r, 8.0f, focused ? 2.0f : 1.0f);
+        g.setColour(focused ? accent()
+                            : AppLookAndFeel::outlineColour(true, dragOver).withMultipliedAlpha(snap.filled ? 1.0f : 0.6f));
+        g.drawRoundedRectangle(r, 4.0f, focused ? 2.0f : 1.0f);
 
         // Mother and Father are the parents: their name in the accent
         const bool parent = index == kMother || index == kFather;
@@ -720,8 +727,7 @@ MutatorWindow::MutatorWindow()
     : juce::DocumentWindow("Patch Mutator", bg(), juce::DocumentWindow::closeButton)
 {
     setUsingNativeTitleBar(false);
-    setResizable(false, false);
-    setContentNonOwned(&panel, true);
+    makeScaledFloater(*this, scaled, constrainer);
 }
 
 void MutatorWindow::closeButtonPressed()

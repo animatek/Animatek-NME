@@ -1,4 +1,5 @@
 #include "ShortcutsDialog.h"
+#include "AppLookAndFeel.h"
 
 // Built from ui/ShortcutTable (#110), the table the keys themselves are read from, so what
 // this window says is what the keys do; and the place where people change them.
@@ -205,11 +206,12 @@ void ShortcutsDialog::List::paint (juce::Graphics& g)
                 const auto cap = lay.caps[static_cast<size_t> (i)];
                 const bool hot = static_cast<int> (li) == hoverLine && i == hoverCap;
                 const bool listening = learningHere && i == owner.learningCap;
-                g.setColour (listening ? pal.accentActive.withAlpha (0.18f)
-                                       : hot ? pal.buttonBackground : pal.inputBackground);
-                g.fillRoundedRectangle (cap, 6.0f);
-                g.setColour (listening || hot ? pal.accentActive : pal.borderColor);
-                g.drawRoundedRectangle (cap.reduced (0.5f), 6.0f, listening ? 1.5f : 1.0f);
+                // A key cap: no fill, a thin outline (AppLookAndFeel); a wash while it listens or is under the mouse
+                if (listening || hot)
+                    AppLookAndFeel::wash (g, cap, listening ? pal.accentActive : pal.textPrimary, listening ? 0.18f : 0.05f);
+                AppLookAndFeel::drawOutline (g, cap, listening || hot ? pal.accentActive
+                                                                       : AppLookAndFeel::outlineColour (true, false),
+                                             listening ? 1.5f : 1.0f);
                 // A row that cannot change says so by being quieter
                 g.setColour (listening ? pal.accentActive : l.editable ? pal.textPrimary : pal.textSecondary);
                 g.setFont (capFont());
@@ -464,7 +466,7 @@ void ShortcutsDialog::paint (juce::Graphics& g)
         const bool on = (i == group) && ! searching;
         if (on)
         {
-            g.setColour (pal.buttonBackground);
+            g.setColour (pal.textPrimary.withAlpha (0.06f));   // a wash, not a grey box
             g.fillRoundedRectangle (r, 7.0f);
             g.setColour (pal.accentActive);
             g.fillRoundedRectangle (r.getX(), r.getY() + 8.0f, 3.0f, r.getHeight() - 16.0f, 1.5f);
@@ -478,8 +480,8 @@ void ShortcutsDialog::paint (juce::Graphics& g)
     {
         const auto r = restoreButtonBounds().toFloat();
         const bool any = Shortcuts::anyCustom();
-        g.setColour (pal.borderColor.withAlpha (any ? 1.0f : 0.4f));
-        g.drawRoundedRectangle (r.reduced (0.5f), 7.0f, 1.0f);
+        g.setColour (AppLookAndFeel::outlineColour (any, false));
+        g.drawRoundedRectangle (r.reduced (0.5f), AppLookAndFeel::controlRadius, 1.0f);
         g.setColour (any ? pal.textPrimary : pal.textMuted);
         g.setFont (juce::Font (AppTheme::uiFont (13.5f)));
         g.drawText ("Restore Defaults", r.toNearestInt(), juce::Justification::centred, false);

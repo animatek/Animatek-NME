@@ -112,9 +112,11 @@ public:
     static constexpr int pageCount = 8;
 
     std::function<void(const EditorOptions&)> onChange;
+    // After Apply: the editor's options as they ended up, to show what a theme changed.
+    void syncRender (const EditorOptions& now);
     // Cable opacity is the one setting you have to see to choose, so it moves
     // the canvas while the slider does, and the dialog puts the old value back
-    // if it is closed any way other than OK.
+    // if it is closed any way other than OK (or to the value of the last Apply).
     std::function<void(float)> onCableOpacityPreview;
 
     void paint   (juce::Graphics& g) override;
@@ -136,7 +138,8 @@ public:
 
 private:
     void close();
-    void apply();
+    void apply();      // OK: applyNow() and close
+    void applyNow();   // Apply: hand the settings over and stay open
     void browseLibraryRoot();
     void populateThemeSelector();
 
@@ -192,7 +195,7 @@ private:
     OptionRow cableStraightThin  { "Straight, thin", {}, true };
     juce::Label    cableOpacityLabel  { {}, "Opacity" };
     juce::Slider   cableOpacitySlider;
-    const float    openingOpacity = 0.80f;  // what to restore on Cancel
+    float          revertOpacity = 0.80f;   // what to restore on Cancel: at opening or last Apply
     bool           applied = false;
 
     // Knob Control
@@ -228,6 +231,7 @@ private:
     std::shared_ptr<juce::FileChooser> folderChooser;
 
     // Buttons
+    juce::TextButton applyButton  { "Apply" };
     juce::TextButton okButton     { "OK" };
     juce::TextButton cancelButton { "Cancel" };
 

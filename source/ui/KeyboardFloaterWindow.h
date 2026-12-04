@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "ScaledFloater.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <map>
 #include <set>
@@ -95,6 +96,8 @@ class KeyboardFloaterWindow : public juce::DocumentWindow
 {
 public:
     KeyboardFloaterWindow();
+    // At a fraction of its own size, as dragging its corner would leave it
+    void scaleTo(float factor) { scaleFloaterTo(*this, scaled, factor); }
 
     void allNotesOff();
     void closeButtonPressed() override;
@@ -118,6 +121,9 @@ public:
 
 private:
     KeyboardFloaterPanel panel;
+    // Resizable from the corner, the panel scaled whole (ScaledFloater.h)
+    ScaledFloaterContent scaled { panel };
+    ScaledFloaterConstrainer constrainer { scaled, [this] { return getContentComponentBorder(); } };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KeyboardFloaterWindow)
 };

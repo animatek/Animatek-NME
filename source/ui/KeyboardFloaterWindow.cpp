@@ -354,8 +354,7 @@ KeyboardFloaterWindow::KeyboardFloaterWindow()
     : juce::DocumentWindow("Keyboard Floater", kBg, juce::DocumentWindow::closeButton)
 {
     setUsingNativeTitleBar(false);
-    setResizable(false, false);
-    setContentNonOwned(&panel, true);
+    makeScaledFloater(*this, scaled, constrainer);
 
     panel.onNoteOn = [this](int note, int velocity) {
         if (onNoteOn) onNoteOn(note, velocity);

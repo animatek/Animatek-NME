@@ -788,7 +788,7 @@ void PatchCanvas::paintModuleBackground(juce::Graphics& g, const Module& m, juce
             skeuo::drawInsetPanel(g, gbRect, bgColour);
             continue;
         }
-        if (!wire)
+        if (!wire && activeScheme_.groupBoxFill)
         {
             g.setColour(bgColour.darker(0.25f));
             g.fillRoundedRectangle(gbRect, 3.0f);
@@ -807,13 +807,15 @@ void PatchCanvas::paintModuleBackground(juce::Graphics& g, const Module& m, juce
         g.drawText(m.getTitle(), titleBar.reduced(4, 0), juce::Justification::centredLeft, true);
     }
 
-    // Red frame: excluded from randomize and mutation (G2 behaviour). Always
+    // Frame: excluded from randomize and mutation (G2 behaviour). Always
     // drawn, not only in Mutator mode: Ctrl+R skips these modules as well, and
     // an exclusion you cannot see is one you forget you made.
     if (m.isExcludedFromMutation())
     {
-        g.setColour(juce::Colour(0xffcc3333));
-        g.drawRoundedRectangle(bounds.toFloat().reduced(1.0f), 3.0f, 2.0f);
+        // A hairline in the module's own text colour, faint: there, but quiet (Javier, 2026-12-04;
+        // it was a 2px red frame that read as an error)
+        g.setColour((wire ? wireframeInk(m) : activeScheme_.moduleText).withAlpha(0.55f));
+        g.drawRoundedRectangle(bounds.toFloat().reduced(1.5f), 3.0f, 1.0f);
     }
 
     if (wire)
@@ -914,6 +916,17 @@ void PatchCanvas::paintConnectors(juce::Graphics& g, const Module& m, juce::Rect
         juce::Colour connColour = juce::Colours::white;
         if (actualConnector != nullptr)
             connColour = getSignalColour(actualConnector->getDescriptor()->signalType);
+        if (actualConnector != nullptr && activeScheme_.jacksFromTheme)
+            switch (actualConnector->getDescriptor()->signalType)
+            {
+                case SignalType::Audio:       connColour = activeScheme_.cableAudio;       break;
+                case SignalType::Control:     connColour = activeScheme_.cableControl;     break;
+                case SignalType::Logic:       connColour = activeScheme_.cableLogic;       break;
+                case SignalType::MasterSlave: connColour = activeScheme_.cableMasterSlave; break;
+                case SignalType::User1:       connColour = activeScheme_.cableUser1;       break;
+                case SignalType::User2:       connColour = activeScheme_.cableUser2;       break;
+                default: break;
+            }
         else if (tc.cssClass == "cAUDIO")   connColour = activeScheme_.cableAudio;
         else if (tc.cssClass == "cCONTROL") connColour = activeScheme_.cableControl;
         else if (tc.cssClass == "cLOGIC")   connColour = activeScheme_.cableLogic;
@@ -2277,9 +2290,11 @@ void PatchCanvas::paintButtons(juce::Graphics& g, const Module& m, juce::Rectang
                 if (segLabel.isEmpty() && segIcon.isEmpty())
                     segLabel = juce::String(i);
 
-                juce::Colour base  = selected ? (hasMorph ? morphCol
-                                                          : moduleBg.brighter(0.25f).withSaturation(0.5f))
-                                              : moduleBg.darker(0.15f);
+                const auto off = activeScheme_.buttonOff.isTransparent() ? moduleBg.darker(0.15f)
+                                                                         : activeScheme_.buttonOff;
+                const auto on  = activeScheme_.buttonOn.isTransparent()
+                                   ? moduleBg.brighter(0.25f).withSaturation(0.5f) : activeScheme_.buttonOn;
+                juce::Colour base  = selected ? (hasMorph ? morphCol : on) : off;
                 // The four group colors span light and dark, so pick the label
                 // shade from the fill instead of the theme (yellow needs dark text)
                 juce::Colour label = selected ? (hasMorph ? morphCol.contrasting(0.8f)
@@ -2340,7 +2355,8 @@ void PatchCanvas::paintButtons(juce::Graphics& g, const Module& m, juce::Rectang
         const juce::Colour stepLit = activeScheme_.stepOn.isTransparent()
                                        ? moduleBg.brighter(0.2f).withSaturation(0.4f) : activeScheme_.stepOn;
         juce::Colour base      = isOn ? (hasMorph ? morphCol : stepLit)
-                                      : moduleBg.darker(0.15f);
+                                      : (activeScheme_.buttonOff.isTransparent() ? moduleBg.darker(0.15f)
+                                                                                 : activeScheme_.buttonOff);
         juce::Colour labelCol  = isOn ? (hasMorph ? morphCol.contrasting(0.8f)
                                                   : activeScheme_.buttonTextActive)
                                       : activeScheme_.buttonText;

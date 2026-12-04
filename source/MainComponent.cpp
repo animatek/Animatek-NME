@@ -15,6 +15,7 @@
 #include "ui/AboutDialog.h"
 #include "help/ModuleHelpPopup.h"
 #include "ui/ThemesDialog.h"
+#include "ui/ThemesLook.h"
 #include "ui/ShortcutsDialog.h"
 #include "ui/ShortcutTable.h"
 #include "ui/FlatCloseButton.h"
@@ -172,6 +173,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
     canvasScheme.skeuomorphic = editorOptions.hardwareLook;
     canvasScheme.knobStyle = editorOptions.hardwareKnobStyle;
     canvasScheme.flatKnobs = editorOptions.flatKnobs;
+    ColorScheme::shown() = canvasScheme;
     mainLayout->setTheme(canvasScheme);
   }
   addAndMakeVisible(mainLayout.get());
@@ -3419,6 +3421,9 @@ void MainComponent::showEditorOptionsDialog() {
       EditorOptionsDialog::show(this, editorOptions, mcpStatus, mcpStatusText, mcpCommand,
                                 [this](const EditorOptions& opts) {
         applyEditorOptions(opts);
+        // Apply leaves the window open: show it what a theme's render style changed.
+        if (editorOptionsDialog != nullptr)
+          editorOptionsDialog->syncRender(editorOptions);
       });
   // Cable opacity is a look, not a number: the canvas follows the slider live
   // and the dialog itself puts the old value back unless OK is what closed it.
@@ -3552,7 +3557,7 @@ void MainComponent::snapshotMenus(const juce::File& dir, int index)
     // The Keyboard Shortcuts window, then on to the rest
     showKeyboardShortcutsDialog();
     juce::Component::SafePointer<MainComponent> safeThis(this);
-    juce::Timer::callAfterDelay(1000, [safeThis, dir, shootWindow]() mutable {
+    juce::Timer::callAfterDelay(1000, [safeThis, dir, shootWindow, index]() mutable {
       if (!safeThis) return;
       auto& desktop = juce::Desktop::getInstance();
       for (int i = 0; i < desktop.getNumComponents(); ++i)
@@ -3576,11 +3581,46 @@ void MainComponent::snapshotMenus(const juce::File& dir, int index)
           sd->dismiss();
           break;
         }
+      juce::Timer::callAfterDelay(250, [safeThis, dir, index]() { if (safeThis) safeThis->snapshotMenus(dir, index + 1); });
+    });
+    return;
+  }
+  if (index > names.size() + 1) { saveSnapshotsAndQuit(dir); return; }
+  if (index == names.size() + 1)
+  {
+    // A parameter's right-click menu, built the same way (PatchCanvas::showParameterContextMenu)
+    juce::PopupMenu sub;
+    sub.addItem(1, "Knob 1", true, true);
+    sub.addItem(2, "Knob 2");
+    juce::PopupMenu menu;
+    menu.addSectionHeader(juce::String("rate") + "\t" + "LFO Filter/Pan");
+    menu.addSeparator();
+    menu.addItem(10, "Default Value");
+    menu.addItem(11, "Lock Parameter");
+    menu.addItem(12, "Zero Morph", false);
+    menu.addSubMenu("Knob", sub);
+    menu.addSubMenu("Morph", sub);
+    menu.addSubMenu("MIDI Controller", sub);
+    menu.showMenuAsync(juce::PopupMenu::Options());
+    juce::Component::SafePointer<MainComponent> safeThis(this);
+    juce::Timer::callAfterDelay(500, [safeThis, dir, index]() {
+      if (!safeThis) return;
+      auto* mine = safeThis->getTopLevelComponent();
+      auto& desktop = juce::Desktop::getInstance();
+      for (int i = desktop.getNumComponents(); --i >= 0;)   // the newest first: the menu, not a floater
+        if (auto* c = desktop.getComponent(i); c != nullptr && c != mine && c->isVisible() && c->getWidth() > 40
+                                               && c->getName() != "beta-warning")
+        {
+          const auto img = c->createComponentSnapshot(c->getLocalBounds(), true, 1.0f);
+          juce::FileOutputStream out(dir.getChildFile("menu-parameter.png"));
+          if (out.openedOk()) { out.setPosition(0); out.truncate(); juce::PNGImageFormat().writeImageToStream(img, out); }
+          break;
+        }
+      juce::PopupMenu::dismissAllActiveMenus();
       juce::Timer::callAfterDelay(250, [safeThis, dir]() { if (safeThis) safeThis->saveSnapshotsAndQuit(dir); });
     });
     return;
   }
-  if (index > names.size()) { saveSnapshotsAndQuit(dir); return; }
 
   // Open the menu as the bar would, give it a moment to appear, picture the window it opens (the only
   // top-level one besides the editor's own), close it and go on to the next
@@ -3590,7 +3630,7 @@ void MainComponent::snapshotMenus(const juce::File& dir, int index)
     if (!safeThis) return;
     auto* mine = safeThis->getTopLevelComponent();
     auto& desktop = juce::Desktop::getInstance();
-    for (int i = 0; i < desktop.getNumComponents(); ++i)
+    for (int i = desktop.getNumComponents(); --i >= 0;)   // the newest first: the menu, not a floater
       if (auto* c = desktop.getComponent(i); c != nullptr && c != mine && c->isVisible() && c->getWidth() > 40
                                              && c->getName() != "beta-warning")
       {
@@ -3645,6 +3685,11 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
     if (safeThis->patchNotesFloaterWindow) save(*safeThis->patchNotesFloaterWindow, safeThis->patchNotesFloaterWindow->getLocalBounds(), "notes-floater", 1.0f);
     if (safeThis->mutatorWindow)         safeThis->mutatorWindow->getPanel().mutateForSnapshot();   // so the children are drawn
     if (safeThis->mutatorWindow)         save(*safeThis->mutatorWindow,         safeThis->mutatorWindow->getLocalBounds(),         "mutator", 1.0f);
+    if (safeThis->knobFloaterWindow) {   // the smallest a floater goes, dragged by its corner
+      safeThis->knobFloaterWindow->scaleTo(0.6f);
+      save(*safeThis->knobFloaterWindow, safeThis->knobFloaterWindow->getLocalBounds(), "knob-floater-small", 1.0f);
+      safeThis->knobFloaterWindow->scaleTo(1.0f);
+    }
     if (safeThis->sysexMonitorWindow)    save(*safeThis->sysexMonitorWindow,    safeThis->sysexMonitorWindow->getLocalBounds(),    "sysex-monitor", 1.0f);
 
     // The Themes window as it opens in the editor, the Themes page and the Colours page
@@ -3732,7 +3777,7 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
       auto info = [](const char* n, juce::uint32 g, juce::uint32 p, juce::uint32 a, juce::uint32 t) {
         return ThemesDialog::ThemeInfo { n, juce::Colour(g), juce::Colour(p), juce::Colour(a), juce::Colour(t) };
       };
-      d.setThemes({ info("Nord", 0xff1b1f26, 0xff222730, 0xffe2b765, 0xffe4e8ee), info("Animatek Rack", 0xff16181c, 0xff1f2228, 0xffe5a53b, 0xffe8e8e8),
+      d.setThemes({ info("Nord", 0xff1b1f26, 0xff222730, 0xffe2b765, 0xffe4e8ee), info("Animatek", 0xff16181c, 0xff1f2228, 0xffe5a53b, 0xffe8e8e8),
                     info("Dracula", 0xff282a36, 0xff303341, 0xffbd93f9, 0xfff8f8f2), info("Nord Classic", 0xff2e3440, 0xff3b4252, 0xff88c0d0, 0xffeceff4) }, 1);
       shoot(d, "window-themes-themes");
       d.colours().setTheme(ThemeRegistry::get(0), "Nord");
@@ -3744,7 +3789,7 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
         r.state = st; r.isNew = isNew; r.inUse = inUse;
         return r;
       };
-      d.community().setRows({ row("Animatek Rack", "animatek", "Flat knobs, dark", CommunityThemes::State::BuiltIn, false, true),
+      d.community().setRows({ row("Animatek", "animatek", "Flat knobs, dark", CommunityThemes::State::BuiltIn, false, true),
                               row("Midnight", "someone", "Deep blues", CommunityThemes::State::NotInstalled, true, false),
                               row("Paper", "someone else", "A light one", CommunityThemes::State::Changed, false, false) });
       d.community().setStatus("Checked 2 minutes ago.");
@@ -3780,6 +3825,21 @@ void MainComponent::chooseUiTheme(int index) {
       editorOptions.renderStyle(), editorOptions.renderBeforeTheme, ThemeRegistry::get(index).render));
   applyUiTheme(index, true);
   syncThemesDialog();
+  // The Themes window wears the theme it opened with (ThemesLook): reopen it, on the same page and in
+  // the same place, so it wears the new one. Later, not here: the click that chose the theme is still
+  // running inside the window.
+  if (themesDialog != nullptr) {
+    const auto page = themesDialog->getPage();
+    const auto pos = themesDialog->getPosition();
+    juce::Component::SafePointer<MainComponent> safe(this);
+    juce::MessageManager::callAsync([safe, page, pos] {
+      if (safe == nullptr || safe->themesDialog == nullptr) return;
+      safe->themesDialog->dismiss();
+      safe->showThemesDialog(page);
+      if (safe->themesDialog != nullptr)
+        safe->themesDialog->setTopLeftPosition(pos);
+    });
+  }
 }
 
 void MainComponent::importThemeFile() {
@@ -3883,6 +3943,10 @@ void MainComponent::loadCommunityIndexCache() {
 // What the user has of a community theme; official ones are compared with the built-in.
 static CommunityThemes::State communityStateOf(const CommunityThemes::Entry& e) {
   juce::String builtinSha;
+  // A built-in's old name ("Animatek Rack") in a list from before the rename: the
+  // built-in already is that theme, so there is nothing to install or update.
+  if (e.official && ThemeRegistry::currentName(e.name) != e.name)
+    return CommunityThemes::State::BuiltIn;
   if (e.official)
     if (const auto* b = ThemeRegistry::findBuiltin(e.name)) {
       const auto text = ThemeFile::officialJson(*b);
@@ -4093,6 +4157,7 @@ void MainComponent::showThemesDialog(ThemesDialog::Page page) {
     themesDialog->toFront(true);
     return;
   }
+  ThemesLook::follow(AppTheme::palette());   // the window wears the theme in use as it opens
   auto* dlg = ThemesDialog::show(this);
   themesDialog = dlg;
   dlg->onChooseTheme = [this](int index) { chooseUiTheme(index); };
@@ -4148,6 +4213,7 @@ void MainComponent::applyThemeLive(const EditorTheme& theme) {
   canvasScheme.skeuomorphic = editorOptions.hardwareLook;
   canvasScheme.knobStyle = editorOptions.hardwareKnobStyle;
   canvasScheme.flatKnobs = editorOptions.flatKnobs;
+  ColorScheme::shown() = canvasScheme;
   mainLayout->setTheme(canvasScheme);
   mainLayout->applyTheme();
   if (presetBrowserWindow)
@@ -4353,8 +4419,20 @@ bool MainComponent::isBlankSessionSlot(int slot) const {
 // Zoom of the whole interface (#105). Only the standalone app owns the desktop:
 // as a plugin this would rescale the host's windows too.
 void MainComponent::applyInterfaceScale(float scale) {
-  if (juce::JUCEApplicationBase::isStandaloneApp())
-    juce::Desktop::getInstance().setGlobalScaleFactor(scale);
+  if (!juce::JUCEApplicationBase::isStandaloneApp())
+    return;
+  auto& desktop = juce::Desktop::getInstance();
+  // Never bigger than the screen can show Editor Options at: past that, the window that
+  // changes the size is cut off and there is no way back. The display's area is in
+  // scaled units, so it is turned back into real pixels with the scale in force now.
+  if (const auto* display = desktop.getDisplays().getPrimaryDisplay()) {
+    const auto area = display->userArea.toFloat() * desktop.getGlobalScaleFactor();
+    const float fits = juce::jmin(area.getWidth() / 900.0f, area.getHeight() / 700.0f);
+    if (scale > fits && fits >= 1.0f)
+      scale = fits;
+  }
+  desktop.setGlobalScaleFactor(juce::jmax(1.0f, scale));
+  std::cout << "[UI] Interface scale " << desktop.getGlobalScaleFactor() << std::endl;
 }
 
 void MainComponent::togglePresetBrowser() {

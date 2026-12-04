@@ -154,3 +154,61 @@ TEST_CASE("empty columns accept anything that fits the area")
     CHECK(canMakeRoomForModule(container, 1, 39, modulePlacementRows - rig.h, rig.h));
     CHECK(makeRoomForModule(container, 1, 5, 5, rig.h).empty());
 }
+
+// Duplicate puts the copy under the original, in the same column, or in the
+// first gap further down that it fits in; nothing gets pushed.
+TEST_CASE("duplicateRowOffset: straight below when free")
+{
+    const std::vector<GridBlock> block { { 1, 3, 4, 1, 3 } };
+    const std::vector<GridBlock> occupied { { 1, 3, 4, 1, 3 } };
+    CHECK(duplicateRowOffset(block, occupied) == 3);
+}
+
+TEST_CASE("duplicateRowOffset: skips what is below to the first gap that fits")
+{
+    const std::vector<GridBlock> block { { 1, 0, 0, 1, 3 } };
+    const std::vector<GridBlock> occupied {
+        { 1, 0, 0, 1, 3 },     // the original
+        { 1, 0, 3, 1, 2 },     // right under it
+        { 1, 0, 7, 1, 4 },     // a gap of two rows at 5..6 is too small
+    };
+    CHECK(duplicateRowOffset(block, occupied) == 11);
+}
+
+TEST_CASE("duplicateRowOffset: a gap of the right size is taken")
+{
+    const std::vector<GridBlock> block { { 1, 2, 0, 1, 2 } };
+    const std::vector<GridBlock> occupied { { 1, 2, 0, 1, 2 }, { 1, 2, 2, 1, 2 }, { 1, 2, 6, 1, 2 } };
+    CHECK(duplicateRowOffset(block, occupied) == 4);
+}
+
+TEST_CASE("duplicateRowOffset: other columns and the other area are not in the way")
+{
+    const std::vector<GridBlock> block { { 1, 0, 0, 1, 2 } };
+    const std::vector<GridBlock> occupied { { 1, 0, 0, 1, 2 }, { 1, 1, 2, 1, 5 }, { 0, 0, 2, 1, 5 } };
+    CHECK(duplicateRowOffset(block, occupied) == 2);
+}
+
+TEST_CASE("duplicateRowOffset: a block keeps its shape and all of it has to fit")
+{
+    const std::vector<GridBlock> block { { 1, 0, 0, 1, 2 }, { 1, 1, 1, 1, 2 } };
+    const std::vector<GridBlock> occupied {
+        { 1, 0, 0, 1, 2 }, { 1, 1, 1, 1, 2 },
+        { 1, 1, 4, 1, 1 },     // at dy 3 the second module would land on it
+    };
+    CHECK(duplicateRowOffset(block, occupied) == 4);
+}
+
+TEST_CASE("duplicateRowOffset: a text note several columns wide counts in all of them")
+{
+    const std::vector<GridBlock> block { { 1, 2, 0, 1, 2 } };
+    const std::vector<GridBlock> occupied { { 1, 2, 0, 1, 2 }, { 1, 0, 2, 4, 2 } };
+    CHECK(duplicateRowOffset(block, occupied) == 4);
+}
+
+TEST_CASE("duplicateRowOffset: no room above the bottom gives -1")
+{
+    const std::vector<GridBlock> block { { 1, 0, 120, 1, 5 } };
+    const std::vector<GridBlock> occupied { { 1, 0, 120, 1, 5 } };
+    CHECK(duplicateRowOffset(block, occupied) == -1);
+}

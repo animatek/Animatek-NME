@@ -3,6 +3,7 @@
 #include "ColorScheme.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "ScaledFloater.h"
 #include "../model/Patch.h"
 
 /**
@@ -56,6 +57,8 @@ class KnobFloaterWindow : public juce::DocumentWindow
 {
 public:
     KnobFloaterWindow();
+    // At a fraction of its own size, as dragging its corner would leave it
+    void scaleTo(float factor) { scaleFloaterTo(*this, scaled, factor); }
 
     void setPatch(Patch* p);
     void refresh();
@@ -78,6 +81,9 @@ public:
 
 private:
     KnobFloaterPanel panel;
+    // Resizable from the corner, the panel scaled whole (ScaledFloater.h)
+    ScaledFloaterContent scaled { panel };
+    ScaledFloaterConstrainer constrainer { scaled, [this] { return getContentComponentBorder(); } };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KnobFloaterWindow)
 };

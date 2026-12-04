@@ -152,6 +152,52 @@ inline std::vector<PushedModule> makeRoomForModule (ModuleContainer& container, 
     return pushed;
 }
 
+/** A rectangle of the grid in one area: a module (always one column wide) or a text note. */
+struct GridBlock { int section = 1; int x = 0; int y = 0; int width = 1; int height = 1; };
+
+/** How far down Duplicate moves a block so that its copy sits under the original
+    without touching anything: straight below it when that is free, otherwise in
+    the first gap further down the same columns that the whole block fits in.
+    Returns -1 when there is no such gap above row 128; the caller then falls back
+    to pushing, as Paste does. `occupied` is everything already in the patch,
+    the originals included. */
+inline int duplicateRowOffset (const std::vector<GridBlock>& block, const std::vector<GridBlock>& occupied)
+{
+    if (block.empty())
+        return -1;
+    int top = block.front().y, bottom = block.front().y + block.front().height;
+    for (const auto& b : block)
+    {
+        top    = std::min (top, b.y);
+        bottom = std::max (bottom, b.y + std::max (1, b.height));
+    }
+
+    auto overlaps = [] (const GridBlock& a, const GridBlock& b)
+    {
+        return a.section == b.section
+            && a.x < b.x + std::max (1, b.width)  && b.x < a.x + std::max (1, a.width)
+            && a.y < b.y + std::max (1, b.height) && b.y < a.y + std::max (1, a.height);
+    };
+
+    for (int dy = bottom - top; ; ++dy)
+    {
+        bool fits = true;
+        for (const auto& b : block)
+        {
+            GridBlock moved = b;
+            moved.y += dy;
+            if (moved.y + std::max (1, moved.height) > modulePlacementRows)
+                return -1;
+            for (const auto& o : occupied)
+                if (overlaps (moved, o)) { fits = false; break; }
+            if (! fits)
+                break;
+        }
+        if (fits)
+            return dy;
+    }
+}
+
 /** Puts pushed modules back where they were. Later pushes are undone first, so
     a module shoved twice ends up at the position it started from. */
 inline void restorePushedModules (Patch& patch, const std::vector<PushedModule>& pushed)

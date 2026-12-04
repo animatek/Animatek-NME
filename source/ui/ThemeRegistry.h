@@ -65,8 +65,13 @@ namespace ThemeRegistry
     const EditorTheme& get(int index);   // out-of-range falls back to "Dark"
     juce::StringArray names();
 
+    // A built-in theme's name today, given one it had before ("Animatek Rack" is
+    // "Animatek"); any other name comes back as it is.
+    juce::String currentName(const juce::String& name);
+
     // -1 when there is no theme of that name. Themes are saved by name, so adding
     // or removing user theme files never moves the saved choice to another theme.
+    // A built-in's old name finds it under its new one.
     int indexOfName(const juce::String& name);
 
     // The built-in themes only (those the editor ships), by name; nullptr if none.

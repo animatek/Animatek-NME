@@ -1,4 +1,5 @@
 #include "MainLayout.h"
+#include "AppLookAndFeel.h"
 #include "AppTheme.h"
 
 // ============================================================
@@ -198,20 +199,24 @@ void SlotBar::paint(juce::Graphics& g)
             g.fillRoundedRectangle(b.expanded(1.0f), 5.0f);
         }
 
-        g.setColour(active ? pal.buttonActive : pal.buttonBackground);
-        g.fillRoundedRectangle(b, 5.0f);
-        g.setColour(i == dropTargetSlot ? pal.accentActive : active ? pal.buttonActive : pal.borderColor);
-        g.drawRoundedRectangle(b.reduced(0.5f), 5.0f, 1.0f);
+        // No fill, a thin outline, as every control (AppLookAndFeel); the slot in use in the accent
+        if (active)
+        {
+            AppLookAndFeel::wash(g, b, pal.accentActive, 0.18f);
+            AppLookAndFeel::drawOutline(g, b, pal.accentActive, 1.2f);
+        }
+        else
+            AppLookAndFeel::drawOutline(g, b, i == dropTargetSlot ? pal.accentActive
+                                                                  : AppLookAndFeel::outlineColour(true, false));
 
-        g.setColour(active ? juce::Colours::white
-                           : slotEnabledFlags[i] ? pal.textPrimary : pal.textSecondary.withAlpha(0.5f));
+        g.setColour(active || slotEnabledFlags[i] ? pal.textPrimary : pal.textSecondary.withAlpha(0.5f));
         g.setFont(AppTheme::uiFont(12.0f).withStyle("Bold"));
         g.drawText(slotLetters[SynthSlot::localOf(i)], slotBounds[i], juce::Justification::centred);
 
         // The slot LED, as a bar under the letter: blinking = focused, fixed =
         // enabled, off = disabled. Ctrl+click the button to toggle enable.
         const bool ledOn = active ? blinkPhase : slotEnabledFlags[i];
-        g.setColour(ledOn ? juce::Colour(0xff44cc44) : juce::Colour(0xff2a3a2a));
+        g.setColour(ledOn ? pal.accentSuccess : pal.textMuted.withAlpha(0.35f));
         g.fillRoundedRectangle(b.getX() + 5.0f, b.getBottom() - 5.0f, b.getWidth() - 10.0f, 2.0f, 1.0f);
 
         // "LOCAL": this slot's editor patch is not known to match the synth
@@ -237,33 +242,36 @@ void SlotBar::paint(juce::Graphics& g)
 
         // Its name: a pill with a connection dot; filled when it is the synth being edited
         auto name = nameBounds[synth].toFloat();
-        g.setColour(! hasSynth ? pal.inputBackground
-                               : beingEdited ? pal.buttonActive : pal.buttonBackground);
-        g.fillRoundedRectangle(name, 5.0f);
-        g.setColour(beingEdited && hasSynth ? pal.buttonActive : pal.borderColor);
-        g.drawRoundedRectangle(name.reduced(0.5f), 5.0f, 1.0f);
+        // Its name: no fill, a thin outline; the synth being edited in the accent
+        if (beingEdited && hasSynth)
+        {
+            AppLookAndFeel::wash(g, name, pal.accentActive, 0.14f);
+            AppLookAndFeel::drawOutline(g, name, pal.accentActive, 1.2f);
+        }
+        else
+            AppLookAndFeel::drawOutline(g, name, AppLookAndFeel::outlineColour(hasSynth, false));
 
-        g.setColour(hasSynth ? juce::Colour(0xff7bc47f) : pal.textMuted.withAlpha(0.6f));
+        g.setColour(hasSynth ? pal.accentSuccess : pal.textMuted.withAlpha(0.6f));
         g.fillEllipse(name.getX() + 8.0f, name.getCentreY() - 3.5f, 7.0f, 7.0f);
 
         const float load = loadFraction[synth];
-        g.setColour(! hasSynth ? pal.textMuted : beingEdited ? juce::Colours::white : pal.textPrimary);
+        g.setColour(! hasSynth ? pal.textMuted : pal.textPrimary);
         g.setFont(AppTheme::uiFont(12.0f));
         auto text = name.withTrimmedLeft(21.0f).withTrimmedRight(6.0f);
         g.drawText(hasSynth ? synthName[synth] : "No synth", text.toNearestInt(), juce::Justification::centredLeft, true);
 
-        // The load: a thin track under the row, green to amber to red
+        // The load: a thin track under the row
         const auto lb = loadBounds[synth];
         if (lb.getWidth() > 8)
         {
-            auto bar = lb.toFloat().withSizeKeepingCentre(static_cast<float>(lb.getWidth()), 3.0f);
-            g.setColour(pal.inputBackground);
-            g.fillRoundedRectangle(bar, 1.5f);
+            // A hairline for the track, the load drawn on it in the theme's colours (AppLookAndFeel::loadColour)
+            auto bar = lb.toFloat().withSizeKeepingCentre(static_cast<float>(lb.getWidth()), 2.0f);
+            g.setColour(AppLookAndFeel::outlineColour(true, false).withMultipliedAlpha(0.5f));
+            g.fillRect(bar.withSizeKeepingCentre(bar.getWidth(), 1.0f));
             if (load >= 0.0f)
             {
-                g.setColour(load < 0.6f ? juce::Colour(0xff5a9a5a)
-                          : load < 0.85f ? juce::Colour(0xffb0a030) : juce::Colour(0xffcb4f4f));
-                g.fillRoundedRectangle(bar.withWidth(juce::jmax(2.0f, bar.getWidth() * juce::jlimit(0.0f, 1.0f, load))), 1.5f);
+                g.setColour(AppLookAndFeel::loadColour(load));
+                g.fillRoundedRectangle(bar.withWidth(juce::jmax(2.0f, bar.getWidth() * juce::jlimit(0.0f, 1.0f, load))), 1.0f);
             }
         }
     }

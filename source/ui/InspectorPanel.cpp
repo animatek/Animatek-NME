@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "ColorScheme.h"
 #include "InspectorPanel.h"
 #include "AppTheme.h"
 #include "protocol/KnobAssignmentMessage.h"
@@ -6,13 +7,7 @@
 #include "../model/ThemeData.h"
 #include <cmath>
 
-// ─── Morph group colours (same as canvas) ────────────────────────────────────
-static const juce::Colour kMorphColors[4] = {
-    juce::Colour(0xffCB4F4F),  // 1 – red
-    juce::Colour(0xff9AC899),  // 2 – green
-    juce::Colour(0xff5A5FB3),  // 3 – blue
-    juce::Colour(0xffE5DE45),  // 4 – yellow
-};
+// ─── Morph groups: names here, colours from the theme (ColorScheme::shown) ──
 static const char* kGroupNames[4] = { "Macro 1", "Macro 2", "Macro 3", "Macro 4" };
 
 // Which sections are folded away. Shared by every inspector and remembered
@@ -1190,7 +1185,7 @@ private:
 
     void paintGroupHeader(juce::Graphics& g, int y, int group)
     {
-        juce::Colour gc = kMorphColors[group];
+        juce::Colour gc = ColorScheme::shown().morphColor[group];
         // The macro's colour as a dot, and its name in the theme's ink: the dot says which
         // macro this is, and green Macro 2 disappeared as text on light themes.
         g.setColour(gc);
@@ -1314,7 +1309,7 @@ private:
 
     void paintMorphRow(juce::Graphics& g, int y, int i, const MorphRow& r, bool isGlobal)
     {
-        const juce::Colour gc = kMorphColors[r.group];
+        const juce::Colour gc = ColorScheme::shown().morphColor[r.group];
         paintAssignRow(g, y, AssignIcon::Macro, gc, r.paramName, kGroupNames[r.group], r.moduleName,
                        isGlobal, amountW + 6, i == static_cast<int>(morphRows.size()) - 1);
 
@@ -1891,20 +1886,24 @@ void InspectorPanel::paint(juce::Graphics& g)
                         // a lamp needs — it made assigned knobs look unlit on Nord
                         // Classic. Fixed bright green instead, matching the fixed
                         // unlit colour below, with a rim highlight for the glass.
-                        g.setColour(juce::Colour(0xff3ddc7a).withAlpha(0.28f));
+                        // The lamp colour is the theme's hardware LED (ColorScheme::ledStep): green
+                        // by default, blue in Nord Classic and Mono.
+                        const auto lamp = ColorScheme::shown().ledStep;
+                        g.setColour(lamp.withAlpha(0.28f));
                         g.fillEllipse(led.expanded(2.0f));
-                        g.setColour(juce::Colour(0xff3ddc7a));
+                        g.setColour(lamp);
                         g.fillEllipse(led);
-                        g.setColour(juce::Colour(0xffc8ffdf).withAlpha(0.75f));
+                        g.setColour(lamp.brighter(0.8f).withAlpha(0.75f));
                         g.drawEllipse(led.reduced(0.5f), 0.7f);
                     }
                     else
                     {
                         // The hardware's unlit lenses retain a deep green tint;
                         // using it consistently also keeps them visible on dark themes.
-                        g.setColour(juce::Colour(0xff0b241d));
+                        const auto lamp = ColorScheme::shown().ledStep;
+                        g.setColour(lamp.withMultipliedBrightness(0.16f).withMultipliedSaturation(0.7f));
                         g.fillEllipse(led);
-                        g.setColour(juce::Colour(0xff285044));
+                        g.setColour(lamp.withMultipliedBrightness(0.32f).withMultipliedSaturation(0.6f));
                         g.drawEllipse(led.reduced(0.5f), 0.7f);
                     }
                 }

@@ -5,14 +5,14 @@ namespace
 {
 using State = CommunityThemes::State;
 
-// The Themes window keeps colours of its own (see ThemesLook.h); the names are the palette's
+// The Themes window's colours (see ThemesLook.h), read each time: they follow the theme the window opened with
 struct Pal
 {
     juce::Colour accentActive = ThemesLook::accent, backgroundMain = ThemesLook::ground, borderColor = ThemesLook::border,
-                 textPrimary = ThemesLook::text, textMuted = ThemesLook::muted, textSecondary = ThemesLook::muted.brighter(0.35f),
+                 textPrimary = ThemesLook::text, textMuted = ThemesLook::muted, textSecondary = ThemesLook::secondary,
                  buttonBackground = ThemesLook::button, backgroundPanel = ThemesLook::panel;
 };
-const Pal& pal() { static const Pal p; return p; }
+Pal pal() { return {}; }
 
 // One theme: name and author on the left, a badge, and the button that installs it.
 class ThemeRow : public juce::Component

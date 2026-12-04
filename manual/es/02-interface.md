@@ -114,19 +114,21 @@ opacidad, y `S` "sacude" los cables para que los tramos solapados se
 redistribuyan.
 
 En una pantalla 4K el texto puede quedar demasiado pequeño. **UI size** en Editor
-Options (del 100 % al 300 %) escala toda la interfaz: ventanas, menús, diálogos y la
+Options (del 100 % al 200 %) escala toda la interfaz: ventanas, menús, diálogos y la
 ayuda de módulos (`F1`). Se aplica al pulsar OK y las ventanas crecen con ella; en 4K,
 un 200 % da el espacio de una pantalla 1080p con el texto nítido.
 
 ## Temas
 
-`Ctrl+T` rota entre los 13 temas de color, o elige uno en **View → Theme** (la
+`Ctrl+T` rota entre los 15 temas de color, o elige uno en **View → Theme** (la
 marca de verificación sigue siempre al tema realmente en uso). **Nord** es el
 tema por defecto; **Nord Classic** es un tema claro de grises cálidos que remite
 al editor original de Clavia: cuerpos de módulo en gris plano, etiquetas negras,
 lecturas de valor en índigo tipo LCD y los colores de cable clásicos, todo
 muestreado del original. El tema con los colores propios de Nomad se llama
-**Nomad**.
+**Nomad**. **Mono** es negro, blanco y grises con un solo azul para lo que está
+encendido o elegido: módulos sin colores propios, y cables y conectores en grises
+y azul (audio blanco, control azul, lógica gris).
 
 Los temas se aplican a toda la aplicación, no solo al canvas: barra de menús,
 cabecera, barra de estado, lista de slots, Inspector y todos los diálogos siguen
@@ -165,7 +167,7 @@ opción). Sus páginas están a la izquierda, como en Editor Options:
 
 Los temas son archivos JSON pequeños en una carpeta `themes` junto a los ajustes.
 
-Un tema puede traer su estilo de render. **Animatek Rack** enciende Flat knobs
+Un tema puede traer su estilo de render. **Animatek** (antes Animatek Rack) enciende Flat knobs
 al elegirlo; al elegir un tema que no trae ninguno vuelves al estilo que tenías
 antes. Mientras estás en ese tema, Editor Options y los atajos lo siguen
 cambiando como siempre.

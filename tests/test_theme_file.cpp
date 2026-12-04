@@ -99,7 +99,12 @@ TEST_CASE("files that are not themes are refused")
 TEST_CASE("themes are found by name, the saved choice")
 {
     CHECK(ThemeRegistry::indexOfName("Dark") == 1);
-    CHECK(ThemeRegistry::indexOfName("Animatek Rack") == ThemeRegistry::builtinCount() - 1);
+    CHECK(ThemeRegistry::indexOfName("Animatek") == ThemeRegistry::builtinCount() - 2);
+    CHECK(ThemeRegistry::indexOfName("Mono") == ThemeRegistry::builtinCount() - 1);
+    // Its old name, as an old setting or theme file says it, finds it under the new one.
+    CHECK(ThemeRegistry::indexOfName("Animatek Rack") == ThemeRegistry::indexOfName("Animatek"));
+    CHECK(ThemeRegistry::findBuiltin("Animatek Rack") == ThemeRegistry::findBuiltin("Animatek"));
+    CHECK(ThemeRegistry::currentName("Nord") == "Nord");
     CHECK(ThemeRegistry::indexOfName("No such theme") == -1);
 }
 
@@ -151,9 +156,9 @@ TEST_CASE("a theme's render style is written and read back, only the keys it set
     CHECK_FALSE(t.render.any());   // not inherited from the base
 }
 
-TEST_CASE("Animatek Rack turns flat knobs on, and leaving it gives the user's style back")
+TEST_CASE("Animatek turns flat knobs on, and leaving it gives the user's style back")
 {
-    const auto* rack = ThemeRegistry::findBuiltin("Animatek Rack");
+    const auto* rack = ThemeRegistry::findBuiltin("Animatek");
     const auto* nord = ThemeRegistry::findBuiltin("Nord");
     REQUIRE(rack != nullptr);
     REQUIRE(nord != nullptr);
@@ -191,4 +196,21 @@ TEST_CASE("Animatek Rack turns flat knobs on, and leaving it gives the user's st
     std::optional<RenderStyle> none;
     CHECK(ThemeRegistry::switchRender(mine, none, nord->render) == mine);
     CHECK_FALSE(none.has_value());
+}
+
+TEST_CASE("an official file under a built-in's old name does not come back as a user theme")
+{
+    std::vector<EditorTheme> all;
+    for (int i = 0; i < ThemeRegistry::builtinCount(); ++i)
+        all.push_back(*ThemeRegistry::findBuiltin(ThemeRegistry::get(i).name));
+    EditorTheme old = all.back();
+    old.name = "Animatek Rack";
+    old.official = true;
+    EditorTheme mine = all.back();
+    mine.name = "Animatek Rack";   // a user's own file of that name stays
+    mine.official = false;
+    ThemeRegistry::mergeUserThemes(all, { old, mine });
+    REQUIRE(static_cast<int>(all.size()) == ThemeRegistry::builtinCount() + 1);
+    CHECK(all.back().name == "Animatek Rack");
+    CHECK_FALSE(all.back().official);
 }

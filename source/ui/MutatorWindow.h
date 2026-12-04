@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "ScaledFloater.h"
 #include "../model/PatchVariations.h"
 #include "../model/MutationCategories.h"
 #include "../model/Mutator.h"
@@ -124,6 +125,8 @@ class MutatorWindow : public juce::DocumentWindow
 {
 public:
     MutatorWindow();
+    // At a fraction of its own size, as dragging its corner would leave it
+    void scaleTo(float factor) { scaleFloaterTo(*this, scaled, factor); }
 
     MutatorPanel& getPanel() { return panel; }
     void closeButtonPressed() override;
@@ -140,6 +143,9 @@ public:
 
 private:
     MutatorPanel panel;
+    // Resizable from the corner, the panel scaled whole (ScaledFloater.h)
+    ScaledFloaterContent scaled { panel };
+    ScaledFloaterConstrainer constrainer { scaled, [this] { return getContentComponentBorder(); } };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MutatorWindow)
 };

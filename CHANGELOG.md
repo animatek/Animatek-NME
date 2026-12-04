@@ -2,6 +2,104 @@
 
 ## Unreleased
 
+- **Knob Floater, Mutator y Keyboard Floater, redimensionables** (2026-12-04, Claude). Se
+  arrastran por la esquina y el panel entero se escala en proporción (mandos y texto), del 60 % al
+  150 % de su tamaño; la altura sigue al ancho para que no se deforme. `ScaledFloater.h`. Patch
+  Notes ya lo era. El tamaño no se guarda entre sesiones, como tampoco la posición. Captura nueva
+  `knob-floater-small.png` (al 60 %).
+
+- **Tema nuevo «Mono»** (2026-12-04, Claude): negro, blanco y grises con un solo azul (#2C7FFF)
+  para lo que está encendido o elegido, siguiendo el estilo del plugin que se hace con Antonio
+  Blanca (fondo casi negro, líneas finas, rellenos gris claro #CFCBC8), con azul donde ese lleva
+  verde. Módulos sin colores propios, con un borde gris tenue (#333333) para que se separen del fondo; cables y conectores en grises y azul (audio blanco, control
+  azul, lógica gris); gráficas, LEDs, medidores y morph en grises y azul; Flat knobs al elegirlo.
+  Campo `jacksFromTheme` en `ColorScheme` (solo Mono: conectores con los colores de cable del tema
+  en vez de los fijos del G1). Exportado como `mono.json` a `nme-themes`, con `animatek`/`mono` en
+  la lista de nombres oficiales de `build_index.py` e `index.json` regenerado (sin commit).
+- **Los colores de morph y de cables fuera del lienzo siguen al tema** (2026-12-04, Claude): los
+  diales de morph y los filtros de cables de la cabecera y las macros del inspector tenían los
+  colores del editor Java fijos; ahora toman los del tema en uso (`ColorScheme::shown()`), igual
+  que el lienzo. Las luces del Knob panel usan el LED del tema (`ledStep`); en Nord Classic, azul.
+  El corazón y el botón de Patreon, en el color de acento del tema en vez de rojo y naranja.
+
+- **Menú del botón derecho de un parámetro, rediseñado** (2026-12-04, Claude). Título como el de la
+  ayuda de módulo: el parámetro en negrita con mayúscula inicial («Rate»), el módulo en gris a la
+  derecha y una línea debajo; alineado con las opciones. Los menús ya no reservan una columna
+  vacía a la izquierda (empujaba todas las palabras): las marcas de activado van a la derecha,
+  junto al atajo. Captura nueva `menu-parameter.png`; las de menús cogían a veces un flotante en vez
+  del menú (ahora la ventana más reciente).
+- **Módulos excluidos del Mutator, con un marco discreto** (2026-12-04, Claude): una línea fina en
+  el color del texto del módulo, en vez del marco rojo de 2 px. Manual actualizado.
+
+- **Nord Classic en azul, sin dorado ni verde** (2026-12-04, Claude). El acento pasa del ámbar
+  oscuro al azul de los botones pulsados del original (#2862B2): slot activo, sinte, selección del
+  navegador de patches, Mutator, casillas. Conectado, LEDs de slot y barras de carga usan un azul
+  más claro (#4A7FD0) en vez de verde. Las barras de carga (PVA/E y la de cada sinte) toman ahora
+  sus colores del tema (éxito → aviso → rojo) en vez de un verde fijo, y se dibujan como contorno
+  con el relleno dentro, para que no tape el borde. `AppLookAndFeel::loadColour/drawLoadMeter`.
+
+- **Nord Classic, más cerca del editor original** (2026-12-04, Claude). Colores medidos sobre una
+  captura del editor de Clavia (sin copiar nada de su código ni de su arte): gráficas de envolvente,
+  filtro y clip en verde azulado #008080 con la curva verde pálido (o verde vivo en clip/overdrive);
+  botones de módulo sin pulsar en #A5A5A5 y pulsados en azul pálido #C6CCDE con letra azul #2862B2
+  (antes salían rosas, de saturar un gris); cuadros de grupo (OSC, Noise Filter) solo con su borde;
+  mandos en #999999; sin rejilla sobre el lienzo. Elegirlo apaga Flat knobs, como el original.
+  Campos nuevos `buttonOff`, `buttonOn` y `groupBoxFill` en `ColorScheme` (fuera de los archivos de
+  tema: los toman del tema base). En `nme-themes`, `nord-classic.json` regenerado (sin commit).
+- **La ventana de Temas sigue al tema** (2026-12-04, Claude). Tenía su propia paleta oscura fija;
+  ahora copia la del tema en uso al abrirse y se vuelve a abrir (misma página y sitio) al elegir
+  otro. Mientras se editan colores en Colours no cambia, que era la razón de la paleta fija.
+  `ThemesLook::follow`. La página elegida de su barra lateral y la de Atajos, con un velo en vez de
+  la caja gris; las teclas de Atajos, con contorno fino. La zona SYNTHS (A B C D y el nombre del
+  sinte) también pasa a contorno fino.
+
+- **Botones − / + más discretos** (2026-12-04, Claude). Los de las cajas de número (Voices, Vel Lo,
+  BPM, Master Tune...) son ahora solo el signo, fino y sin contorno, con un velo suave bajo el ratón;
+  el área de clic no cambia. `StepButton` en `AppLookAndFeel.h` (`createSliderButton`), para toda la
+  app. Capturas revisadas en Animatek y Nord Classic.
+
+- **Contorno fino en toda la app** (2026-12-04, Claude). Lo que estrenó Editor Options pasa a
+  `AppLookAndFeel` y llega a todas las ventanas: botones, selectores, campos de texto y cajas de
+  número sin relleno, con un contorno fino (más tenue en reposo, entero con el ratón). Los botones
+  principales (OK, Save, Start, Install, Donate) y los encendidos van en contorno y velo del color de
+  acento; el texto de los botones, siempre en el color principal. Las casillas sin marcar, solo el
+  contorno. Fuera del LookAndFeel, a mano: la barra de arriba (nombre del patch, Voices, Store, S,
+  snapshots 1-8, MUTATOR, donación), los chips de módulos y ABCD, las casillas del Mutator (Temporary
+  storage, Variations) y Restore Defaults de los atajos. Los mandos del Mutator y del Knob Floater
+  heredan el LookAndFeel de la app. `CornerLook.h` desaparece. Capturas de todas las ventanas revisadas
+  en Dark, Nord Classic y Animatek.
+
+- **UI size: máximo 200 % y nunca más grande que la pantalla** (2026-12-04, Claude). A 300 % la
+  ventana de Opciones no cabía y no había forma de volver a un tamaño menor. La lista queda en
+  100-200 %; un 250 % o 300 % guardado se carga como 200 %, y la escala se recorta a lo que deja ver
+  Opciones entera en la pantalla principal (en 1920×1080, 154 %). El log dice la escala en uso
+  (`[UI] Interface scale`). Probado con unos ajustes que guardaban 300 %: arranca a 1.54.
+
+- **Botón Apply en Editor Options** (2026-12-04, Claude). Aplica los ajustes (tema, tamaño, cables,
+  mandos...) sin cerrar la ventana; OK aplica y cierra, Cancel cierra. Si el tema elegido trae su
+  estilo de render (Animatek enciende Flat knobs), los interruptores de la ventana lo muestran tras
+  Apply. Cancel devuelve la opacidad de cables a la del último Apply, no a la de apertura.
+  `EditorOptionsDialog.*`, `MainComponent.cpp`. Captura de la ventana revisada.
+- **Editor Options sin cajas de colores** (2026-12-04, Claude). Selectores, botones (Apply, OK,
+  Cancel, Browse, Copy) y campos sin relleno: el fondo de la ventana se ve a través y un contorno fino
+  en el gris del texto secundario marca el control (entero con el ratón encima). Primero fueron cuatro
+  esquinas `[ ]`, pero con los botones juntos se leían como corchetes. Se
+  leen igual en temas oscuros y en Nord Classic, donde los selectores negros quedaban mal. La página
+  elegida de la barra lateral lleva un velo suave en vez de la caja gris. `CornerLook.h` (nuevo),
+  `EditorOptionsDialog.*`. Capturas revisadas en Dark, Nord Classic y Animatek.
+- **Duplicate pone la copia debajo del original** (2026-12-04, Claude). En la misma columna, justo
+  debajo; si ahí hay algo, en el primer hueco libre más abajo donde quepa el bloque entero, sin
+  empujar nada. Solo si la columna no tiene hueco hasta la fila 128 vuelve a lo de antes (una
+  columna a la derecha y dos filas abajo, empujando). `duplicateRowOffset` en
+  `model/ModulePlacement.h`, 7 tests nuevos.
+- **El tema «Animatek Rack» pasa a llamarse «Animatek» y sigue al tema de Bitwig** (2026-12-04,
+  Claude). Paleta de `Bitwig-Mods/themes/animatek`: pizarras de #0D0F13 a #33384A, texto #E2E8F0,
+  azul de marca #2C7FFF como acento, ámbar en el morph, cian en las pantallas. El nombre viejo se
+  sigue entendiendo: un ajuste o un archivo de tema que diga «Animatek Rack» abre «Animatek», y un
+  archivo oficial viejo no vuelve como tema de usuario. `ThemeRegistry::currentName`. Tests nuevos;
+  pasan normales y con ASan/UBSan; probado con unos ajustes que guardaban «Animatek Rack».
+  En `nme-themes`: `animatek.json` sustituye a `animatek-rack.json` (sin commit: subirlo con la versión).
+
 ## 0.28.0 — 2026-12-04
 
 - **Manual en español: cómo cambiar un atajo** (2026-12-04, Claude). `manual/es/07-shortcuts.md`

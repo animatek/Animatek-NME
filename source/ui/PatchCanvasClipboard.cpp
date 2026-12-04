@@ -1,4 +1,5 @@
 #include "PatchCanvasComponent.h"
+#include "../model/ModulePlacement.h"
 #include <cmath>
 #include <set>
 #include <unordered_map>
@@ -58,17 +59,41 @@ void PatchCanvas::duplicateSelection(bool withCables)
     if (undoManager)
         undoManager->beginNewTransaction("Duplicate");
 
-    // Copies land one column right and two rows down of their originals, each
-    // in the area the original lives in — Duplicate never moves a module across.
+    // Copies land right under their originals, in the same columns, or in the
+    // first gap further down that the whole block fits in, so nothing gets pushed.
+    // Only when the column has no such gap do they go one column right and two
+    // rows down, pushing what is there. Each stays in the area its original
+    // lives in: Duplicate never moves a module across.
+    std::vector<GridBlock> block, occupied;
+    for (const auto& e : entries)
+    {
+        const auto* d = moduleDescs != nullptr ? moduleDescs->getModuleByIndex(e.typeIndex) : nullptr;
+        block.push_back({ e.section, e.gridPos.x, e.gridPos.y, 1, d != nullptr ? d->height : 1 });
+    }
+    for (int id : selectedCommentIds)
+        if (auto* c = patch->getCommentById(id))
+            block.push_back({ c->section, c->x, c->y, c->gridWidth(), c->gridHeight() });
+    for (int section : { 0, 1 })
+        for (const auto& m : patch->getContainer(section).getModules())
+            if (m != nullptr)
+                occupied.push_back({ section, m->getPosition().x, m->getPosition().y, 1,
+                                     m->getDescriptor() != nullptr ? m->getDescriptor()->height : 1 });
+    for (const auto& c : patch->getComments())
+        occupied.push_back({ c.section, c.x, c.y, c.gridWidth(), c.gridHeight() });
+
+    const int below = duplicateRowOffset(block, occupied);
+    const int dx = below >= 0 ? 0 : 1;
+    const int dy = below >= 0 ? below : 2;
+
     if (commentCreateCallback)
         for (int id : selectedCommentIds)
             if (auto* c = patch->getCommentById(id))
                 commentCreateCallback(c->section,
-                                      juce::jlimit(0, 39, c->x + 1), c->y + 2,
+                                      juce::jlimit(0, 39, c->x + dx), c->y + dy,
                                       c->gridWidth(), c->gridHeight(), c->text);
 
     if (!entries.empty() && snippetInsertCallback_)
-        selectCreated(snippetInsertCallback_(toSnip(entries, cables, { 0, 0 }), -1, 1, 2));
+        selectCreated(snippetInsertCallback_(toSnip(entries, cables, { 0, 0 }), -1, dx, dy));
     repaint();
 }
 

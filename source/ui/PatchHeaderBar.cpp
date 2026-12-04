@@ -1,4 +1,6 @@
+#include "ColorScheme.h"
 #include "PatchHeaderBar.h"
+#include "AppLookAndFeel.h"
 #include "AppTheme.h"
 #include "KnobDrag.h"
 #include "KnobMenu.h"
@@ -7,14 +9,6 @@
 
 namespace
 {
-    // Morph colors from original Java JTNM1Context
-    const juce::Colour morphColours[4] = {
-        juce::Colour(0xffCB4F4F),  // Morph 1 - Red
-        juce::Colour(0xff9AC889),  // Morph 2 - Green
-        juce::Colour(0xff5A5FB3),  // Morph 3 - Blue
-        juce::Colour(0xffE5DE45)   // Morph 4 - Yellow
-    };
-
     // Cable colors matching SignalType order
     const juce::Colour cableColours[7] = {
         juce::Colour(0xffCB4F4F),  // Audio (Red)
@@ -26,10 +20,13 @@ namespace
         juce::Colour(0xffEEEEEE)   // None (White)
     };
 
-    juce::Colour contrastingInk(juce::Colour background)
+    // The theme's cable colours, as on the canvas; the last ("None") is plain white
+    juce::Colour cableColourOf(int i)
     {
-        return background.getPerceivedBrightness() > 0.5f
-            ? juce::Colours::black : juce::Colours::white;
+        const auto& s = ColorScheme::shown();
+        const juce::Colour themed[6] = { s.cableAudio, s.cableControl, s.cableLogic,
+                                         s.cableMasterSlave, s.cableUser1, s.cableUser2 };
+        return i < 6 && !themed[i].isTransparent() ? themed[i] : cableColours[i];
     }
 
     // Layout constants (see resized())
@@ -587,20 +584,8 @@ void PatchHeaderBar::drawLoadBar(juce::Graphics& g, juce::Rectangle<float> r,
     g.setFont(AppTheme::uiFont(10.0f).withStyle("Bold"));
     g.drawText(label, r.withWidth(26.0f), juce::Justification::centredLeft, false);
 
-    auto bar = juce::Rectangle<float>(r.getX() + 28.0f, r.getCentreY() - 3.5f, 38.0f, 7.0f);
-    g.setColour(pal.inputBackground);
-    g.fillRoundedRectangle(bar, 3.5f);
-    g.setColour(pal.borderColor);
-    g.drawRoundedRectangle(bar.reduced(0.5f), 3.5f, 1.0f);
-
-    if (percent >= 0.0f)
-    {
-        juce::Colour barCol = percent < 0.6f  ? juce::Colour(0xff5a9a5a)
-                            : percent < 0.85f ? juce::Colour(0xffb0a030)
-                                              : juce::Colour(0xffcb4f4f);
-        g.setColour(barCol);
-        g.fillRoundedRectangle(bar.withWidth(juce::jmax(2.0f, bar.getWidth() * juce::jlimit(0.0f, 1.0f, percent))), 3.5f);
-    }
+    auto bar = juce::Rectangle<float>(r.getX() + 28.0f, r.getCentreY() - 4.0f, 38.0f, 8.0f);
+    AppLookAndFeel::drawLoadMeter(g, bar, percent);
 
     // One decimal, matching the original Clavia editor (e.g. "47.6%"); the load is a
     // client-side estimate, so a truncated integer read a hair high.
@@ -630,15 +615,16 @@ void PatchHeaderBar::paint(juce::Graphics& g)
         g.drawLine(sx, cy - 12.0f, sx, cy + 12.0f, 1.0f);
 
     // A small flat button: used by Store, the shake key and the Mutator
+    // No fill, a thin outline, as every control of the editor (AppLookAndFeel); lit = the accent
     auto flatButton = [&](juce::Rectangle<float> r, bool hot, bool framed)
     {
-        g.setColour(hot ? pal.buttonActive : (framed ? pal.buttonBackground : juce::Colours::transparentBlack));
-        g.fillRoundedRectangle(r, 5.0f);
-        if (framed)
+        if (hot)
         {
-            g.setColour(pal.borderColor);
-            g.drawRoundedRectangle(r.reduced(0.5f), 5.0f, 1.0f);
+            AppLookAndFeel::wash(g, r, pal.accentActive, 0.16f);
+            AppLookAndFeel::drawOutline(g, r, pal.accentActive, 1.2f);
         }
+        else if (framed)
+            AppLookAndFeel::drawOutline(g, r, AppLookAndFeel::outlineColour(true, false));
     };
 
     // --- Patch name: in a field, darker than the bar, so it reads as something to type in
@@ -648,8 +634,8 @@ void PatchHeaderBar::paint(juce::Graphics& g)
         auto nameRect = L.name;
         const bool has = patch != nullptr;
         const auto box = nameRect.toFloat();
-        g.setColour(pal.inputBackground.darker(0.15f));   // just the darker ground, no outline
-        g.fillRoundedRectangle(box, 6.0f);
+        // A field to type in (double-click): a thin outline, no ground of its own
+        AppLookAndFeel::drawOutline(g, box, AppLookAndFeel::outlineColour(has, false));
         g.setColour(has ? pal.textPrimary : pal.textMuted);
         g.setFont(AppTheme::uiFont(15.0f).withStyle("Bold"));
         g.drawText(has ? patch->getName() : juce::String("No Patch"),
@@ -662,10 +648,7 @@ void PatchHeaderBar::paint(juce::Graphics& g)
         g.setFont(AppTheme::uiFont(11.0f).withStyle("Bold"));
         g.drawText("Voices", L.voicesLabel, juce::Justification::centredLeft, false);
 
-        g.setColour(pal.inputBackground);
-        g.fillRoundedRectangle(L.voicesField, 4.0f);
-        g.setColour(pal.borderColor);
-        g.drawRoundedRectangle(L.voicesField.reduced(0.5f), 4.0f, 1.0f);
+        AppLookAndFeel::drawOutline(g, L.voicesField, AppLookAndFeel::outlineColour(patch != nullptr, false));
 
         const int voices = patch ? patch->getHeader().voices : 0;
         g.setColour(pal.textPrimary);
@@ -725,7 +708,7 @@ void PatchHeaderBar::paint(juce::Graphics& g)
         if (patch)
             norm = static_cast<float>(patch->morphValues[static_cast<size_t>(i)]) / 127.0f;
         drawMorphKnob(g, kb.getX(), kb.getY(), kb.getWidth(), norm,
-                      "M" + juce::String(i + 1), morphColours[i]);
+                      "M" + juce::String(i + 1), ColorScheme::shown().morphColor[i]);
     }
 
     // --- Snapshots (1-8) ---
@@ -737,19 +720,22 @@ void PatchHeaderBar::paint(juce::Graphics& g)
             const bool filled = snapshotFilled[i];
             const bool active = (i == activeSnapshot);
 
-            const auto fill = active ? pal.buttonActive
-                                     : filled ? pal.borderColor
-                                              : pal.buttonBackground;
-            g.setColour(fill);
-            g.fillRoundedRectangle(sb, 4.0f);
-            if (!active)
+            // The one in use in the accent; one holding a sound with a faint wash; an empty one
+            // only its outline, fainter
+            if (active)
             {
-                g.setColour(pal.borderColor);
-                g.drawRoundedRectangle(sb.reduced(0.5f), 4.0f, 1.0f);
+                AppLookAndFeel::wash(g, sb, pal.accentActive, 0.18f);
+                AppLookAndFeel::drawOutline(g, sb, pal.accentActive, 1.2f);
+            }
+            else
+            {
+                if (filled)
+                    AppLookAndFeel::wash(g, sb, pal.textPrimary, 0.07f);
+                AppLookAndFeel::drawOutline(g, sb, AppLookAndFeel::outlineColour(true, false)
+                                                       .withMultipliedAlpha(filled ? 1.0f : 0.6f));
             }
 
-            g.setColour(active ? contrastingInk(fill)
-                               : filled ? pal.textPrimary : pal.textMuted);
+            g.setColour(active || filled ? pal.textPrimary : pal.textMuted);
             g.drawText(juce::String(i + 1), sb.toNearestInt(), juce::Justification::centred, false);
         }
 
@@ -836,12 +822,12 @@ void PatchHeaderBar::paint(juce::Graphics& g)
         auto tb = L.cable[static_cast<size_t>(i)];
         if (getCableVisibility(i))
         {
-            g.setColour(cableColours[i]);
+            g.setColour(cableColourOf(i));
             g.fillEllipse(tb);
         }
         else
         {
-            g.setColour(cableColours[i].withAlpha(0.45f));
+            g.setColour(cableColourOf(i).withAlpha(0.45f));
             g.drawEllipse(tb.reduced(1.0f), 2.0f);
         }
     }
@@ -859,7 +845,7 @@ void PatchHeaderBar::paint(juce::Graphics& g)
     {
         auto mb = L.mutator;
         flatButton(mb, mutatorOpen, true);
-        g.setColour(mutatorOpen ? contrastingInk(pal.buttonActive) : pal.textSecondary);
+        g.setColour(mutatorOpen ? pal.textPrimary : pal.textSecondary);
         g.setFont(AppTheme::uiFont(11.0f).withStyle("Bold"));
         g.drawText("MUTATOR", mb.toNearestInt(), juce::Justification::centred, false);
     }
@@ -875,13 +861,13 @@ void PatchHeaderBar::paint(juce::Graphics& g)
         heart.addEllipse(hc.x - 0.4f, hc.y - r - 1.6f, 2.0f * r, 2.0f * r);
         heart.addTriangle(hc.x - 2.0f * r + 0.6f, hc.y + 0.2f, hc.x + 2.0f * r - 0.6f, hc.y + 0.2f,
                           hc.x, hc.y + 2.0f * r - 0.6f);
-        g.setColour(juce::Colour(0xffe0556b));
+        g.setColour(pal.accentActive);   // the theme's accent, not their brand colours
         g.fillPath(heart);
 
         auto pb = L.patreon;
         flatButton(pb, false, true);
         const auto pc = pb.getCentre();
-        g.setColour(juce::Colour(0xfff96854));
+        g.setColour(pal.accentActive);   // the theme's accent, not their brand colours
         g.fillEllipse(pc.x - 0.5f, pc.y - 5.5f, 7.0f, 7.0f);
         g.fillRect(pc.x - 4.5f, pc.y - 5.5f, 2.2f, 11.0f);
     }
@@ -1101,7 +1087,7 @@ void PatchHeaderBar::showCablesMenu()
     juce::PopupMenu menu;
     menu.addSectionHeader("Show cables");
     for (int i = 0; i < numCableTypes; ++i)
-        menu.addColouredItem(100 + i, names[i], cableColours[i], true, getCableVisibility(i));
+        menu.addColouredItem(100 + i, names[i], cableColourOf(i), true, getCableVisibility(i));
     menu.addSeparator();
     menu.addItem(201, "Show / hide all cables");
     menu.addItem(200, "Shake cables");

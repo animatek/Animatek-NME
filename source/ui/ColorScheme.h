@@ -35,6 +35,13 @@ struct ColorScheme
     juce::Colour buttonText;
     juce::Colour buttonTextActive;
     juce::Colour buttonBorder;
+    // Their fill, off and on (radio choices like HP/BP/LP). Transparent = worked out from the module
+    // colour, as every theme has done; Nord Classic sets the original editor's (grey, pale blue).
+    // Not in theme files: a file takes them from its base theme.
+    juce::Colour buttonOff, buttonOn;
+    // Group boxes (OSC, Noise Filter...) filled a shade darker than the module, or only their outline,
+    // as in the original editor.
+    bool groupBoxFill = true;
 
     // Reset buttons
     juce::Colour resetBg;
@@ -137,6 +144,15 @@ struct ColorScheme
     // A render style like the two above; ignored with skeuomorphic or wireframe on.
     bool flatKnobs = false;
     juce::Colour knobArc { 0xff2c7fff };   // the value arc of a flat knob: the theme's secondary colour
+
+    // Jacks in the theme's cable colours, not the G1's fixed signal colours (red, blue, yellow...).
+    // Off in every theme but Mono, whose whole point is to have none of those.
+    bool jacksFromTheme = false;
+
+    // The scheme on the canvas now, for the parts outside it that show the same colours (the
+    // header's morph dials and cable filter, the inspector's macros). MainComponent sets it
+    // with the canvas.
+    static ColorScheme& shown() { static ColorScheme s; return s; }
 };
 
 extern const ColorScheme kClassicTheme;

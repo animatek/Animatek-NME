@@ -1,5 +1,6 @@
 #include "KnobFloaterWindow.h"
 #include "AppTheme.h"
+#include "AppLookAndFeel.h"
 #include "../protocol/KnobAssignmentMessage.h"
 #include "../format/ValueFormatters.h"
 #include "SkeuoDraw.h"
@@ -33,7 +34,7 @@ namespace
 // ============================================================================
 namespace
 {
-class ArcKnobLookAndFeel : public juce::LookAndFeel_V4
+class ArcKnobLookAndFeel : public AppLookAndFeel
 {
 public:
     ColorScheme scheme = kDarkTheme;
@@ -445,8 +446,7 @@ KnobFloaterWindow::KnobFloaterWindow()
     : juce::DocumentWindow("Knob Floater", kBg, juce::DocumentWindow::closeButton)
 {
     setUsingNativeTitleBar(false);
-    setResizable(false, false);
-    setContentNonOwned(&panel, true);
+    makeScaledFloater(*this, scaled, constrainer);
 
     panel.onParameterChanged = [this](int s, int m, int p, int v) {
         if (onParameterChanged) onParameterChanged(s, m, p, v);

@@ -113,18 +113,21 @@ the canvas follows the opacity slider while you drag it, and Cancel puts the
 old value back.
 
 On a 4K screen the text can be too small to read. **UI size** in Editor Options
-(100% to 300%) scales the whole interface: windows, menus, dialogs and the module
+(100% to 200%) scales the whole interface: windows, menus, dialogs and the module
 help (`F1`). It applies when you press OK, and the windows grow with it, so on a 4K
 screen 200% gives the room of a 1080p one with sharp text.
 
 ## Themes
 
-`Ctrl+T` cycles the 13 color themes, or pick one from **View → Theme** (the
+`Ctrl+T` cycles the 15 color themes, or pick one from **View → Theme** (the
 checkmark always follows the theme actually in use). **Nord** is the default;
 **Nord Classic** is a light, warm-grey theme that echoes the original Clavia
 Nord Modular editor: flat grey module bodies, black labels, indigo LCD-style
 value readouts and the classic cable colours, all sampled from the original.
-The theme that used Nomad's own colours is called **Nomad**.
+The theme that used Nomad's own colours is called **Nomad**. **Mono** is black,
+white and greys with a single blue for what is on or chosen: modules without
+colours of their own, and cables and jacks in greys and blue (audio white,
+control blue, logic grey).
 
 Themes apply to the whole application, not just the canvas: menu bar, header,
 status bar, slot list, Inspector and all dialogs follow the palette, so text
@@ -136,8 +139,9 @@ Classic.
 toggles the **hardware look**, which draws knobs, jacks, panels, displays and cables as physical
 hardware; Editor Options lets you pick the knob style (domed cap, black knurled, aluminium
 knurled). It also works with every theme. Editor Options also has **Flat knobs**, a flatter knob (dark or light disc
-following the theme, with the value drawn as an arc on its rim) for when the hardware look is off. The **Animatek Rack**
-theme uses the colours of the Animatek modules for VCV Rack. These
+following the theme, with the value drawn as an arc on its rim) for when the hardware look is off. The **Animatek**
+theme (called Animatek Rack before 0.29) uses the colours of the Animatek theme for Bitwig and the
+Animatek modules for VCV Rack. These
 settings persist across sessions, as do the window size/position and floater
 layouts.
 
@@ -167,7 +171,7 @@ item). Its pages are at the left, like Editor Options:
 
 Themes are small JSON files in a `themes` folder next to the settings.
 
-A theme can set the render style. **Animatek Rack** turns Flat knobs on when you
+A theme can set the render style. **Animatek** turns Flat knobs on when you
 choose it; choosing a theme that sets none gives you back the style you had
 before. While on such a theme, Editor Options and the shortcuts still change
 it as usual.

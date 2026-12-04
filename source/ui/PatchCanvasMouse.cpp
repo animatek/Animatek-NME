@@ -3085,7 +3085,9 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
     int currentMorphGroup = param.getMorphGroup();  // -1=none, 0-3=assigned
 
     juce::PopupMenu menu;
-    menu.addSectionHeader(pd->name);
+    // The parameter as a title, its module quiet at the right, and a line under them (AppLookAndFeel)
+    menu.addSectionHeader(pd->name + "\t" + m.getTitle());
+    menu.addSeparator();
 
     // 1. Default Value
     menu.addItem(1, "Default Value", !atDefault);

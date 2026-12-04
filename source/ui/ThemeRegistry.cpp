@@ -203,23 +203,141 @@ const PaletteSpec kNordClassic = {
     juce::Colour(0xff5a5fb3), juce::Colour(0xffcf7a3a), juce::Colour(0xff9a5fb3),
 };
 
-// "Animatek Rack": the colours of the Animatek modules for VCV Rack: bluish
-// graphite panels (#2A2F3A body, #33384A raised parts), pale blue-grey text
-// (#C8D4E3), and the style guide's accents: blue #2C7FFF (primary), orange
-// #FD9A00 (secondary), green #24B979, purple #C084FC, rose #FB7185.
-const PaletteSpec kAnimatekRack = {
-    juce::Colour(0xff181a21), juce::Colour(0xff1f222b), juce::Colour(0xff2a2f3a),
-    juce::Colour(0xff33384a), juce::Colour(0xff4a5068),
-    juce::Colour(0xffc8d4e3), juce::Colour(0xff9aa2b5), juce::Colour(0xff6b7389),
-    juce::Colour(0xfffb7185), juce::Colour(0xff24b979), juce::Colour(0xfff5c542),
-    juce::Colour(0xff2c7fff), juce::Colour(0xfffd9a00), juce::Colour(0xffc084fc),
+// "Animatek": the theme of the Animatek Bitwig mods (Bitwig-Mods/themes/animatek,
+// animatek/animatek-bitwig), itself drawn from the website and the Animatek
+// modules for VCV Rack: slate greys from #0D0F13 to the #33384A of the Rack
+// panels, #E2E8F0 text, brand blue #2C7FFF as the accent, amber #FD9A00 for
+// what moves (morphs, warnings), green #24B979, red #E5484D, yellow #FFC93C and
+// purple #8B6CFF. It was "Animatek Rack" until 0.29: kRenamedThemes carries
+// the old name over.
+const PaletteSpec kAnimatek = {
+    juce::Colour(0xff0d0f13), juce::Colour(0xff1a1d25), juce::Colour(0xff33384a),
+    juce::Colour(0xff3d4357), juce::Colour(0xff4a5168),
+    // Muted text is #8A95A8, not Bitwig's subtle #5A6375: small labels have to stay readable.
+    juce::Colour(0xffe2e8f0), juce::Colour(0xff9aa2b5), juce::Colour(0xff8a95a8),
+    juce::Colour(0xffe5484d), juce::Colour(0xff24b979), juce::Colour(0xffffc93c),
+    juce::Colour(0xff2c7fff), juce::Colour(0xfffd9a00), juce::Colour(0xff8b6cff),
 };
 
-ColorScheme makeAnimatekRack()
+AppThemePalette makeAnimatekApp()
 {
-    ColorScheme s = makeCanvas(kAnimatekRack);
-    s.displayText = juce::Colour(0xff5db7ff);   // the modules' display blue
-    s.knobArc     = juce::Colour(0xff2c7fff);
+    AppThemePalette a = makeApp(kAnimatek);
+    a.backgroundElevated = juce::Colour(0xff1f232c);   // Grey 3: headers, popups
+    a.buttonBackground   = juce::Colour(0xff262b36);   // Grey 4: fields and buttons
+    a.buttonHover        = juce::Colour(0xff3d4357);
+    a.buttonActive       = juce::Colour(0xff1c63d9);   // pressed: the web's darker blue
+    a.accentActive       = juce::Colour(0xff2c7fff);   // the brand blue is the accent, as in Bitwig
+    a.accentInfo         = juce::Colour(0xff5c9dff);
+    return a;
+}
+
+ColorScheme makeAnimatek()
+{
+    ColorScheme s = makeCanvas(kAnimatek);
+    s.gridLines     = juce::Colour(0xff14161c);   // Grey 1: just there on the canvas
+    s.knobArc       = juce::Colour(0xff2c7fff);   // "Knob Value Color"
+    s.knobBase      = juce::Colour(0xff7e879c);   // "Knob Body Lighter"
+    s.knobBorder    = juce::Colour(0xff2e3340);
+    s.knobGrip      = juce::Colour(0xff1a1d25);
+    s.displayText   = juce::Colour(0xff22d3ee);   // "Accent (hitech)": the transport display cyan
+    s.morphColor[0] = juce::Colour(0xfffd9a00);   // amber is modulation in the Bitwig theme
+    s.morphColor[1] = juce::Colour(0xff24b979);
+    s.morphColor[2] = juce::Colour(0xff2c7fff);
+    s.morphColor[3] = juce::Colour(0xffe36ba8);
+    s.cableMasterSlave = juce::Colour(0xff8a95a8);
+    s.snapHighlight = juce::Colour(0xff5c9dff);   // "Drop Indicator"
+    s.selectionRect = juce::Colour(0xff5c9dff);
+    return s;
+}
+
+// "Mono": black, white and greys, with one blue for what is chosen or on. Drawn after the plugin
+// look being made with Antonio Blanca (near-black ground, hairlines, warm light-grey fills), with
+// the Animatek blue where that one has green. Modules carry no colour of their own.
+const PaletteSpec kMono = {
+    juce::Colour(0xff0d0d0d), juce::Colour(0xff141414), juce::Colour(0xff1d1d1d),
+    juce::Colour(0xff292929), juce::Colour(0xff343434),
+    juce::Colour(0xffe6e6e6), juce::Colour(0xffb3b3b3), juce::Colour(0xff8a8a8a),
+    // red, green, yellow, blue, orange, purple: greys and the one blue
+    juce::Colour(0xffcfcbc8), juce::Colour(0xff9a9a9a), juce::Colour(0xff6a6a6a),
+    juce::Colour(0xff2c7fff), juce::Colour(0xffcfcbc8), juce::Colour(0xff5c9dff),
+};
+
+AppThemePalette makeMonoApp()
+{
+    AppThemePalette a = makeApp(kMono);
+    a.backgroundElevated = juce::Colour(0xff1d1d1d);
+    a.buttonBackground   = juce::Colour(0xff202020);
+    a.buttonHover        = juce::Colour(0xff292929);
+    a.buttonActive       = juce::Colour(0xff1c63d9);
+    a.borderColor        = juce::Colour(0xff343434);
+    a.accentActive       = juce::Colour(0xff2c7fff);
+    a.accentInfo         = juce::Colour(0xff5c9dff);
+    a.accentSuccess      = juce::Colour(0xff5c9dff);   // connected, load: the blue, not green
+    a.accentWarning      = juce::Colour(0xffcfcbc8);   // load getting high: the light grey, then red
+    return a;
+}
+
+ColorScheme makeMono()
+{
+    ColorScheme s = makeCanvas(kMono);
+    s.gridBackground = juce::Colour(0xff0d0d0d);
+    s.gridLines      = juce::Colour(0xff151515);
+    s.moduleBg       = juce::Colour(0xff1a1a1a);   // opaque: no per-module colours
+    s.moduleBorder   = juce::Colour(0xff333333);   // a faint grey edge: on the near-black the modules ran together
+    s.moduleText     = juce::Colour(0xffe6e6e6);
+    s.groupBoxBorder = juce::Colour(0xff343434);
+    s.groupBoxFill   = false;
+    s.jacksFromTheme = true;
+
+    s.knobArc      = juce::Colour(0xffcfcbc8);     // the light grey of the sliders over there
+    s.knobBase     = juce::Colour(0xff6a6a6a);
+    s.knobBorder   = juce::Colour(0xff343434);
+    s.knobGrip     = juce::Colour(0xffe6e6e6);
+    s.knobTickMark = juce::Colour(0xff4a4a4a);
+    s.morphColor[0] = juce::Colour(0xff2c7fff);
+    s.morphColor[1] = juce::Colour(0xffe6e6e6);
+    s.morphColor[2] = juce::Colour(0xff8a8a8a);
+    s.morphColor[3] = juce::Colour(0xff7fb0ff);
+
+    s.displayBg     = juce::Colour(0xff0d0d0d);
+    s.displayBorder = juce::Colour(0xff343434);
+    s.displayText   = juce::Colour(0xffe6e6e6);
+    s.displayBgCustom     = juce::Colour(0xff0d0d0d);
+    s.displayBorderCustom = juce::Colour(0xff343434);
+    s.displayGrid         = juce::Colour(0xff1f1f1f);
+    s.displayCurveGreen = s.displayCurveWarm = s.displayCurvePurple = s.displayCurveYellow
+                        = s.displayCurveRed = juce::Colour(0xffcfcbc8);
+    s.displayCurveBlue  = juce::Colour(0xff2c7fff);
+
+    s.buttonText       = juce::Colour(0xff8a8a8a);
+    s.buttonTextActive = juce::Colour(0xff141414);
+    s.buttonOff        = juce::Colour(0xff202020);
+    s.buttonOn         = juce::Colour(0xffcfcbc8);
+    s.stepOn           = juce::Colour(0xffcfcbc8);
+
+    // Cables keep telling their signals apart, in greys and the blue: audio white, control blue,
+    // logic mid grey
+    s.cableAudio       = juce::Colour(0xffd8d8d8);
+    s.cableControl     = juce::Colour(0xff2c7fff);
+    s.cableLogic       = juce::Colour(0xff8a8a8a);
+    s.cableMasterSlave = juce::Colour(0xff5b5b5b);
+    s.cableUser1       = juce::Colour(0xffb3b3b3);
+    s.cableUser2       = juce::Colour(0xff7fb0ff);
+
+    s.ledOn = s.ledAudioOn = juce::Colour(0xff2c7fff);
+    s.ledYellow = juce::Colour(0xffcfcbc8);
+    s.ledOff    = juce::Colour(0xff2a2a2a);
+    s.ledStep   = juce::Colour(0xff2c7fff);
+    s.meterLow  = juce::Colour(0xffcfcbc8);
+    s.meterMid  = juce::Colour(0xffe6e6e6);
+    s.meterHigh = juce::Colour(0xff2c7fff);
+
+    s.muteActive     = juce::Colour(0xff2c7fff);
+    s.vocoderRouting = juce::Colour(0xff8a8a8a);
+    s.slotIconActive = juce::Colour(0xff2c7fff);
+    s.snapHighlight  = juce::Colour(0xff5c9dff);
+    s.selectionRect  = juce::Colour(0xff5c9dff);
+    s.iconFg         = juce::Colour(0xffcfcbc8);
     return s;
 }
 
@@ -227,13 +345,13 @@ ColorScheme makeNordClassic()
 {
     ColorScheme s = makeCanvas(kNordClassic);
 
-    // Keep grid lines subtle against the darker canvas (bg1 would read too light).
-    s.gridLines = juce::Colour(0xff7a7a84);
+    // The original has no grid on its desktop, only the stucco: the lines are the canvas colour.
+    s.gridLines = juce::Colour(0xff80808b);
 
     // Knobs: medium-dark grey dial like the original — NOT tied to the (now very
     // dark) text colour, which turned the knobs near-black. Light grip for contrast.
     s.knobArc    = juce::Colour(0xff4a3fb0);   // indigo, as the LCD readouts
-    s.knobBase   = juce::Colour(0xff8f8f8f);
+    s.knobBase   = juce::Colour(0xff999999);   // the original's knob disc
     s.knobBorder = juce::Colour(0xff4a4a4a);
     s.knobGrip   = juce::Colour(0xff202020);
     s.knobTickMark = juce::Colour(0xff4a4a4a);
@@ -244,10 +362,26 @@ ColorScheme makeNordClassic()
     s.displayBorder = juce::Colour(0xff211a52);
     s.displayText   = juce::Colour(0xffe8ecff);
 
-    // Envelope/LFO/filter curve boxes read on a pale ground, not the dark base.
-    s.displayBgCustom     = juce::Colour(0xffbcbcbc);
-    s.displayBorderCustom = juce::Colour(0xff5a5a5a);
-    s.displayGrid         = juce::Colour(0xff909090);
+    // Envelope/LFO/filter/clip graphs: the original's teal screen with a pale green curve (the
+    // clip and overdrive ones are bright green).
+    s.displayBgCustom     = juce::Colour(0xff008080);
+    s.displayBorderCustom = juce::Colour(0xff404040);
+    s.displayGrid         = juce::Colour(0xff1a9a9a);
+    s.displayCurveGreen   = juce::Colour(0xff00ff00);
+    s.displayCurveBlue    = juce::Colour(0xffc0dcc0);
+    s.displayCurveWarm    = juce::Colour(0xffc0dcc0);
+    s.displayCurvePurple  = juce::Colour(0xffc0dcc0);
+    s.displayCurveYellow  = juce::Colour(0xffffff80);
+
+    // Module buttons as in the original: off a darker grey, on a pale blue with blue words
+    // (HP/BP/LP, Sym...); group boxes only their outline.
+    s.buttonOff        = juce::Colour(0xffa5a5a5);
+    s.buttonOn         = juce::Colour(0xffc6ccde);
+    s.stepOn           = juce::Colour(0xffc6ccde);
+    s.buttonTextActive = juce::Colour(0xff2862b2);
+    s.buttonText       = juce::Colour(0xff151515);
+    s.groupBoxFill     = false;
+    s.ledStep          = juce::Colour(0xff4a7fd0);   // lamps blue too: green fights the grey
 
     // Waveform icon boxes: dark glyph on light ground.
     s.iconBg = juce::Colour(0xffc4c4c4);
@@ -275,9 +409,12 @@ AppThemePalette makeNordClassicApp()
     // Accents that stay legible on the light chrome. The canvas keeps the bright
     // cable colours; as UI accents (status text, mutator highlights, ticks) the
     // bright yellow/green wash out on light grey, so use deeper shades here.
-    a.accentActive  = juce::Colour(0xff9a7a00);  // dark amber (was bright yellow)
-    a.accentSuccess = juce::Colour(0xff2e7d32);  // deeper green ("Connected ...")
-    a.accentWarning = juce::Colour(0xffb5651d);  // deeper amber-orange
+    // Blue, the original editor's own (its pressed buttons): amber and green read muddy on the grey
+    // (Javier, 2026-12-04). Success (connected, load meters, slot LEDs) is a lighter blue of the same.
+    a.accentActive  = juce::Colour(0xff2862b2);
+    a.accentInfo    = juce::Colour(0xff3f6fb5);
+    a.accentSuccess = juce::Colour(0xff4a7fd0);
+    a.accentWarning = juce::Colour(0xffc8621c);
     return a;
 }
 
@@ -298,13 +435,23 @@ std::vector<EditorTheme>& builtinList()
         { "MothWig",          makeApp(kMothWig),         []{ return makeCanvas(kMothWig); }, {}, false },
         { "Macchiato",        makeApp(kMacchiato),       []{ return makeCanvas(kMacchiato); }, {}, false },
         { "Cubitwig",         makeApp(kCubitwig),        []{ return makeCanvas(kCubitwig); }, {}, false },
-        { "Nord Classic",     makeNordClassicApp(),      makeNordClassic, {}, false },
+        // The original editor had plain knobs, no value arc: it turns Flat knobs off when chosen.
+        { "Nord Classic",     makeNordClassicApp(),      makeNordClassic, ThemeRender { {}, {}, false, {} }, false },
         // Drawn for flat knobs, as on the Rack modules, so it turns them on when chosen.
-        { "Animatek Rack",    makeApp(kAnimatekRack),    makeAnimatekRack,
+        { "Animatek",         makeAnimatekApp(),         makeAnimatek,
+          ThemeRender { {}, {}, true, {} }, false },
+        // Flat knobs too: no shading, as the rest of it.
+        { "Mono",             makeMonoApp(),             makeMono,
           ThemeRender { {}, {}, true, {} }, false },
     };
     return list;
 }
+
+// Built-in themes that changed name: what a setting or a theme file may still say.
+struct RenamedTheme { const char* from; const char* to; };
+constexpr RenamedTheme kRenamedThemes[] = {
+    { "Animatek Rack", "Animatek" },   // 0.29: it follows the Bitwig theme now
+};
 
 // Built-ins first, then the user's: a name that is already taken gets " (user)".
 std::vector<EditorTheme>& allThemes()
@@ -341,6 +488,10 @@ void ThemeRegistry::mergeUserThemes(std::vector<EditorTheme>& all, std::vector<E
     const auto builtins = static_cast<size_t>(builtinCount());
     for (auto& t : user)
     {
+        // An official file under a built-in's old name is the old theme: the built-in
+        // replaces it, so it must not come back as a user theme with the old colours.
+        if (t.official && ThemeRegistry::currentName(t.name) != t.name)
+            continue;
         bool placed = false;
         if (t.official)
             for (size_t i = 0; i < builtins && i < all.size(); ++i)
@@ -353,17 +504,30 @@ void ThemeRegistry::mergeUserThemes(std::vector<EditorTheme>& all, std::vector<E
     }
 }
 
-int ThemeRegistry::indexOfName(const juce::String& name)
+juce::String ThemeRegistry::currentName(const juce::String& name)
+{
+    for (const auto& r : kRenamedThemes)
+        if (name == r.from)
+            return r.to;
+    return name;
+}
+
+int ThemeRegistry::indexOfName(const juce::String& requested)
 {
     const auto& list = themes();
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i].name == requested)
+            return static_cast<int>(i);
+    const auto name = currentName(requested);
     for (size_t i = 0; i < list.size(); ++i)
         if (list[i].name == name)
             return static_cast<int>(i);
     return -1;
 }
 
-const EditorTheme* ThemeRegistry::findBuiltin(const juce::String& name)
+const EditorTheme* ThemeRegistry::findBuiltin(const juce::String& requested)
 {
+    const auto name = currentName(requested);
     for (const auto& t : builtinList())
         if (t.name == name)
             return &t;

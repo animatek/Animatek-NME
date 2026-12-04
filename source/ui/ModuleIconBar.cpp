@@ -1,4 +1,5 @@
 #include "ModuleIconBar.h"
+#include "AppLookAndFeel.h"
 #include "AppTheme.h"
 #include "PatchCanvasComponent.h"
 
@@ -235,10 +236,10 @@ void ModuleIconBar::paint(juce::Graphics& g)
     // ABCD: the four slot windows as they land (A B over C D)
     {
         const auto rb = retileBounds.toFloat();
-        g.setColour(retileEnabled && retileHover ? p.buttonHover : p.buttonBackground);
-        g.fillRoundedRectangle(rb, 5.0f);
-        g.setColour(p.borderColor);
-        g.drawRoundedRectangle(rb.reduced(0.5f), 5.0f, 1.0f);
+        const bool lit = retileEnabled && retileHover;
+        if (lit)
+            AppLookAndFeel::wash(g, rb, p.textPrimary, 0.05f);
+        AppLookAndFeel::drawOutline(g, rb, AppLookAndFeel::outlineColour(retileEnabled, lit));
 
         const auto ink = retileEnabled ? p.textSecondary : p.textMuted;
         auto cells = rb.reduced(5.0f, 3.0f);
@@ -390,12 +391,11 @@ void ModuleIconBar::ChipStrip::paint(juce::Graphics& g)
         const bool hovered = (static_cast<int>(i) == hoverIndex);
         const auto r = chip.bounds.toFloat();
 
-        // A different fill from the tabs above: both being backgroundSecondary
-        // made the row of modules read as a second row of tabs.
-        g.setColour(hovered ? pal.buttonHover : pal.buttonBackground);
-        g.fillRoundedRectangle(r, r.getHeight() * 0.5f);
-        g.setColour(hovered ? pal.accentActive : pal.borderColor);
-        g.drawRoundedRectangle(r.reduced(0.5f), r.getHeight() * 0.5f, 1.0f);
+        // No fill, a thin outline, like every control; the outline is what tells the row of
+        // modules from the tabs above, which are bare words
+        if (hovered)
+            AppLookAndFeel::wash(g, r, pal.accentActive, 0.12f);
+        AppLookAndFeel::drawOutline(g, r, hovered ? pal.accentActive : AppLookAndFeel::outlineColour(true, false));
         g.setColour(hovered ? pal.textPrimary : pal.textSecondary);
         g.drawText(chip.label, chip.bounds, juce::Justification::centred, false);
     }

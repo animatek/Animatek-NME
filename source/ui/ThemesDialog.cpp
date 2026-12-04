@@ -159,12 +159,12 @@ void ThemesDialog::paint (juce::Graphics& g)
         const bool on = (i == page);
         if (on)
         {
-            g.setColour (fx::button);
+            g.setColour (fx::text.withAlpha (0.06f));   // a wash, not a grey box
             g.fillRoundedRectangle (r, 7.0f);
             g.setColour (fx::accent);
             g.fillRoundedRectangle (r.getX(), r.getY() + 8.0f, 3.0f, r.getHeight() - 16.0f, 1.5f);
         }
-        g.setColour (on ? fx::text : fx::muted.brighter (0.35f));
+        g.setColour (on ? fx::text : fx::secondary);
         g.setFont (juce::Font (AppTheme::uiFont (14.0f).withStyle (on ? "Bold" : "Regular")));
         g.drawText (pageName (i), r.toNearestInt().withTrimmedLeft (18), juce::Justification::centredLeft, false);
 
