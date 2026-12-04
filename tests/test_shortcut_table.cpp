@@ -3,8 +3,8 @@
 
 #include <set>
 
-// Issue #110, step 1: every shortcut in one table, which the handlers, the Keyboard Shortcuts
-// window and the menus all read.
+// Issue #110: every shortcut in one table, which the handlers, the Keyboard Shortcuts window and
+// the menus all read (step 1); and the keys people change on top of it (step 2).
 
 using Shortcuts::Action;
 using Shortcuts::Scope;
@@ -13,6 +13,7 @@ namespace
 {
 constexpr int cmd   = juce::ModifierKeys::commandModifier;
 constexpr int shift = juce::ModifierKeys::shiftModifier;
+constexpr int alt   = juce::ModifierKeys::altModifier;
 
 Action press (int code, int mods = 0, Scope scope = Scope::Editor)
 {
@@ -194,6 +195,202 @@ TEST_CASE ("the window's key texts")
     CHECK (textOf (Action::DeleteSelection) == "Delete, Backspace");
     CHECK (textOf (Action::OverlayModuleCosts) == "F3, F10");
     CHECK (textOf (Action::FocusMode) == "F4, F11");
-    CHECK (textOf (Action::Cut) == "Ctrl+X / C / V");
+    CHECK (textOf (Action::Cut) == "Ctrl+X");
 }
 
+
+// ── Step 2: changing the keys ────────────────────────────────────────────────
+
+namespace
+{
+Shortcuts::Key key (int code, int mods = 0) { return { code, mods, false }; }
+
+// No action without a key, and no key with two actions in one scope
+void checkConsistent()
+{
+    const auto& table = Shortcuts::entries();
+    for (const auto& e : table)
+        if (e.action != Action::None)
+            CHECK_MESSAGE (! Shortcuts::keysOf (e.action).empty(), Shortcuts::idOf (e.action) << " lost its keys");
+    for (const auto& e : table)
+    {
+        if (e.action == Action::None)
+            continue;
+        for (const auto& k : Shortcuts::keysOf (e.action))
+            CHECK_MESSAGE (Shortcuts::holderOf (k, e.scope, e.action) == Action::None,
+                           Shortcuts::describe (k) << " of " << Shortcuts::idOf (e.action) << " is shared");
+    }
+}
+
+struct Fresh
+{
+    Fresh()  { Shortcuts::resetAllKeys(); }
+    ~Fresh() { Shortcuts::resetAllKeys(); }
+};
+}
+
+TEST_CASE ("every action has its own name for the settings")
+{
+    std::set<juce::String> ids;
+    for (const auto& e : Shortcuts::entries())
+        if (e.action != Action::None)
+        {
+            const juce::String id (Shortcuts::idOf (e.action));
+            CHECK_MESSAGE (id.isNotEmpty(), "action " << static_cast<int> (e.action) << " has no name");
+            CHECK_MESSAGE (ids.insert (id).second, id << " is used twice");
+        }
+}
+
+TEST_CASE ("a free key is taken as it is")
+{
+    Fresh fresh;
+    CHECK (Shortcuts::setKey (Action::Save, 0, key ('K', cmd)));
+    CHECK (Shortcuts::isCustom (Action::Save));
+    CHECK (press ('k', cmd) == Action::Save);
+    CHECK (press ('s', cmd) == Action::None);
+   #if ! JUCE_MAC
+    CHECK (Shortcuts::menuText (Action::Save) == "Ctrl+K");
+   #endif
+    checkConsistent();
+}
+
+TEST_CASE ("a key another action has is swapped, never taken away")
+{
+    Fresh fresh;
+    CHECK (Shortcuts::setKey (Action::Save, 0, key ('O', cmd)));
+    CHECK (press ('o', cmd) == Action::Save);
+    CHECK (press ('s', cmd) == Action::OpenPatch);   // Open got Save's old key
+    CHECK (Shortcuts::isCustom (Action::OpenPatch));
+    checkConsistent();
+
+    // Swapping back leaves both as they came
+    CHECK (Shortcuts::setKey (Action::Save, 0, key ('S', cmd)));
+    CHECK (! Shortcuts::isCustom (Action::Save));
+    CHECK (! Shortcuts::isCustom (Action::OpenPatch));
+}
+
+TEST_CASE ("one of several keys changes alone")
+{
+    Fresh fresh;
+    CHECK (Shortcuts::setKey (Action::Redo, 1, key ('J', cmd)));   // Ctrl+Y -> Ctrl+J
+    CHECK (press ('z', cmd | shift) == Action::Redo);
+    CHECK (press ('j', cmd) == Action::Redo);
+    CHECK (press ('y', cmd) == Action::None);
+
+    // Its own other key: the two change places
+    CHECK (Shortcuts::setKey (Action::Redo, 0, key ('J', cmd)));
+    CHECK (Shortcuts::keysOf (Action::Redo).size() == 2);
+    checkConsistent();
+}
+
+TEST_CASE ("the fixed keys and rows cannot be given")
+{
+    Fresh fresh;
+    CHECK (Shortcuts::refusal (key (juce::KeyPress::escapeKey), Scope::Editor).isNotEmpty());
+    CHECK (Shortcuts::refusal (key (juce::KeyPress::returnKey), Scope::Editor).isNotEmpty());
+    CHECK (Shortcuts::refusal (key (juce::KeyPress::leftKey, cmd), Scope::Editor).isNotEmpty());
+    CHECK (Shortcuts::refusal (key ('+'), Scope::Editor).isNotEmpty());
+    CHECK (Shortcuts::refusal (key ('K', cmd), Scope::Mutator).isNotEmpty());
+    CHECK (Shortcuts::refusal (key ('K', cmd), Scope::Editor).isEmpty());
+
+    CHECK (! Shortcuts::setKey (Action::Save, 0, key (juce::KeyPress::escapeKey)));
+    CHECK (! Shortcuts::setKey (Action::MoveSlotLeft, 0, key ('K', cmd)));   // a fixed row
+    CHECK (! Shortcuts::setKey (Action::Save, 3, key ('K', cmd)));           // no such key
+    CHECK (! Shortcuts::anyCustom());
+}
+
+TEST_CASE ("the Mutator's new letters answer in either case")
+{
+    Fresh fresh;
+    CHECK (Shortcuts::setKey (Action::MutatorRandomize, 0, key ('K')));
+    CHECK (press ('k', 0, Scope::Mutator) == Action::MutatorRandomize);
+    CHECK (press ('K', shift, Scope::Mutator) == Action::MutatorRandomize);
+    CHECK (press ('k') == Action::None);   // and nothing in the editor
+    checkConsistent();
+}
+
+TEST_CASE ("putting a key back undoes the swap it made")
+{
+    Fresh fresh;
+    // A chain of three: Save takes Open's, Open's old goes to... and back again
+    CHECK (Shortcuts::setKey (Action::Save, 0, key ('O', cmd)));
+    CHECK (Shortcuts::setKey (Action::OpenPatch, 0, key ('N', cmd)));
+    CHECK (Shortcuts::anyCustom());
+    checkConsistent();
+
+    Shortcuts::resetKeys (Action::Save);
+    checkConsistent();
+    CHECK (press ('s', cmd) == Action::Save);
+
+    Shortcuts::resetAllKeys();
+    CHECK (! Shortcuts::anyCustom());
+    CHECK (press ('o', cmd) == Action::OpenPatch);
+    CHECK (press ('n', cmd) == Action::NewPatch);
+}
+
+TEST_CASE ("the changed keys survive the user settings")
+{
+    Fresh fresh;
+    CHECK (Shortcuts::setKey (Action::Save, 0, key ('O', cmd)));
+    CHECK (Shortcuts::setKey (Action::Redo, 1, key ('J', cmd)));
+    CHECK (Shortcuts::setKey (Action::MutatorCross, 0, key ('K')));
+    const auto saved = Shortcuts::saveCustomKeys();
+    CHECK (saved.contains ("file.save="));
+
+    Shortcuts::resetAllKeys();
+    Shortcuts::loadCustomKeys (saved);
+    CHECK (press ('o', cmd) == Action::Save);
+    CHECK (press ('s', cmd) == Action::OpenPatch);
+    CHECK (press ('j', cmd) == Action::Redo);
+    CHECK (press ('K', shift, Scope::Mutator) == Action::MutatorCross);
+    CHECK (Shortcuts::saveCustomKeys() == saved);
+    checkConsistent();
+}
+
+TEST_CASE ("broken or clashing settings fall back to the defaults")
+{
+    Fresh fresh;
+    Shortcuts::loadCustomKeys ("nonsense|no.such.action=75:4:0|file.save=|edit.undo=1:2|file.new=27:0:0");
+    CHECK (! Shortcuts::anyCustom());
+
+    // Half a swap, as a hand edit would leave it: Save on Open's key, Open untouched
+    Shortcuts::loadCustomKeys ("file.save=" + juce::String ((int) 'O') + ":" + juce::String (cmd) + ":0");
+    CHECK (! Shortcuts::isCustom (Action::Save));
+    CHECK (press ('o', cmd) == Action::OpenPatch);
+
+    // A fixed row is not in anybody's settings to change
+    Shortcuts::loadCustomKeys ("slots.moveLeft=75:" + juce::String (cmd) + ":0");
+    CHECK (! Shortcuts::anyCustom());
+    checkConsistent();
+}
+
+TEST_CASE ("any run of changes keeps every action with a key")
+{
+    Fresh fresh;
+    juce::Random rng (110);
+    std::vector<Action> actions;
+    for (const auto& e : Shortcuts::entries())
+        if (e.action != Action::None && ! e.fixed)
+            actions.push_back (e.action);
+
+    const int codes[] = { 'A', 'B', 'K', 'O', 'S', 'Z', '1', '5', juce::KeyPress::F2Key, juce::KeyPress::F6Key };
+    const int modSets[] = { 0, cmd, cmd | shift, shift, alt };
+    for (int i = 0; i < 2000; ++i)
+    {
+        const auto a = actions[static_cast<size_t> (rng.nextInt (static_cast<int> (actions.size())))];
+        if (rng.nextInt (20) == 0)
+        {
+            Shortcuts::resetKeys (a);
+            continue;
+        }
+        const auto n = Shortcuts::keysOf (a).size();
+        Shortcuts::setKey (a, static_cast<size_t> (rng.nextInt (static_cast<int> (n))),
+                           key (codes[rng.nextInt (10)], modSets[rng.nextInt (5)]));
+    }
+    checkConsistent();
+
+    const auto saved = Shortcuts::saveCustomKeys();
+    Shortcuts::resetAllKeys();
+    Shortcuts::loadCustomKeys (saved);
+    CHECK (Shortcuts::saveCustomKeys() == saved);
+}

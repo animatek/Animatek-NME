@@ -38,6 +38,9 @@ public:
     MutatorPanel();
     ~MutatorPanel() override;
 
+    // The buttons' tooltips name their keys, which can be changed (#110)
+    void refreshShortcutTooltips();
+
     std::function<bool(const juce::KeyPress&)> onComputerKey;
     std::function<ParamSnapshot()> onCaptureCurrent;
     std::function<ParamSnapshot(GenOp, const ParamSnapshot& mother,

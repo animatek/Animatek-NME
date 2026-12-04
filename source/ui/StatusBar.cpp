@@ -1,5 +1,6 @@
 #include "StatusBar.h"
 #include "AppTheme.h"
+#include "ShortcutTable.h"
 
 PanelIconButton::PanelIconButton(Icon i) : juce::Button("panel"), icon(i)
 {
@@ -59,16 +60,23 @@ void StatusBar::setPanelStates(bool inspectorOpen, bool browserOpen)
     browserButton.setToggleState(browserOpen, juce::dontSendNotification);
 }
 
+void StatusBar::refreshShortcutTooltips()
+{
+    using Shortcuts::Action;
+    auto tip = [] (const char* name, Action a) { return juce::String (name) + " (" + Shortcuts::keyText (a) + ")"; };
+    midiButton.setTooltip(tip("MIDI Setup", Action::MidiSetup));
+    settingsButton.setTooltip(tip("Editor Options", Action::EditorOptions));
+    inspectorButton.setTooltip(tip("Inspector", Action::ToggleLeftPanel));
+    browserButton.setTooltip(tip("Patch browser", Action::ToggleRightPanel));
+}
+
 StatusBar::StatusBar()
 {
-    midiButton.setTooltip("MIDI Setup (Ctrl+M)");
-    settingsButton.setTooltip("Editor Options (Ctrl+,)");
     midiButton.onClick     = [this] { if (onMidiClicked) onMidiClicked(); };
     settingsButton.onClick = [this] { if (onSettingsClicked) onSettingsClicked(); };
     addAndMakeVisible(midiButton);
     addAndMakeVisible(settingsButton);
-    inspectorButton.setTooltip("Inspector (Ctrl+I)");
-    browserButton.setTooltip("Patch browser (Ctrl+Shift+I)");
+    refreshShortcutTooltips();
     inspectorButton.setToggleState(true, juce::dontSendNotification);
     browserButton.setToggleState(true, juce::dontSendNotification);
     inspectorButton.onClick = [this] { if (onInspectorClicked) onInspectorClicked(); };

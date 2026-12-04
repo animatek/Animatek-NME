@@ -68,6 +68,9 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   if (appLookAndFeelUsers++ == 0)
     juce::LookAndFeel::setDefaultLookAndFeel(&appLookAndFeel());
   editorOptions = EditorOptions::load(appProperties.getUserSettings());
+  // The keys people chose in Keyboard Shortcuts (#110), on top of the table's
+  if (auto* st = appProperties.getUserSettings())
+    Shortcuts::loadCustomKeys(st->getValue(Shortcuts::settingsKey));
   AppTheme::setPalette(ThemeRegistry::get(editorOptions.uiThemeIndex).app);
   editorOptions.ensureLibraryFolders();
   applyInterfaceScale(editorOptions.uiScale);
@@ -1347,11 +1350,6 @@ void MainComponent::resized() {
 // (issue #49). Option is used by nothing in this editor, so the Mac gets
 // Cmd+Alt+<digit> instead. Windows and Linux keep Ctrl+Shift+<digit>, which
 // works and which people already know.
-#if JUCE_MAC
- #define NME_SLOT_TOGGLE_CHORD "Cmd+Alt+"
-#else
- #define NME_SLOT_TOGGLE_CHORD "Ctrl+Shift+"
-#endif
 
 bool MainComponent::keyPressed(const juce::KeyPress& key) {
   // Modules waiting on the pointer answer Enter and Escape from here as well as
@@ -2436,7 +2434,8 @@ void MainComponent::toggleFocusMode() {
   auto& area = mainLayout->getPatchArea();
   if (area.getNumOpenSlots() < 2) {
     mainLayout->getStatusBar().showMessage(
-        "Focus mode needs a second slot open (" NME_SLOT_TOGGLE_CHORD "1..4)", 2500);
+        "Focus mode needs a second slot open (" + Shortcuts::keyText(Shortcuts::Action::ToggleSlotA)
+            + " and on)", 2500);
     return;
   }
   const bool on = !area.isFocusMode();
@@ -2504,7 +2503,7 @@ void MainComponent::toggleSlotLock() {
       editorOptions.askSlotOnOpen
           ? "Slot unlocked: opening a patch asks which slot"
           : juce::String("Slot locked: patches open straight into slot ")
-                + SynthSlot::label(activeSlot) + " (Ctrl+L to unlock)",
+                + SynthSlot::label(activeSlot) + " (" + Shortcuts::keyText(Shortcuts::Action::LockSlot) + " to unlock)",
       3000);
 }
 
@@ -3564,6 +3563,16 @@ void MainComponent::snapshotMenus(const juce::File& dir, int index)
           shootWindow(*sd, "dialog-shortcuts-canvas");
           sd->setFilterForSnapshot("zoom");
           shootWindow(*sd, "dialog-shortcuts-filter");
+          // Changing keys (#110): one changed, one listening, then a key someone else has.
+          // In memory only: nothing calls onKeysChanged, so the user settings stay as they were.
+          sd->setFilterForSnapshot({});
+          sd->showGroupForSnapshot(0);
+          Shortcuts::setKey(Shortcuts::Action::SaveAs, 0, { 'K', juce::ModifierKeys::commandModifier, false });
+          sd->learnForSnapshot(Shortcuts::Action::Save, 0);
+          shootWindow(*sd, "dialog-shortcuts-learn");
+          sd->keyPressed(juce::KeyPress('o', juce::ModifierKeys::commandModifier, 0));
+          shootWindow(*sd, "dialog-shortcuts-swap");
+          Shortcuts::resetAllKeys();
           sd->dismiss();
           break;
         }
@@ -3712,7 +3721,7 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
       delete q;
       juce::Image tip(juce::Image::ARGB, 260, 60, true);
       juce::Graphics tg(tip);
-      safeThis->getLookAndFeel().drawTooltip(tg, "MIDI Setup (Ctrl+M)", 260, 60);
+      safeThis->getLookAndFeel().drawTooltip(tg, "MIDI Setup (" + Shortcuts::keyText(Shortcuts::Action::MidiSetup) + ")", 260, 60);
       juce::PNGImageFormat png;
       juce::FileOutputStream out(dir.getChildFile("tooltip.png"));
       if (out.openedOk()) { out.setPosition(0); out.truncate(); png.writeImageToStream(tip, out); }
@@ -4183,7 +4192,8 @@ void MainComponent::toggleLeftPanel() {
   // Name the way back: with the panel gone so is the slot bar, and the message
   // is the only place the shortcut is visible without opening a menu.
   mainLayout->getStatusBar().showMessage(
-      show ? "Inspector panel shown" : "Inspector panel hidden (Ctrl+I to show)",
+      show ? juce::String("Inspector panel shown")
+           : "Inspector panel hidden (" + Shortcuts::keyText(Shortcuts::Action::ToggleLeftPanel) + " to show)",
       2500);
 }
 
@@ -4207,7 +4217,8 @@ void MainComponent::toggleRightPanel() {
   const bool show = !mainLayout->isRightPanelVisible();
   mainLayout->setRightPanelVisible(show);
   mainLayout->getStatusBar().showMessage(
-      show ? "Patch browser shown" : "Patch browser hidden (Ctrl+Shift+I to show)",
+      show ? juce::String("Patch browser shown")
+           : "Patch browser hidden (" + Shortcuts::keyText(Shortcuts::Action::ToggleRightPanel) + " to show)",
       2500);
 }
 
@@ -5991,6 +6002,20 @@ void MainComponent::showKeyboardShortcutsDialog() {
   if (shortcutsDialog != nullptr) { shortcutsDialog->dismiss(); return; }
   auto* dialog = ShortcutsDialog::show(this);
   shortcutsDialog = dialog;
+  // A key changed there: kept in the user settings, and shown at once in the menus and tooltips
+  juce::Component::SafePointer<MainComponent> safeThis(this);
+  dialog->onKeysChanged = [safeThis] {
+    if (!safeThis) return;
+    if (auto* st = safeThis->appProperties.getUserSettings()) {
+      st->setValue(Shortcuts::settingsKey, Shortcuts::saveCustomKeys());
+      st->saveIfNeeded();
+    }
+    safeThis->menuItemsChanged();
+    if (safeThis->mainLayout)
+      safeThis->mainLayout->getStatusBar().refreshShortcutTooltips();
+    if (safeThis->mutatorWindow)
+      safeThis->mutatorWindow->getPanel().refreshShortcutTooltips();
+  };
   announceDialogOnSynth(dialog);
 }
 

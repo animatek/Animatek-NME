@@ -23,6 +23,8 @@ public:
     // The inspector and browser switches; setPanelStates lights them to match the panels
     std::function<void()> onInspectorClicked, onBrowserClicked, onMidiClicked, onSettingsClicked;
     void setPanelStates(bool inspectorOpen, bool browserOpen);
+    // The buttons' tooltips name their keys, which can be changed (#110)
+    void refreshShortcutTooltips();
 
     void setConnectionStatus(const juce::String& status, bool connected = false);
     // Where the editor is connected: "Real G1 (port)", "G1-Emu (port)", "Not connected".

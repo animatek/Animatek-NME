@@ -6,6 +6,24 @@
   llegan al teclado antes que a los atajos del Patch Mutator y del lienzo.
 - **Etiquetas completas en las capas del patch** (#128). Los indicadores de MIDI CC,
   asignaciones, valores y coste usan la medición de texto de JUCE 8 con margen adicional.
+- **Los atajos de teclado se pueden cambiar** (2026-12-03, Claude; #110, fase 2). En Help >
+  Keyboard Shortcuts se hace clic en una tecla y se pulsa la nueva; Esc cancela. Si otra acción ya la
+  tiene, la ventana lo dice y ofrece intercambiarlas (Swap / Cancel), así que ninguna acción se queda
+  sin tecla. Las filas con dos teclas (Redo, Delete, F3/F10, F4/F11) cambian una a una; la flecha de
+  una fila cambiada la devuelve a fábrica y Restore Defaults las devuelve todas. Fijas y sin clic:
+  Esc, Enter, Tab, las flechas (también Ctrl+Shift+flechas), +/- sin Ctrl y los gestos; las teclas
+  del Mutator van sin Ctrl. Se guardan en los ajustes del usuario (`customShortcuts`, por nombre
+  estable de acción: `file.save`...), compartidos por la app y el plugin; al cargarlas se descarta lo
+  roto o lo que choque. Los menús, los tooltips del StatusBar y del Mutator, los avisos de estado, el
+  lienzo vacío y el diálogo de temas leen la tecla de la tabla en vez de llevarla escrita. La ventana
+  pasa a una fila por acción (Copy, Paste, Zoom out, cada slot y cada caja del Mutator, con su nombre)
+  y el grupo Sub-window queda como nota. Arreglado de paso: «Ctrl+,» salía como «Ctrl+» en la
+  ventana. `ShortcutTable.*`, `ShortcutsDialog.*`, `manual/07-shortcuts.md`. Tests nuevos: nombres
+  únicos, tecla libre, intercambio, una de dos teclas, teclas fijas, letras del Mutator, restaurar
+  deshaciendo intercambios, ida y vuelta por los ajustes, ajustes rotos y 2000 cambios al azar sin
+  dejar ninguna acción sin tecla ni teclas repetidas. Pasan normales y con ASan/UBSan; compilan la app
+  y el plugin; capturas de la ventana (escuchando una tecla y ofreciendo el intercambio) revisadas.
+  Sin probar a mano con teclado real.
 - **Los atajos de teclado, en una tabla** (2026-12-03, Claude; #110, fase 1). Cada atajo es una
   acción con nombre, tecla por defecto, grupo y texto en `source/ui/ShortcutTable.cpp`. Los
   manejadores (`MainComponent::keyPressed`, `handleFloaterShortcut`, el lienzo, los overlays F3-F10

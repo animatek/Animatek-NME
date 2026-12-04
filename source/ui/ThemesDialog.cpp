@@ -1,5 +1,6 @@
 #include "ThemesDialog.h"
 #include "AppTheme.h"
+#include "ShortcutTable.h"
 #include "ThemesLook.h"
 
 namespace fx = ThemesLook;
@@ -24,7 +25,8 @@ juce::String ThemesDialog::pageNote (int p)
 {
     switch (p)
     {
-        case Themes:    return "Pick the colours of the editor and the modules. Ctrl+T cycles through them.";
+        case Themes:    return "Pick the colours of the editor and the modules. "
+                               + Shortcuts::keyText (Shortcuts::Action::CycleTheme) + " cycles through them.";
         case Colours:   return "Change any colour of the theme in use and see it at once. Save keeps it as a theme of your own.";
         case Community: return "Themes shared in github.com/animatek/nme-themes. Anyone can add one there by pull request.";
         default:        return "Move themes in and out of the editor as files.";

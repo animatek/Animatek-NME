@@ -1,9 +1,20 @@
 # Keyboard Shortcuts
 
 Also available in-app: **Help → Keyboard Shortcuts...**
-(Keep this file in sync with `showKeyboardShortcutsDialog()` in `source/MainComponent.cpp`.)
+(Keep this file in sync with the table in `source/ui/ShortcutTable.cpp`, which the keys, that window and the menus all read.)
 
-On macOS, `Ctrl` is `Cmd`.
+On macOS, `Ctrl` is `Cmd`. These are the default keys; the ones you change are shown in the window and the menus.
+
+## Changing a shortcut
+
+In **Help → Keyboard Shortcuts...**, click a key and press the new combination; `Escape` cancels.
+
+- If another action already has that key, the window says which one and offers to **swap** them: that action takes the key you are replacing. No action is ever left without a key.
+- A row with two keys (Redo: `Ctrl+Shift+Z`, `Ctrl+Y`) changes one key at a time.
+- The arrow beside a changed row puts its keys back; **Restore Defaults** puts back all of them.
+- Some keys stay fixed and their rows cannot be clicked: `Escape`, `Enter`, `Tab`, the arrow keys (also with `Ctrl+Shift`, which moves slots), `+` / `-` without `Ctrl`, and the mouse gestures.
+- The Patch Mutator's keys go without `Ctrl`, which is the editor's, and answer in either case.
+- What you change is kept with the editor's settings, so the app and the plugin share it.
 
 ## File
 

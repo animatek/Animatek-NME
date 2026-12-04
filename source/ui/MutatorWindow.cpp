@@ -194,10 +194,7 @@ MutatorPanel::MutatorPanel()
     interpolateBtn.onClick = [this] { generate(GenOp::Interpolate); };
     crossBtn.onClick       = [this] { generate(GenOp::Cross); };
 
-    mutateBtn.setTooltip("Mutate: 6 children from Mother (U)");
-    randomizeBtn.setTooltip("Randomize: 6 random children (N)");
-    interpolateBtn.setTooltip("Interpolate Mother -> Father (I)");
-    crossBtn.setTooltip("Cross Mother + Father (X)");
+    refreshShortcutTooltips();
 
     auto setupKnob = [this](juce::Slider& s, juce::Label& l, const juce::String& name,
                             double init, bool plusMinus) {
@@ -519,6 +516,19 @@ float MutatorPanel::auditionSeconds() const
         case 6: return 10.0f;
         default: return 0.0f;
     }
+}
+
+void MutatorPanel::refreshShortcutTooltips()
+{
+    // The table's own words for each, and the key it has now (#110)
+    using Shortcuts::Action;
+    auto tip = [](Action a) {
+        return juce::String(Shortcuts::find(a)->label) + " (" + Shortcuts::keyText(a) + ")";
+    };
+    mutateBtn.setTooltip(tip(Action::MutatorMutate));
+    randomizeBtn.setTooltip(tip(Action::MutatorRandomize));
+    interpolateBtn.setTooltip(tip(Action::MutatorInterpolate));
+    crossBtn.setTooltip(tip(Action::MutatorCross));
 }
 
 void MutatorPanel::focusBox(int index, bool audition)

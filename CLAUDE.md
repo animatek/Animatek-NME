@@ -61,7 +61,9 @@ built locally (`VERSION=x.y.z bash packaging/build-appimage.sh`) and dropped int
 
 - `manual/` — user manual (chapters + `07-shortcuts.md`, keep in sync with the in-app shortcuts dialog).
   Every shortcut lives in `source/ui/ShortcutTable.cpp` (#110): the key handlers, the shortcuts dialog and
-  the menus all read it. A new shortcut is a row there plus a branch in the handler that runs it.
+  the menus all read it. A new shortcut is a row there, a stable name in its `names[]` (saved in the user
+  settings: never rename one) and a branch in the handler that runs it. People change keys in that dialog;
+  their keys sit on top of the table's (`keysOf`), so UI text that names a key uses `Shortcuts::keyText`.
 - `docs/` — project docs: STATUS, ROADMAP, MODULE_CHECKLIST, RELEASE_CHECKLIST, PLUGIN_ARCHITECTURE, RESEARCH, MDI_PLAN
 - `docs/releases/` — per-version release notes (`RELEASE_NOTES_x.y.z.md`)
 - Root keeps only README.md, CHANGELOG.md, CLAUDE.md/AGENTS.md, LICENSE

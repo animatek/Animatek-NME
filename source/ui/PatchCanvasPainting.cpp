@@ -3,6 +3,7 @@
 #include "../protocol/KnobAssignmentMessage.h"
 #include "BinaryData.h"
 #include "SkeuoDraw.h"
+#include "ShortcutTable.h"
 #include "PartialArrows.h"
 #include <cmath>
 #include <unordered_map>
@@ -193,7 +194,8 @@ void PatchCanvas::paint(juce::Graphics& g)
 
         g.setColour(ink.withMultipliedAlpha(0.75f));
         g.setFont(juce::FontOptions(16.0f));
-        g.drawText("Ctrl+N for a new one, or Ctrl+O to open one",
+        g.drawText(Shortcuts::keyText(Shortcuts::Action::NewPatch) + " for a new one, or "
+                       + Shortcuts::keyText(Shortcuts::Action::OpenPatch) + " to open one",
                    area.withTop(area.getCentreY() + 6.0f).withHeight(24.0f),
                    juce::Justification::centredTop, false);
     };
