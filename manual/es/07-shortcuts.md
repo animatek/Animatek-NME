@@ -2,7 +2,18 @@
 
 También disponibles dentro del editor en **Help → Keyboard Shortcuts...**
 
-En macOS, `Ctrl` es `Cmd`.
+En macOS, `Ctrl` es `Cmd`. Estas son las teclas de fábrica; las que cambies se ven en esa ventana y en los menús.
+
+## Cambiar un atajo
+
+En **Help → Keyboard Shortcuts...**, haz clic en una tecla y pulsa la combinación nueva; `Escape` cancela.
+
+- Si otra acción ya tiene esa tecla, la ventana dice cuál y ofrece **intercambiarlas** (Swap): esa acción se queda con la tecla que estás sustituyendo. Ninguna acción se queda nunca sin tecla.
+- Una fila con dos teclas (Rehacer: `Ctrl+Shift+Z`, `Ctrl+Y`) cambia una tecla cada vez.
+- La flecha junto a una fila cambiada le devuelve sus teclas; **Restore Defaults** las devuelve todas.
+- Algunas teclas son fijas y sus filas no admiten clic: `Escape`, `Enter`, `Tab`, las flechas (también con `Ctrl+Shift`, que mueve slots), `+` / `-` sin `Ctrl` y los gestos del ratón.
+- Las teclas del Patch Mutator van sin `Ctrl`, que es del editor, y responden en mayúscula o minúscula.
+- Lo que cambies se guarda con los ajustes del editor, así que la app y el plugin lo comparten.
 
 ## Archivo
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.28.0 — 2026-12-04
+
+- **Manual en español: cómo cambiar un atajo** (2026-12-04, Claude). `manual/es/07-shortcuts.md`
+  recoge la sección nueva del manual en inglés. Notas de la versión en
+  `docs/releases/RELEASE_NOTES_0.28.0.md`.
 - **Prioridad al teclado musical con Caps Lock** (#127). Las teclas de notas y octava
   llegan al teclado antes que a los atajos del Patch Mutator y del lienzo.
 - **Etiquetas completas en las capas del patch** (#128). Los indicadores de MIDI CC,
