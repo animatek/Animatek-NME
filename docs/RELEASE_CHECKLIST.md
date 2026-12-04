@@ -31,7 +31,7 @@ every box must pass before tagging.
 
 ## 3. Smoke tests (no synth required)
 
-- [ ] App launches; main window restores size/position; all 13 themes can be selected;
+- [ ] App launches; main window restores size/position; all 15 themes can be selected;
       `Ctrl+T` cycles them; Nord is the fresh-install default.
 - [ ] Wireframe toggles from View, Editor Options, and `Ctrl+W`; survives restart and remains
       legible with Classic, Nord, Frost, and one dark Bitwig theme.

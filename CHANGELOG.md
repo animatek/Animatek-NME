@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.29.0 — 2026-12-04
+
+La 0.28.0 no llegó a publicarse: la 0.29.0 lleva sus cambios y los nuevos (notas en
+`docs/releases/RELEASE_NOTES_0.29.0.md`).
+
 - **Knob Floater, Mutator y Keyboard Floater, redimensionables** (2026-12-04, Claude). Se
   arrastran por la esquina y el panel entero se escala en proporción (mandos y texto), del 60 % al
   150 % de su tamaño; la altura sigue al ancho para que no se deforme. `ScaledFloater.h`. Patch
@@ -15,7 +20,7 @@
   azul, lógica gris); gráficas, LEDs, medidores y morph en grises y azul; Flat knobs al elegirlo.
   Campo `jacksFromTheme` en `ColorScheme` (solo Mono: conectores con los colores de cable del tema
   en vez de los fijos del G1). Exportado como `mono.json` a `nme-themes`, con `animatek`/`mono` en
-  la lista de nombres oficiales de `build_index.py` e `index.json` regenerado (sin commit).
+  la lista de nombres oficiales de `build_index.py` e `index.json` regenerado.
 - **Los colores de morph y de cables fuera del lienzo siguen al tema** (2026-12-04, Claude): los
   diales de morph y los filtros de cables de la cabecera y las macros del inspector tenían los
   colores del editor Java fijos; ahora toman los del tema en uso (`ColorScheme::shown()`), igual
@@ -45,7 +50,7 @@
   (antes salían rosas, de saturar un gris); cuadros de grupo (OSC, Noise Filter) solo con su borde;
   mandos en #999999; sin rejilla sobre el lienzo. Elegirlo apaga Flat knobs, como el original.
   Campos nuevos `buttonOff`, `buttonOn` y `groupBoxFill` en `ColorScheme` (fuera de los archivos de
-  tema: los toman del tema base). En `nme-themes`, `nord-classic.json` regenerado (sin commit).
+  tema: los toman del tema base). En `nme-themes`, `nord-classic.json` regenerado.
 - **La ventana de Temas sigue al tema** (2026-12-04, Claude). Tenía su propia paleta oscura fija;
   ahora copia la del tema en uso al abrirse y se vuelve a abrir (misma página y sitio) al elegir
   otro. Mientras se editan colores en Colours no cambia, que era la razón de la paleta fija.
@@ -98,13 +103,12 @@
   sigue entendiendo: un ajuste o un archivo de tema que diga «Animatek Rack» abre «Animatek», y un
   archivo oficial viejo no vuelve como tema de usuario. `ThemeRegistry::currentName`. Tests nuevos;
   pasan normales y con ASan/UBSan; probado con unos ajustes que guardaban «Animatek Rack».
-  En `nme-themes`: `animatek.json` sustituye a `animatek-rack.json` (sin commit: subirlo con la versión).
+  En `nme-themes`: `animatek.json` sustituye a `animatek-rack.json`.
 
-## 0.28.0 — 2026-12-04
+### Lo que iba a ser la 0.28.0
 
 - **Manual en español: cómo cambiar un atajo** (2026-12-04, Claude). `manual/es/07-shortcuts.md`
-  recoge la sección nueva del manual en inglés. Notas de la versión en
-  `docs/releases/RELEASE_NOTES_0.28.0.md`.
+  recoge la sección nueva del manual en inglés.
 - **Prioridad al teclado musical con Caps Lock** (#127). Las teclas de notas y octava
   llegan al teclado antes que a los atajos del Patch Mutator y del lienzo.
 - **Etiquetas completas en las capas del patch** (#128). Los indicadores de MIDI CC,
