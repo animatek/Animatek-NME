@@ -59,6 +59,13 @@ public:
     void sendRawSysEx(const std::vector<uint8_t>& data);
 
     bool isWaitingForReply() const { return waitingForReply; }
+
+    // While this answers true, queued messages wait their turn and nothing from
+    // the queue goes out (the heartbeat sends them once it answers false). A
+    // patch upload holds the queue: its packets go out raw, and a queued message
+    // released by a packet's ACK would land between two packets, which the OS
+    // rejects with code 6 (G1-Emu #81).
+    std::function<bool()> holdQueue;
     // Incoming frames whose checksum byte did not match (logged, not dropped)
     int getBadChecksumCount() const { return badChecksumCount; }
 

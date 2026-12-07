@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Nada de la cola sale entre los paquetes de una subida** (2026-12-07, Claude). G1-Emu #81 (código 6, «Unfinished bubble»): la traza de GitHubberGeko mostró un
+  SlotActivated de NME entre el paquete 1 y el 2. Los paquetes van en crudo, fuera de la cola, y el
+  ACK del paquete 1 liberaba la cola, que soltaba el SlotActivated (o el SlotsSelected) de una
+  selección de slot pendiente. `NmProtocol::holdQueue`: mientras hay una subida en marcha
+  (`waitingForUploadAck`) la cola espera, y el latido la vacía al acabar. Test nuevo en
+  `test_midi_lifecycle.cpp`, que falla sin el arreglo; `nme_tests` pasa entero.
+
 ## 0.29.0 — 2026-12-04
 
 La 0.28.0 no llegó a publicarse: la 0.29.0 lleva sus cambios y los nuevos (notas en

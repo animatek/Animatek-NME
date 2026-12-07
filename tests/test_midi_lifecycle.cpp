@@ -189,6 +189,29 @@ TEST_CASE("Disconnect closes an upload before detaching the transport")
     CHECK(completions == 0);
 }
 
+TEST_CASE("Nothing from the queue goes out between an upload's packets (G1-Emu #81)")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    frames.clear();
+    connection.uploadPatch(2, Patch{});
+    REQUIRE(connection.isUploadingPatch());
+    REQUIRE(frames.size() == 1);
+
+    // A slot selection made while the packet is on the wire: SlotsSelected or
+    // the settings request, then SlotActivated, all through the queue.
+    connection.selectSlot(1);
+    CHECK(frames.size() == 1);
+    // The packet's ACK used to release them, right before the next packet.
+    receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+    CHECK(frames.size() == 1);
+
+    dispatchFor(300);
+    REQUIRE_FALSE(connection.isUploadingPatch());
+    CHECK(frames.size() > 1);  // and once the upload is over, they go out
+}
+
 TEST_CASE("Disconnect reports an unfinished bank upload as failed once")
 {
     Frames frames;

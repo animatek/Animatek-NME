@@ -122,6 +122,8 @@ void NmProtocol::flushSendQueue()
 {
     if (!sendFn)
         return;
+    if (holdQueue && holdQueue())
+        return;
 
     // Drain until empty or a message that blocks on a reply has been sent.
     while (!waitingForReply && !sendQueue.empty())

@@ -181,6 +181,8 @@ ConnectionManager::ConnectionManager()
         if (onRawSysEx)
             onRawSysEx(data, length);
     };
+    // Nothing from the queue may go out between an upload's packets.
+    protocol.holdQueue = [this]() { return waitingForUploadAck; };
 }
 
 ConnectionManager::~ConnectionManager()
