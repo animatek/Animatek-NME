@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **El EventSeq arranca con Loop encendido** (2026-12-11, Claude; lo vio zombieFredrik). Su botón Loop
+  venía apagado y con el nombre heredado «active», el mismo fallo que el #76 arregló en NoteSeqA y
+  NoteSeqB: un EventSeq recién puesto sonaba una vez y se paraba. `data/modules.xml`: `loop`,
+  `defaultValue="1"`. `nme_tests` pasa entero.
+
 - **Nada de la cola sale entre los paquetes de una subida** (2026-12-07, Claude). G1-Emu #81 (código 6, «Unfinished bubble»): la traza de GitHubberGeko mostró un
   SlotActivated de NME entre el paquete 1 y el 2. Los paquetes van en crudo, fuera de la cola, y el
   ACK del paquete 1 liberaba la cola, que soltaba el SlotActivated (o el SlotsSelected) de una

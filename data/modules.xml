@@ -605,7 +605,7 @@
     <connector component-id="c6" index="3" name="link" type="output" signal="logic" />
     <!-- parameter(s) -->
     <parameter component-id="p1" index="0" name="stepcount" class="parameter" defaultValue="15" formatter="value+1" extension="m1"  />
-    <parameter component-id="p2" index="1" name="active" class="parameter" maxValue="1" formatter="fmtOffOn" extension="m2"  />
+    <parameter component-id="p2" index="1" name="loop" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m2"  />
     <parameter component-id="p3" index="2" name="gate1" class="parameter" maxValue="1" formatter="fmtOffOn" extension="m3"  />
     <parameter component-id="p4" index="3" name="gate2" class="parameter" maxValue="1" formatter="fmtOffOn" extension="m4"  />
     <parameter component-id="p5" index="4" name="seq 1, step 1" class="parameter" maxValue="1" formatter="fmtOffOn" extension="m5" />
@@ -641,7 +641,7 @@
     <parameter component-id="p35" index="34" name="seq 2, step 15" class="parameter" maxValue="1" formatter="fmtOffOn" extension="m35" />
     <parameter component-id="p36" index="35" name="seq 2, step 16" class="parameter" maxValue="1" formatter="fmtOffOn" extension="m36" />
     <parameter component-id="m1" index="0" name="morph:stepcount" class="morph" role="morph"  minValue="-15" maxValue="15" />
-    <parameter component-id="m2" index="1" name="morph:active" class="morph" role="morph"  minValue="-1" maxValue="1" />
+    <parameter component-id="m2" index="1" name="morph:loop" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <parameter component-id="m3" index="2" name="morph:gate1" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <parameter component-id="m4" index="3" name="morph:gate2" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <parameter component-id="m5" index="4" name="morph:seq 1, step 1" class="morph" role="morph"  minValue="-1" maxValue="1" />
