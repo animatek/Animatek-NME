@@ -674,7 +674,7 @@
     <parameter component-id="p2" index="1" name="symm" class="parameter" defaultValue="0" extension="m2" />
     <parameter component-id="p3" index="2" name="cv amount" class="parameter" defaultValue="0" extension="m3" />
     <parameter component-id="p4" index="3" name="out" class="parameter" defaultValue="110" extension="m4" />
-    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p5" index="4" name="mode" class="parameter" maxValue="1" defaultValue="0" extension="m5" />
     <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
     <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
@@ -682,8 +682,9 @@
     <parameter component-id="m2" index="1" name="morph:symm" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m3" index="2" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m4" index="3" name="morph:out" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:mode" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="13.0" />
+    <attribute name="cycles" type="double" value="14.1" />
     <attribute name="x-mem" type="double" value="0.7" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.7" />
@@ -746,7 +747,7 @@
     <parameter component-id="p3" index="2" name="cv amount" class="parameter" defaultValue="0" extension="m3" />
     <parameter component-id="p4" index="3" name="out" class="parameter" defaultValue="110" extension="m4" />
     <parameter component-id="p5" index="4" name="decay" class="parameter" defaultValue="96" extension="m5" />
-    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="mode" class="parameter" maxValue="1" defaultValue="0" extension="m6" />
     <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
     <parameter component-id="m1" index="0" name="morph:fold" class="morph" role="morph"  minValue="-127" maxValue="127" />
@@ -754,8 +755,9 @@
     <parameter component-id="m3" index="2" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m4" index="3" name="morph:out" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m5" index="4" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m6" index="5" name="morph:mode" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="22.9" />
+    <attribute name="cycles" type="double" value="23.9" />
     <attribute name="x-mem" type="double" value="1.2" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="2.2" />

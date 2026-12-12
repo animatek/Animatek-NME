@@ -640,29 +640,39 @@
 	</module>
 	<module component-id="m109001" width="255" height="45">
 		<name>Fold</name>
-		<connector x="70" y="24" size="13" class="cCONTROL">
+		<connector x="4" y="27" size="13" class="cCONTROL">
 			<connector component-id="c1" alt="cv" />
 		</connector>
-		<knob x="86" y="20" size="21">
+		<knob x="20" y="23" size="21">
 			<parameter component-id="p3" alt="cv amount" />
 		</knob>
-		<label x="116" y="1">Fold</label>
-		<knob x="112" y="12" size="29">
+		<label x="56" y="1">Fold</label>
+		<knob x="52" y="12" size="29">
 			<parameter component-id="p1" alt="fold" />
 		</knob>
-		<label x="141" y="6">Symm</label>
-		<knob x="142" y="18" size="21">
+		<label x="89" y="6">Symm</label>
+		<knob x="90" y="18" size="21">
 			<parameter component-id="p2" alt="symm" />
 		</knob>
-		<label x="171" y="6">Level</label>
-		<knob x="172" y="18" size="21">
+		<label x="119" y="6">Level</label>
+		<knob x="120" y="18" size="21">
 			<parameter component-id="p4" alt="out" />
 		</knob>
-		<connector x="198" y="25" size="13" class="cAUDIO">
+		<fold-display x="150" y="4" width="42" height="37">
+			<fold component-id="p1" alt="fold" />
+			<symmetry component-id="p2" alt="symm" />
+			<mode component-id="p5" alt="mode" />
+		</fold-display>
+		<button x="198" y="4" width="30" height="12" cyclic="false" landscape="true">
+			<parameter component-id="p5" alt="mode" />
+			<btn index="0"><image xlink:href="./images/slice/wf_tri.png" /></btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_saw.png" /></btn>
+		</button>
+		<connector x="196" y="27" size="13" class="cAUDIO">
 			<connector component-id="c2" alt="in" />
 		</connector>
-		<image x="211" y="26" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
-		<connector x="236" y="25" size="13" class="cAUDIO">
+		<image x="209" y="28" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
+		<connector x="236" y="27" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="out" />
 		</connector>
 	</module>
@@ -705,44 +715,51 @@
 		<label x="101" y="48">CV</label>
 		<label x="120" y="48">through-zero FM</label>
 	</module>
-	<module component-id="m109003" width="255" height="62">
+	<module component-id="m109003" width="255" height="60">
 		<name>StrikeFold</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="in" />
-		</connector>
-		<connector x="40" y="46" size="13" class="cCONTROL">
+		<connector x="4" y="27" size="13" class="cCONTROL">
 			<connector component-id="c1" alt="cv" />
 		</connector>
-		<connector x="78" y="46" size="13" class="cLOGIC">
-			<connector component-id="c3" alt="strike" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="70" y="20" size="21">
-			<parameter component-id="p1" alt="fold" />
-		</knob>
-		<label x="68" y="6">Fold</label>
-		<knob x="110" y="20" size="21">
-			<parameter component-id="p2" alt="symm" />
-		</knob>
-		<label x="108" y="6">Symm</label>
-		<knob x="152" y="20" size="21">
+		<knob x="20" y="23" size="21">
 			<parameter component-id="p3" alt="cv amount" />
 		</knob>
-		<label x="148" y="6">CV amt</label>
-		<knob x="190" y="20" size="21">
+		<label x="68" y="1">Fold</label>
+		<knob x="64" y="12" size="29">
+			<parameter component-id="p1" alt="fold" />
+		</knob>
+		<label x="99" y="6">Symm</label>
+		<knob x="100" y="18" size="21">
+			<parameter component-id="p2" alt="symm" />
+		</knob>
+		<label x="129" y="6">Decay</label>
+		<knob x="130" y="18" size="21">
 			<parameter component-id="p5" alt="decay" />
 		</knob>
-		<label x="187" y="6">Decay</label>
-		<knob x="229" y="20" size="21">
+		<label x="159" y="6">Level</label>
+		<knob x="160" y="18" size="21">
 			<parameter component-id="p4" alt="out" />
 		</knob>
-		<label x="227" y="6">Out</label>
-		<label x="17" y="48">In</label>
-		<label x="55" y="48">CV</label>
-		<label x="93" y="48">Strike</label>
-		<label x="150" y="48">strike fold</label>
+		<fold-display x="190" y="4" width="32" height="37">
+			<fold component-id="p1" alt="fold" />
+			<symmetry component-id="p2" alt="symm" />
+			<mode component-id="p6" alt="mode" />
+		</fold-display>
+		<button x="226" y="4" width="26" height="12" cyclic="false" landscape="true">
+			<parameter component-id="p6" alt="mode" />
+			<btn index="0"><image xlink:href="./images/slice/wf_tri.png" /></btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_saw.png" /></btn>
+		</button>
+		<connector x="4" y="45" size="13" class="cLOGIC">
+			<connector component-id="c3" alt="strike" />
+		</connector>
+		<label x="19" y="47">Strike</label>
+		<connector x="196" y="45" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="in" />
+		</connector>
+		<image x="209" y="46" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
+		<connector x="236" y="45" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
 	</module>
 	<module component-id="m109004" width="255" height="62">
 		<name>LPG</name>

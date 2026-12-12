@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`fold-display`, la curva del Fold** (2026-12-12, zombieFredrik con Claude). Un nuevo display para el Fold y
+  el StrikeFold de G1-Mods (`room` 43a9755): un periodo de un seno a través del módulo tal como lo hace su
+  código DSP (la ganancia 1 + 15 Fold, Symm / 2, el plegado con las puntas redondeadas o, con Mode 1, el
+  wrap, y sin la continua que quita su bloqueador de DC), con el seno de entrada detrás, tenue. Sus
+  subelementos `<fold>`, `<symmetry>` y `<mode>` (dos nuevos en `ThemeData`). Comprobado en el modo de
+  capturas de NME con ambos modos junto al WaveWrap de Clavia; la capa lleva los paneles nuevos de los dos.
+
 - **Tres iconos de onda nuevos** (2026-12-12, zombieFredrik con Claude). `wf_steps` (una onda en escalones, el
   canal de onda de la Game Boy), `wf_pulse_saw` y `wf_pulse_tri` (las ondas combinadas del SID: la sierra o el
   triángulo mientras el pulso está alto, abajo después), dibujados como los demás en `drawButtonIcon`: el mismo

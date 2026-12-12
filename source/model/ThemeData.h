@@ -138,6 +138,8 @@ struct ThemeCustomDisplay
     juce::String clipComponentId;        // <clip        component-id="pN">
     juce::String symmetryComponentId;    // <symmetry   component-id="pN">
     juce::String wavewrapComponentId;    // <wavewrap   component-id="pN">
+    juce::String foldComponentId;        // <fold       component-id="pN"> (fold-display)
+    juce::String modeComponentId;        // <mode       component-id="pN"> (fold-display: 0 fold, 1 wrap)
     juce::String thresholdComponentId;   // <threshold  component-id="pN"> (compressor/expander)
     juce::String ratioComponentId;       // <ratio       component-id="pN">
     juce::String refLevelComponentId;    // <ref-level  component-id="pN"> (compressor)
