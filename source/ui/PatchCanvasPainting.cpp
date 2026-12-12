@@ -1379,6 +1379,38 @@ static void drawButtonIcon(juce::Graphics& g, const juce::String& iconName,
         p.lineTo(x1,               my);
         g.strokePath(p, juce::PathStrokeType(1.0f));
     }
+    else if (iconName == "wf_steps")
+    {
+        // A wave held in steps (a sample table of a few bits: the Game Boy's wave channel), one period
+        // of a sine in eight levels
+        constexpr int nSteps = 8;
+        for (int i = 0; i < nSteps; ++i)
+        {
+            float t  = (static_cast<float>(i) + 0.5f) / static_cast<float>(nSteps);
+            float py = my - ph * 0.5f * std::sin(t * juce::MathConstants<float>::twoPi);
+            float xa = x0 + pw * static_cast<float>(i) / static_cast<float>(nSteps);
+            float xb = x0 + pw * static_cast<float>(i + 1) / static_cast<float>(nSteps);
+            if (i == 0) p.startNewSubPath(xa, py);
+            else        p.lineTo(xa, py);
+            p.lineTo(xb, py);
+        }
+        g.strokePath(p, juce::PathStrokeType(1.0f));
+    }
+    else if (iconName == "wf_pulse_saw" || iconName == "wf_pulse_tri")
+    {
+        // The SID's combined waves: the saw (or the triangle) while the pulse is high, low after it
+        p.startNewSubPath(x0, y1);
+        if (iconName == "wf_pulse_saw")
+            p.lineTo(mx, y0);
+        else
+        {
+            p.lineTo(x0 + pw * 0.25f, y0);
+            p.lineTo(mx, y1);
+        }
+        p.lineTo(mx, y1);
+        p.lineTo(x1, y1);
+        g.strokePath(p, juce::PathStrokeType(1.0f));
+    }
     else if (iconName == "wf_percosc")
     {
         // Exponentially decaying oscillation (percussion hit)

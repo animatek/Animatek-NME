@@ -1040,14 +1040,14 @@
 		<label x="203" y="1">SID</label>
 		<button x="86" y="11" width="164" height="14" cyclic="false" landscape="true">
 			<parameter component-id="p3" alt="mode" />
-			<btn index="0">Pulse</btn>
-			<btn index="1">Wave</btn>
-			<btn index="2">Noise</btn>
-			<btn index="3">Tri</btn>
-			<btn index="4">Pulse</btn>
-			<btn index="5">+Saw</btn>
-			<btn index="6">+Tri</btn>
-			<btn index="7">Noise</btn>
+			<btn index="0"><image xlink:href="./images/slice/wf_square.png" /></btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_steps.png" /></btn>
+			<btn index="2"><image xlink:href="./images/slice/wf_noise.png" /></btn>
+			<btn index="3"><image xlink:href="./images/slice/wf_tri.png" /></btn>
+			<btn index="4"><image xlink:href="./images/slice/wf_square.png" /></btn>
+			<btn index="5"><image xlink:href="./images/slice/wf_pulse_saw.png" /></btn>
+			<btn index="6"><image xlink:href="./images/slice/wf_pulse_tri.png" /></btn>
+			<btn index="7"><image xlink:href="./images/slice/wf_noise.png" /></btn>
 		</button>
 		<label x="3" y="32">Mst</label>
 		<connector x="3" y="45" size="13" class="cAUDIO">

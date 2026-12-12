@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Tres iconos de onda nuevos** (2026-12-12, zombieFredrik con Claude). `wf_steps` (una onda en escalones, el
+  canal de onda de la Game Boy), `wf_pulse_saw` y `wf_pulse_tri` (las ondas combinadas del SID: la sierra o el
+  triángulo mientras el pulso está alto, abajo después), dibujados como los demás en `drawButtonIcon`: el mismo
+  rectángulo y un trazo de 1 px. Los usa la fila de ondas de Chip en la capa (G1-Mods `room` 07c6453). Comprobado
+  en el modo de capturas de NME, junto a los iconos de Clavia.
+
 - **La capa: Chip, CSaw y Fold con paneles como los de Clavia** (2026-12-12, zombieFredrik con Claude). Chip y
   CSaw como los osciladores esclavos (OscSlvA, OscA): Mst a la izquierda, el valor de Pitch en un display junto a
   un mando grande, Fine con su punto de reinicio, cada entrada CV junto al mando que mueve, Out en el borde
