@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Capa: nuestros paneles de G1-Mods como los de Clavia, y doce LEDs** (2026-12-12, zombieFredrik con
+  Claude). Todos los nuestros menos Level, Bits, 8Counter, Divider y Op4 (G1-Mods `room` 2c917bf); los
+  módulos de Animatek no cambian aquí (la misma propuesta para ellos va aparte, rama `animatek-panels`).
+  Osciladores como CSaw y Chip, cuentas con display y ◀▶, modos como filas de botones (iconos de Clavia
+  donde caben), sin texto descriptivo; alturas nuevas para CZ, Organ, ChipArp, Lucy y otros. LEDs nuevos
+  en Lucy, Organ, las seis baterías, Speak, StrikeFold y LPG (`ledControlOut`, `ledGateIn`,
+  `ledTriggerIn`), comprobados en G1-Emu por `tests/check_leds.py` de G1-Mods. Mirado en el modo de
+  capturas de NME junto a los paneles de Clavia.
+
 - **`fold-display`, la curva del Fold** (2026-12-12, zombieFredrik con Claude). Un nuevo display para el Fold y
   el StrikeFold de G1-Mods (`room` 43a9755): un periodo de un seno a través del módulo tal como lo hace su
   código DSP (la ganancia 1 + 15 Fold, Symm / 2, el plegado con las puntas redondeadas o, con Mode 1, el

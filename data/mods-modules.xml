@@ -694,7 +694,7 @@
     <attribute name="background" value="#c9b8d9" />
   </module>
   <module component-id="m109002" index="109002" frame="109" subtype="2" name="TZFM" fullname="Through-zero FM oscillator (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -706,8 +706,8 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" extension="m1" />
-    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
     <parameter component-id="p3" index="2" name="index" class="parameter" defaultValue="24" extension="m3" />
     <parameter component-id="p4" index="3" name="cv amount" class="parameter" defaultValue="0" extension="m4" />
     <parameter component-id="p5" index="4" name="feedback" class="parameter" defaultValue="0" extension="m5" />
@@ -726,7 +726,7 @@
     <attribute name="prog-mem" type="double" value="0.375" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109003" index="109003" frame="109" subtype="3" name="StrikeFold" fullname="Wavefolder with a VCA and Strike (G1-Mods)" category="Audio (mods)">
@@ -737,6 +737,7 @@
     <connector component-id="c2" index="1" name="in" type="input" signal="audio" />
     <connector component-id="c3" index="2" name="strike" type="input" signal="logic" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="3" minValue="3" maxValue="3">
       <attribute name="custom" type="boolean" value="yes" />
@@ -774,6 +775,7 @@
     <connector component-id="c2" index="1" name="ping" type="input" signal="logic" />
     <connector component-id="c3" index="2" name="cv" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Ping" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="4" minValue="4" maxValue="4">
       <attribute name="custom" type="boolean" value="yes" />
@@ -840,7 +842,7 @@
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109017" index="109017" frame="109" subtype="17" name="Swarm" fullname="Saw swarm oscillator (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -852,8 +854,8 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" extension="m1" />
-    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
     <parameter component-id="p3" index="2" name="detune" class="parameter" defaultValue="40" extension="m3" />
     <parameter component-id="p4" index="3" name="hp" class="parameter" defaultValue="20" extension="m4" />
     <parameter component-id="p5" index="4" name="drive" class="parameter" defaultValue="30" extension="m5" />
@@ -874,7 +876,7 @@
     <attribute name="prog-mem" type="double" value="0.375" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109018" index="109018" frame="109" subtype="18" name="Byte" fullname="Bytebeat (G1-Mods)" category="Oscillator (mods)">
@@ -947,7 +949,7 @@
     <attribute name="background" value="#c8d8a0" />
   </module>
   <module component-id="m109020" index="109020" frame="109" subtype="20" name="CZ" fullname="Phase distortion oscillator (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="92" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -958,8 +960,8 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" extension="m1" />
-    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
     <parameter component-id="p3" index="2" name="wave a" class="parameter" maxValue="6" defaultValue="0" extension="m3" />
     <parameter component-id="p4" index="3" name="wave b" class="parameter" maxValue="7" defaultValue="0" extension="m4" />
     <parameter component-id="p5" index="4" name="window" class="parameter" maxValue="5" defaultValue="0" extension="m5" />
@@ -980,11 +982,11 @@
     <attribute name="prog-mem" type="double" value="0.375" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109021" index="109021" frame="109" subtype="21" name="Triple" fullname="Triple oscillator (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -996,8 +998,8 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" extension="m1" />
-    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
     <parameter component-id="p3" index="2" name="shape" class="parameter" maxValue="3" defaultValue="0" extension="m3" />
     <parameter component-id="p4" index="3" name="int2" class="parameter" defaultValue="66" extension="m4" />
     <parameter component-id="p5" index="4" name="int3" class="parameter" defaultValue="62" extension="m5" />
@@ -1018,7 +1020,7 @@
     <attribute name="prog-mem" type="double" value="0.375" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109022" index="109022" frame="109" subtype="22" name="Chip" fullname="Chip tune oscillator (G1-Mods)" category="Oscillator (mods)">
@@ -1057,7 +1059,7 @@
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109023" index="109023" frame="109" subtype="23" name="Circles" fullname="Modal resonator (G1-Mods)" category="Audio (mods)">
-    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -1071,7 +1073,7 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" extension="m1" />
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
     <parameter component-id="p2" index="1" name="structure" class="parameter" defaultValue="0" extension="m2" />
     <parameter component-id="p3" index="2" name="brightness" class="parameter" defaultValue="100" extension="m3" />
     <parameter component-id="p4" index="3" name="damping" class="parameter" defaultValue="90" extension="m4" />
@@ -1092,7 +1094,7 @@
     <attribute name="prog-mem" type="double" value="0.375" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#c8d8a0" />
   </module>
   <module component-id="m109024" index="109024" frame="109" subtype="24" name="Kick8" fullname="Bass drum, 808 kind (G1-Mods)" category="Audio (mods)">
@@ -1103,6 +1105,7 @@
     <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
     <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="24" minValue="24" maxValue="24">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1141,6 +1144,7 @@
     <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
     <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="25" minValue="25" maxValue="25">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1178,6 +1182,7 @@
     <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
     <connector component-id="c3" index="2" name="open" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="26" minValue="26" maxValue="26">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1215,6 +1220,7 @@
     <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
     <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="27" minValue="27" maxValue="27">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1254,6 +1260,7 @@
     <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
     <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="28" minValue="28" maxValue="28">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1291,6 +1298,7 @@
     <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
     <connector component-id="c3" index="2" name="open" type="input" signal="control" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="29" minValue="29" maxValue="29">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1321,12 +1329,13 @@
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m116002" index="116002" frame="116" subtype="2" name="Organ" fullname="Tonewheel organ (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="90" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="107" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
     <connector component-id="c2" index="1" name="gate" type="input" signal="logic" />
     <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledGateIn" name="LED Gate" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="2" minValue="2" maxValue="2">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1343,8 +1352,8 @@
     <parameter component-id="p9" index="8" name="drawbar 1'" class="parameter" defaultValue="0" maxValue="8" extension="m9" />
     <parameter component-id="p10" index="9" name="perc" class="parameter" defaultValue="1" maxValue="6" extension="m10" />
     <parameter component-id="p11" index="10" name="click" class="parameter" defaultValue="40" extension="m11" />
-    <parameter component-id="p12" index="11" name="pitch" class="parameter" defaultValue="64" extension="m12" />
-    <parameter component-id="p13" index="12" name="fine" class="parameter" defaultValue="64" extension="m13" />
+    <parameter component-id="p12" index="11" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m12" />
+    <parameter component-id="p13" index="12" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m13" />
     <parameter component-id="p14" index="13" name="level" class="parameter" defaultValue="100" extension="m14" />
     <parameter component-id="p15" index="14" name="unused 15" class="parameter" defaultValue="0" />
     <parameter component-id="p16" index="15" name="unused 16" class="parameter" defaultValue="0" />
@@ -1369,11 +1378,11 @@
     <attribute name="prog-mem" type="double" value="1.0" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="6" />
+    <attribute name="height" type="integer" value="7" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109030" index="109030" frame="109" subtype="30" name="Trio" fullname="Three chip oscillators (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -1389,8 +1398,8 @@
     <parameter component-id="p3" index="2" name="interval 3" class="parameter" defaultValue="12" maxValue="48" extension="m3" />
     <parameter component-id="p4" index="3" name="detune" class="parameter" defaultValue="6" maxValue="50" extension="m4" />
     <parameter component-id="p5" index="4" name="pulse width" class="parameter" defaultValue="64" extension="m5" />
-    <parameter component-id="p6" index="5" name="pitch" class="parameter" defaultValue="64" extension="m6" />
-    <parameter component-id="p7" index="6" name="fine" class="parameter" defaultValue="64" extension="m7" />
+    <parameter component-id="p6" index="5" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m6" />
+    <parameter component-id="p7" index="6" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m7" />
     <parameter component-id="p8" index="7" name="level" class="parameter" defaultValue="100" extension="m8" />
     <parameter component-id="m1" index="0" name="morph:wave" class="morph" role="morph"  minValue="-15" maxValue="15"/>
     <parameter component-id="m2" index="1" name="morph:interval 2" class="morph" role="morph"  minValue="-48" maxValue="48"/>
@@ -1407,7 +1416,7 @@
     <attribute name="prog-mem" type="double" value="0.75" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109031" index="109031" frame="109" subtype="31" name="Rotary" fullname="Rotary speaker (G1-Mods)" category="Audio (mods)">
@@ -1449,7 +1458,7 @@
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109032" index="109032" frame="109" subtype="32" name="Monk" fullname="Singing voice (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -1464,8 +1473,8 @@
     <parameter component-id="p2" index="1" name="vowel cv" class="parameter" defaultValue="0" extension="m2" />
     <parameter component-id="p3" index="2" name="head" class="parameter" defaultValue="64" extension="m3" />
     <parameter component-id="p4" index="3" name="breath" class="parameter" defaultValue="64" extension="m4" />
-    <parameter component-id="p5" index="4" name="pitch" class="parameter" defaultValue="64" extension="m5" />
-    <parameter component-id="p6" index="5" name="fine" class="parameter" defaultValue="64" extension="m6" />
+    <parameter component-id="p5" index="4" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m5" />
+    <parameter component-id="p6" index="5" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m6" />
     <parameter component-id="p7" index="6" name="level" class="parameter" defaultValue="100" extension="m7" />
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
     <parameter component-id="m1" index="0" name="morph:vowel" class="morph" role="morph"  minValue="-127" maxValue="127"/>
@@ -1482,11 +1491,11 @@
     <attribute name="prog-mem" type="double" value="0.75" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109033" index="109033" frame="109" subtype="33" name="ChipArp" fullname="Chip arpeggio (G1-Mods)" category="Sequencer (mods)">
-    <image type="screenshot" src="img/modules/module-91.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-91.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-91.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-91.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="clock" type="input" signal="logic" />
@@ -1523,7 +1532,7 @@
     <attribute name="prog-mem" type="double" value="2.0" />
     <attribute name="dyn-mem" type="double" value="0.5" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#e5babf" />
   </module>
   <module component-id="m109034" index="109034" frame="109" subtype="34" name="Source" fullname="Source of patterns (G1-Mods)" category="Sequencer (mods)">
@@ -1714,7 +1723,7 @@
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109036" index="109036" frame="109" subtype="36" name="Wave" fullname="Wavetable oscillator (G1-Mods)" category="Oscillator (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
@@ -1726,8 +1735,8 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" extension="m1" />
-    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
     <parameter component-id="p3" index="2" name="wave" class="parameter" defaultValue="0" maxValue="7" extension="m3" />
     <parameter component-id="p4" index="3" name="position" class="parameter" defaultValue="0" extension="m4" />
     <parameter component-id="p5" index="4" name="cv amount" class="parameter" defaultValue="0" extension="m5" />
@@ -1748,7 +1757,7 @@
     <attribute name="prog-mem" type="double" value="3.0" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="4" />
+    <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m109037" index="109037" frame="109" subtype="37" name="Speak" fullname="LPC speech (G1-Mods)" category="Oscillator (mods)">
@@ -1758,6 +1767,7 @@
     <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
     <connector component-id="c2" index="1" name="pitch cv" type="input" signal="control" />
     <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="37" minValue="37" maxValue="37">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1896,12 +1906,13 @@
     <attribute name="background" value="#eda0a4" />
   </module>
   <module component-id="m116003" index="116003" frame="116" subtype="3" name="Lucy" fullname="Lucy's Gym: a clocked lane (G1-Mods)" category="Sequencer (mods)">
-    <image type="screenshot" src="img/modules/module-9.png" width="256" height="90" />
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="92" />
     <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="clk" type="input" signal="logic" />
     <connector component-id="c2" index="1" name="rst" type="input" signal="logic" />
     <connector component-id="c3" index="0" name="out" type="output" signal="control" />
+    <light component-id="ledControlOut" name="LED Out" index="0" type="led" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="3" minValue="3" maxValue="3">
       <attribute name="custom" type="boolean" value="yes" />
@@ -1940,7 +1951,7 @@
     <attribute name="prog-mem" type="double" value="1.0" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
-    <attribute name="height" type="integer" value="7" />
+    <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#e5babf" />
   </module>
   <module component-id="m109038" index="109038" frame="109" subtype="38" name="KnobCV" fullname="A CV that turns a knob (G1-Mods)" category="Control (mods)">

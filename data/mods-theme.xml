@@ -676,44 +676,47 @@
 			<connector component-id="c3" alt="out" />
 		</connector>
 	</module>
-	<module component-id="m109002" width="255" height="62">
+	<module component-id="m109002" width="255" height="75">
 		<name>TZFM</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="fm" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="64" y="20" size="21">
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p1" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="62" y="6">Pitch</label>
-		<knob x="105" y="20" size="21">
+		<label x="97" y="2">Fine</label>
+		<knob x="97" y="21" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="103" y="6">Fine</label>
-		<knob x="146" y="20" size="21">
-			<parameter component-id="p3" alt="index" />
-		</knob>
-		<label x="144" y="6">Index</label>
-		<knob x="187" y="20" size="21">
-			<parameter component-id="p4" alt="cv amount" />
-		</knob>
-		<label x="185" y="6">CV amt</label>
-		<knob x="228" y="20" size="21">
+		<resetButton x="103" y="13" width="9" height="6">
+			<parameter component-id="p2" alt="fine" />
+		</resetButton>
+		<label x="134" y="10">Fdbk</label>
+		<knob x="134" y="21" size="21">
 			<parameter component-id="p5" alt="feedback" />
 		</knob>
-		<label x="226" y="6">Fbk</label>
-		<label x="17" y="48">Mst</label>
-		<label x="59" y="48">FM</label>
-		<label x="101" y="48">CV</label>
-		<label x="120" y="48">through-zero FM</label>
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="50" y="58" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="fm" />
+		</connector>
+		<label x="64" y="45">Index</label>
+		<knob x="66" y="54" size="21">
+			<parameter component-id="p3" alt="index" />
+		</knob>
+		<connector x="100" y="58" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="cv" />
+		</connector>
+		<label x="121" y="45">CV</label>
+		<knob x="116" y="54" size="21">
+			<parameter component-id="p4" alt="cv amount" />
+		</knob>
+		<connector x="238" y="58" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
 	</module>
 	<module component-id="m109003" width="255" height="60">
 		<name>StrikeFold</name>
@@ -761,44 +764,42 @@
 			<connector component-id="c4" alt="out" />
 		</connector>
 	</module>
-	<module component-id="m109004" width="255" height="62">
+	<module component-id="m109004" width="255" height="60">
 		<name>LPG</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="in" />
-		</connector>
-		<connector x="40" y="46" size="13" class="cLOGIC">
-			<connector component-id="c2" alt="ping" />
-		</connector>
-		<connector x="84" y="46" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="58" y="20" size="21">
-			<parameter component-id="p5" alt="ping" />
-		</knob>
-		<label x="56" y="6">Ping</label>
-		<knob x="100" y="20" size="21">
-			<parameter component-id="p2" alt="level" />
-		</knob>
-		<label x="97" y="6">Level</label>
-		<knob x="142" y="20" size="21">
+		<label x="38" y="6">Decay</label>
+		<knob x="40" y="17" size="21">
 			<parameter component-id="p1" alt="decay" />
 		</knob>
-		<label x="138" y="6">Decay</label>
-		<knob x="184" y="20" size="21">
-			<parameter component-id="p4" alt="ring" />
+		<label x="68" y="6">Level</label>
+		<knob x="70" y="17" size="21">
+			<parameter component-id="p2" alt="level" />
 		</knob>
-		<label x="183" y="6">Ring</label>
-		<knob x="229" y="20" size="21">
+		<label x="103" y="6">VCA</label>
+		<knob x="100" y="17" size="21">
 			<parameter component-id="p3" alt="vca" />
 		</knob>
-		<label x="227" y="6">VCA</label>
-		<label x="17" y="48">In</label>
-		<label x="55" y="48">Ping</label>
-		<label x="99" y="48">CV</label>
-		<label x="150" y="48">low pass gate</label>
+		<label x="130" y="6">Ring</label>
+		<knob x="130" y="17" size="21">
+			<parameter component-id="p4" alt="ring" />
+		</knob>
+		<label x="160" y="6">Ping</label>
+		<knob x="160" y="17" size="21">
+			<parameter component-id="p5" alt="ping" />
+		</knob>
+		<connector x="3" y="44" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="18" y="45">In</label>
+		<connector x="164" y="44" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="ping" />
+		</connector>
+		<light component-id="ledTriggerIn" type="led" x="179" y="47" width="7" height="7" />
+		<connector x="74" y="44" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="cv" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
 	</module>
 	<module component-id="m109016" width="255" height="75">
 		<name>CSaw</name>
@@ -846,210 +847,255 @@
 			<connector component-id="c4" alt="out" />
 		</connector>
 	</module>
-	<module component-id="m109017" width="255" height="62">
+	<module component-id="m109017" width="255" height="75">
 		<name>Swarm</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="detune cv" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="hp cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="48" y="20" size="21">
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p1" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="46" y="6">Pitch</label>
-		<knob x="80" y="20" size="21">
+		<label x="97" y="2">Fine</label>
+		<knob x="97" y="21" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="78" y="6">Fine</label>
-		<knob x="112" y="20" size="21">
-			<parameter component-id="p3" alt="detune" />
-		</knob>
-		<label x="110" y="6">Detun</label>
-		<knob x="144" y="20" size="21">
-			<parameter component-id="p4" alt="hp" />
-		</knob>
-		<label x="142" y="6">HP</label>
-		<knob x="176" y="20" size="21">
+		<resetButton x="103" y="13" width="9" height="6">
+			<parameter component-id="p2" alt="fine" />
+		</resetButton>
+		<label x="132" y="10">Drive</label>
+		<knob x="134" y="21" size="21">
 			<parameter component-id="p5" alt="drive" />
 		</knob>
-		<label x="174" y="6">Drive</label>
-		<knob x="208" y="20" size="21">
+		<label x="166" y="10">Level</label>
+		<knob x="168" y="21" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="206" y="6">Level</label>
-		<button x="150" y="44" width="26" height="16" cyclic="true" landscape="false">
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="50" y="58" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="detune cv" />
+		</connector>
+		<label x="61" y="45">Detune</label>
+		<knob x="66" y="54" size="21">
+			<parameter component-id="p3" alt="detune" />
+		</knob>
+		<connector x="100" y="58" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="hp cv" />
+		</connector>
+		<label x="121" y="45">HP</label>
+		<knob x="116" y="54" size="21">
+			<parameter component-id="p4" alt="hp" />
+		</knob>
+		<button x="196" y="46" width="38" height="12" cyclic="false" landscape="true">
 			<parameter component-id="p7" alt="clean" />
 			<btn index="0">Raw</btn>
 			<btn index="1">Cln</btn>
 		</button>
-		<label x="17" y="48">Mst</label>
-		<label x="59" y="48">Det</label>
-		<label x="101" y="48">HP</label>
-		<label x="184" y="48">saw swarm</label>
+		<connector x="238" y="58" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
 	</module>
-	<module component-id="m109018" width="255" height="62">
+	<module component-id="m109018" width="255" height="60">
 		<name>Byte</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
+		<label x="40" y="5">Formula</label>
+		<textDisplay x="40" y="16" width="20" height="14">
+			<parameter component-id="p1" alt="formula" />
+		</textDisplay>
+		<button x="60" y="16" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p1" alt="formula" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="96" y="5">Rate</label>
+		<textDisplay x="96" y="16" width="20" height="14">
+			<parameter component-id="p2" alt="rate" />
+		</textDisplay>
+		<button x="116" y="16" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p2" alt="rate" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="152" y="5">B</label>
+		<textDisplay x="152" y="16" width="20" height="14">
+			<parameter component-id="p4" alt="b" />
+		</textDisplay>
+		<button x="172" y="16" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p4" alt="b" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<connector x="3" y="44" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="master" />
 		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="cv" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cLOGIC">
+		<label x="18" y="45">Mst</label>
+		<connector x="50" y="44" size="13" class="cLOGIC">
 			<connector component-id="c2" alt="reset" />
 		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="64" y="20" size="21">
-			<parameter component-id="p1" alt="formula" />
-		</knob>
-		<label x="58" y="6">Formula</label>
-		<knob x="115" y="20" size="21">
-			<parameter component-id="p2" alt="rate" />
-		</knob>
-		<label x="113" y="6">Rate</label>
-		<knob x="166" y="20" size="21">
-			<parameter component-id="p3" alt="a" />
-		</knob>
-		<label x="174" y="6">A</label>
-		<knob x="217" y="20" size="21">
-			<parameter component-id="p4" alt="b" />
-		</knob>
-		<label x="225" y="6">B</label>
-		<label x="17" y="48">Mst</label>
-		<label x="59" y="48">CV</label>
-		<label x="101" y="48">Rst</label>
-		<label x="150" y="48">bytebeat</label>
-	</module>
-	<module component-id="m109019" width="255" height="62">
-		<name>Acid</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="in" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
+		<label x="65" y="45">Rst</label>
+		<connector x="178" y="44" size="13" class="cCONTROL">
 			<connector component-id="c1" alt="cv" />
 		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="out" />
-		</connector>
-		<knob x="64" y="20" size="21">
-			<parameter component-id="p1" alt="cutoff" />
+		<label x="208" y="21">A</label>
+		<knob x="200" y="32" size="21">
+			<parameter component-id="p3" alt="a" />
 		</knob>
-		<label x="60" y="6">Cutoff</label>
-		<knob x="115" y="20" size="21">
-			<parameter component-id="p2" alt="reso" />
-		</knob>
-		<label x="113" y="6">Reso</label>
-		<knob x="166" y="20" size="21">
-			<parameter component-id="p3" alt="kbt" />
-		</knob>
-		<label x="166" y="6">KBT</label>
-		<knob x="217" y="20" size="21">
-			<parameter component-id="p4" alt="drive" />
-		</knob>
-		<label x="215" y="6">Drive</label>
-		<label x="17" y="48">In</label>
-		<label x="59" y="48">CV</label>
-		<label x="140" y="48">acid filter</label>
-	</module>
-	<module component-id="m109020" width="255" height="62">
-		<name>CZ</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="dcw cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="out" />
-		</connector>
-		<knob x="28" y="20" size="21">
-			<parameter component-id="p1" alt="pitch" />
-		</knob>
-		<label x="26" y="6">Pitch</label>
-		<knob x="61" y="20" size="21">
-			<parameter component-id="p2" alt="fine" />
-		</knob>
-		<label x="59" y="6">Fine</label>
-		<knob x="93" y="20" size="21">
-			<parameter component-id="p3" alt="wave a" />
-		</knob>
-		<label x="91" y="6">WaveA</label>
-		<knob x="126" y="20" size="21">
-			<parameter component-id="p4" alt="wave b" />
-		</knob>
-		<label x="124" y="6">WaveB</label>
-		<knob x="159" y="20" size="21">
-			<parameter component-id="p5" alt="window" />
-		</knob>
-		<label x="157" y="6">Wind</label>
-		<knob x="191" y="20" size="21">
-			<parameter component-id="p6" alt="dcw" />
-		</knob>
-		<label x="189" y="6">DCW</label>
-		<knob x="224" y="20" size="21">
-			<parameter component-id="p7" alt="level" />
-		</knob>
-		<label x="222" y="6">Level</label>
-		<label x="17" y="48">Mst</label>
-		<label x="59" y="48">DCW</label>
-		<label x="120" y="48">phase distortion</label>
-	</module>
-	<module component-id="m109021" width="255" height="62">
-		<name>Triple</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="int2 cv" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="int3 cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<connector x="238" y="44" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="46" y="20" size="21">
+	</module>
+	<module component-id="m109019" width="255" height="60">
+		<name>Acid</name>
+		<label x="40" y="1">Cutoff</label>
+		<knob x="40" y="12" size="29">
+			<parameter component-id="p1" alt="cutoff" />
+		</knob>
+		<label x="80" y="6">Reso</label>
+		<knob x="80" y="17" size="21">
+			<parameter component-id="p2" alt="reso" />
+		</knob>
+		<label x="115" y="6">KBT</label>
+		<knob x="112" y="17" size="21">
+			<parameter component-id="p3" alt="kbt" />
+		</knob>
+		<label x="142" y="6">Drive</label>
+		<knob x="144" y="17" size="21">
+			<parameter component-id="p4" alt="drive" />
+		</knob>
+		<connector x="3" y="44" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="in" />
+		</connector>
+		<label x="18" y="45">In</label>
+		<connector x="116" y="44" size="13" class="cCONTROL">
+			<connector component-id="c1" alt="cv" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m109020" width="255" height="90">
+		<name>CZ</name>
+		<label x="86" y="5">A</label>
+		<button x="98" y="4" width="147" height="13" cyclic="false" landscape="true">
+			<parameter component-id="p3" alt="wave a" />
+			<btn index="0"><image xlink:href="./images/slice/wf_saw.png" /></btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_square.png" /></btn>
+			<btn index="2">Pls</btn>
+			<btn index="3">DSin</btn>
+			<btn index="4">SPls</btn>
+			<btn index="5">Reso</btn>
+			<btn index="6">DPls</btn>
+		</button>
+		<label x="86" y="19">B</label>
+		<button x="77" y="18" width="168" height="13" cyclic="false" landscape="true">
+			<parameter component-id="p4" alt="wave b" />
+			<btn index="0">=A</btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_saw.png" /></btn>
+			<btn index="2"><image xlink:href="./images/slice/wf_square.png" /></btn>
+			<btn index="3">Pls</btn>
+			<btn index="4">DSin</btn>
+			<btn index="5">SPls</btn>
+			<btn index="6">Reso</btn>
+			<btn index="7">DPls</btn>
+		</button>
+		<label x="76" y="33">Win</label>
+		<button x="98" y="32" width="126" height="13" cyclic="false" landscape="true">
+			<parameter component-id="p5" alt="window" />
+			<btn index="0">Off</btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_saw.png" /></btn>
+			<btn index="2"><image xlink:href="./images/slice/wf_tri.png" /></btn>
+			<btn index="3">Trap</btn>
+			<btn index="4">Pls</btn>
+			<btn index="5">DSaw</btn>
+		</button>
+		<textDisplay x="22" y="66" width="34" height="16">
+			<parameter component-id="p1" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="47">Pitch</label>
+		<knob x="60" y="58" size="29">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="44" y="6">Pitch</label>
-		<knob x="78" y="20" size="21">
+		<label x="97" y="45">Fine</label>
+		<knob x="97" y="64" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="76" y="6">Fine</label>
-		<knob x="111" y="20" size="21">
-			<parameter component-id="p3" alt="shape" />
+		<resetButton x="103" y="56" width="9" height="6">
+			<parameter component-id="p2" alt="fine" />
+		</resetButton>
+		<connector x="130" y="68" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="dcw cv" />
+		</connector>
+		<label x="149" y="53">DCW</label>
+		<knob x="146" y="64" size="21">
+			<parameter component-id="p6" alt="dcw" />
 		</knob>
-		<label x="109" y="6">Shape</label>
-		<knob x="143" y="20" size="21">
-			<parameter component-id="p4" alt="int2" />
+		<label x="182" y="53">Level</label>
+		<knob x="184" y="64" size="21">
+			<parameter component-id="p7" alt="level" />
 		</knob>
-		<label x="141" y="6">Int2</label>
-		<knob x="176" y="20" size="21">
-			<parameter component-id="p5" alt="int3" />
+		<label x="3" y="61">Mst</label>
+		<connector x="3" y="73" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="238" y="73" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m109021" width="255" height="75">
+		<name>Triple</name>
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p1" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
+			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="174" y="6">Int3</label>
-		<knob x="208" y="20" size="21">
+		<label x="97" y="2">Fine</label>
+		<knob x="97" y="21" size="21">
+			<parameter component-id="p2" alt="fine" />
+		</knob>
+		<resetButton x="103" y="13" width="9" height="6">
+			<parameter component-id="p2" alt="fine" />
+		</resetButton>
+		<label x="132" y="10">Level</label>
+		<knob x="134" y="21" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="206" y="6">Level</label>
-		<button x="150" y="44" width="26" height="16" cyclic="true" landscape="false">
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="50" y="58" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="int2 cv" />
+		</connector>
+		<label x="66" y="45">Int2</label>
+		<knob x="66" y="54" size="21">
+			<parameter component-id="p4" alt="int2" />
+		</knob>
+		<connector x="100" y="58" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="int3 cv" />
+		</connector>
+		<label x="116" y="45">Int3</label>
+		<knob x="116" y="54" size="21">
+			<parameter component-id="p5" alt="int3" />
+		</knob>
+		<button x="168" y="22" width="64" height="14" cyclic="false" landscape="true">
+			<parameter component-id="p3" alt="shape" />
+			<btn index="0"><image xlink:href="./images/slice/wf_saw.png" /></btn>
+			<btn index="1"><image xlink:href="./images/slice/wf_square.png" /></btn>
+			<btn index="2"><image xlink:href="./images/slice/wf_tri.png" /></btn>
+			<btn index="3"><image xlink:href="./images/slice/wf_sine.png" /></btn>
+		</button>
+		<button x="196" y="46" width="38" height="12" cyclic="false" landscape="true">
 			<parameter component-id="p7" alt="clean" />
 			<btn index="0">Raw</btn>
 			<btn index="1">Cln</btn>
 		</button>
-		<label x="17" y="48">Mst</label>
-		<label x="59" y="48">I2</label>
-		<label x="101" y="48">I3</label>
-		<label x="184" y="48">triple osc</label>
+		<connector x="238" y="58" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
 	</module>
 	<module component-id="m109022" width="255" height="75">
 		<name>Chip</name>
@@ -1099,589 +1145,624 @@
 			<connector component-id="c3" alt="out" />
 		</connector>
 	</module>
-	<module component-id="m109023" width="255" height="62">
+	<module component-id="m109023" width="255" height="75">
 		<name>Circles</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
+		<label x="3" y="14">In</label>
+		<connector x="3" y="26" size="13" class="cAUDIO">
 			<connector component-id="c5" alt="in" />
 		</connector>
-		<connector x="34" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<connector x="76" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="struct cv" />
-		</connector>
-		<connector x="118" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="bright cv" />
-		</connector>
-		<connector x="160" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="damp cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c6" alt="out" />
-		</connector>
-		<knob x="52" y="20" size="21">
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p1" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="50" y="6">Pitch</label>
-		<knob x="83" y="20" size="21">
-			<parameter component-id="p2" alt="structure" />
-		</knob>
-		<label x="81" y="6">Stru</label>
-		<knob x="114" y="20" size="21">
-			<parameter component-id="p3" alt="brightness" />
-		</knob>
-		<label x="112" y="6">Brt</label>
-		<knob x="146" y="20" size="21">
-			<parameter component-id="p4" alt="damping" />
-		</knob>
-		<label x="144" y="6">Damp</label>
-		<knob x="177" y="20" size="21">
+		<label x="107" y="10">Pos</label>
+		<knob x="104" y="21" size="21">
 			<parameter component-id="p5" alt="position" />
 		</knob>
-		<label x="175" y="6">Pos</label>
-		<knob x="208" y="20" size="21">
+		<label x="138" y="10">Level</label>
+		<knob x="140" y="21" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="206" y="6">Level</label>
-		<label x="16" y="48">In</label>
-		<label x="48" y="48">Mst</label>
-		<label x="90" y="48">Str</label>
-		<label x="132" y="48">Bri</label>
-		<label x="174" y="48">Dmp</label>
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="50" y="58" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="struct cv" />
+		</connector>
+		<label x="64" y="45">Struct</label>
+		<knob x="66" y="54" size="21">
+			<parameter component-id="p2" alt="structure" />
+		</knob>
+		<connector x="100" y="58" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="bright cv" />
+		</connector>
+		<label x="114" y="45">Bright</label>
+		<knob x="116" y="54" size="21">
+			<parameter component-id="p3" alt="brightness" />
+		</knob>
+		<connector x="150" y="58" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="damp cv" />
+		</connector>
+		<label x="166" y="45">Damp</label>
+		<knob x="166" y="54" size="21">
+			<parameter component-id="p4" alt="damping" />
+		</knob>
+		<connector x="238" y="58" size="13" class="cAUDIO">
+			<connector component-id="c6" alt="out" />
+		</connector>
 	</module>
-	<module component-id="m109024" width="255" height="62">
+	<module component-id="m109024" width="255" height="60">
 		<name>Kick8</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
-			<connector component-id="c1" alt="trig" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cCONTROL">
-			<connector component-id="c2" alt="accent" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="pitch" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="42" y="20" size="21">
+		<label x="40" y="6">Tune</label>
+		<knob x="40" y="17" size="21">
 			<parameter component-id="p1" alt="tune" />
 		</knob>
-		<label x="40" y="6">Tune</label>
-		<knob x="73" y="20" size="21">
+		<label x="65" y="6">Decay</label>
+		<knob x="67" y="17" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="71" y="6">Decay</label>
-		<knob x="104" y="20" size="21">
+		<label x="94" y="6">Tone</label>
+		<knob x="94" y="17" size="21">
 			<parameter component-id="p3" alt="tone" />
 		</knob>
-		<label x="102" y="6">Tone</label>
-		<knob x="135" y="20" size="21">
+		<label x="119" y="6">Punch</label>
+		<knob x="121" y="17" size="21">
 			<parameter component-id="p4" alt="punch" />
 		</knob>
-		<label x="133" y="6">Punch</label>
-		<knob x="166" y="20" size="21">
+		<label x="148" y="6">Bend</label>
+		<knob x="148" y="17" size="21">
 			<parameter component-id="p5" alt="bend" />
 		</knob>
-		<label x="164" y="6">Bend</label>
-		<knob x="197" y="20" size="21">
+		<label x="178" y="6">Acc</label>
+		<knob x="175" y="17" size="21">
 			<parameter component-id="p6" alt="accent" />
 		</knob>
-		<label x="195" y="6">Accent</label>
-		<knob x="228" y="20" size="21">
+		<label x="200" y="6">Level</label>
+		<knob x="202" y="17" size="21">
 			<parameter component-id="p7" alt="level" />
 		</knob>
-		<label x="226" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Acc</label>
-		<label x="101" y="48">Pitch</label>
-		<label x="220" y="48">Out</label>
-	</module>
-	<module component-id="m109025" width="255" height="62">
-		<name>Snare8</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
+		<connector x="3" y="44" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="trig" />
 		</connector>
-		<connector x="44" y="46" size="13" class="cCONTROL">
-			<connector component-id="c2" alt="accent" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cCONTROL">
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="66" y="44" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="pitch" />
 		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<label x="81" y="45">Pitch</label>
+		<connector x="179" y="44" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="accent" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="54" y="20" size="21">
+	</module>
+	<module component-id="m109025" width="255" height="60">
+		<name>Snare8</name>
+		<label x="52" y="6">Tune</label>
+		<knob x="52" y="17" size="21">
 			<parameter component-id="p1" alt="tune" />
 		</knob>
-		<label x="52" y="6">Tune</label>
-		<knob x="87" y="20" size="21">
+		<label x="80" y="6">Decay</label>
+		<knob x="82" y="17" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="85" y="6">Decay</label>
-		<knob x="121" y="20" size="21">
+		<label x="112" y="6">Tone</label>
+		<knob x="112" y="17" size="21">
 			<parameter component-id="p3" alt="tone" />
 		</knob>
-		<label x="119" y="6">Tone</label>
-		<knob x="154" y="20" size="21">
+		<label x="142" y="6">Snap</label>
+		<knob x="142" y="17" size="21">
 			<parameter component-id="p4" alt="snappy" />
 		</knob>
-		<label x="152" y="6">Snappy</label>
-		<knob x="188" y="20" size="21">
+		<label x="175" y="6">Acc</label>
+		<knob x="172" y="17" size="21">
 			<parameter component-id="p5" alt="accent" />
 		</knob>
-		<label x="186" y="6">Accent</label>
-		<knob x="221" y="20" size="21">
+		<label x="200" y="6">Level</label>
+		<knob x="202" y="17" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="219" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Acc</label>
-		<label x="101" y="48">Pitch</label>
-		<label x="220" y="48">Out</label>
-	</module>
-	<module component-id="m109026" width="255" height="62">
-		<name>Hat8</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
+		<connector x="3" y="44" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="trig" />
 		</connector>
-		<connector x="44" y="46" size="13" class="cCONTROL">
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="66" y="44" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="pitch" />
+		</connector>
+		<label x="81" y="45">Pitch</label>
+		<connector x="176" y="44" size="13" class="cCONTROL">
 			<connector component-id="c2" alt="accent" />
 		</connector>
-		<connector x="86" y="46" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="open" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<connector x="238" y="44" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="46" y="20" size="21">
+	</module>
+	<module component-id="m109026" width="255" height="60">
+		<name>Hat8</name>
+		<label x="40" y="6">Tune</label>
+		<knob x="40" y="17" size="21">
 			<parameter component-id="p1" alt="tune" />
 		</knob>
-		<label x="44" y="6">Tune</label>
-		<knob x="81" y="20" size="21">
+		<label x="68" y="6">Decay</label>
+		<knob x="70" y="17" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="79" y="6">Decay</label>
-		<knob x="116" y="20" size="21">
+		<label x="100" y="6">Tone</label>
+		<knob x="100" y="17" size="21">
 			<parameter component-id="p3" alt="tone" />
 		</knob>
-		<label x="114" y="6">Tone</label>
-		<knob x="151" y="20" size="21">
+		<label x="128" y="6">Noise</label>
+		<knob x="130" y="17" size="21">
 			<parameter component-id="p4" alt="noise" />
 		</knob>
-		<label x="149" y="6">Noise</label>
-		<knob x="186" y="20" size="21">
+		<label x="163" y="6">Acc</label>
+		<knob x="160" y="17" size="21">
 			<parameter component-id="p5" alt="accent" />
 		</knob>
-		<label x="184" y="6">Accent</label>
-		<knob x="221" y="20" size="21">
+		<label x="188" y="6">Level</label>
+		<knob x="190" y="17" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="219" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Acc</label>
-		<label x="101" y="48">Open</label>
-		<label x="220" y="48">Out</label>
-	</module>
-	<module component-id="m109027" width="255" height="62">
-		<name>Kick9</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
+		<connector x="3" y="44" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="trig" />
 		</connector>
-		<connector x="44" y="46" size="13" class="cCONTROL">
-			<connector component-id="c2" alt="accent" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="pitch" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="48" y="20" size="21">
-			<parameter component-id="p1" alt="tune" />
-		</knob>
-		<label x="46" y="6">Tune</label>
-		<knob x="74" y="20" size="21">
-			<parameter component-id="p2" alt="decay" />
-		</knob>
-		<label x="72" y="6">Dec</label>
-		<knob x="100" y="20" size="21">
-			<parameter component-id="p3" alt="tone" />
-		</knob>
-		<label x="98" y="6">Tone</label>
-		<knob x="126" y="20" size="21">
-			<parameter component-id="p4" alt="punch" />
-		</knob>
-		<label x="124" y="6">Pun</label>
-		<knob x="152" y="20" size="21">
-			<parameter component-id="p5" alt="bend" />
-		</knob>
-		<label x="150" y="6">Bend</label>
-		<knob x="178" y="20" size="21">
-			<parameter component-id="p6" alt="dirt" />
-		</knob>
-		<label x="176" y="6">Dirt</label>
-		<knob x="204" y="20" size="21">
-			<parameter component-id="p7" alt="accent" />
-		</knob>
-		<label x="202" y="6">Acc</label>
-		<knob x="230" y="20" size="21">
-			<parameter component-id="p8" alt="level" />
-		</knob>
-		<label x="228" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Acc</label>
-		<label x="101" y="48">Pitch</label>
-		<label x="220" y="48">Out</label>
-	</module>
-	<module component-id="m109028" width="255" height="62">
-		<name>Snare9</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
-			<connector component-id="c1" alt="trig" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cCONTROL">
-			<connector component-id="c2" alt="accent" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cCONTROL">
-			<connector component-id="c3" alt="pitch" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="50" y="20" size="21">
-			<parameter component-id="p1" alt="tune" />
-		</knob>
-		<label x="48" y="6">Tune</label>
-		<knob x="85" y="20" size="21">
-			<parameter component-id="p2" alt="decay" />
-		</knob>
-		<label x="83" y="6">Decay</label>
-		<knob x="120" y="20" size="21">
-			<parameter component-id="p3" alt="snappy" />
-		</knob>
-		<label x="118" y="6">Snappy</label>
-		<knob x="155" y="20" size="21">
-			<parameter component-id="p4" alt="punch" />
-		</knob>
-		<label x="153" y="6">Punch</label>
-		<knob x="190" y="20" size="21">
-			<parameter component-id="p5" alt="accent" />
-		</knob>
-		<label x="188" y="6">Accent</label>
-		<knob x="225" y="20" size="21">
-			<parameter component-id="p6" alt="level" />
-		</knob>
-		<label x="223" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Acc</label>
-		<label x="101" y="48">Pitch</label>
-		<label x="220" y="48">Out</label>
-	</module>
-	<module component-id="m109029" width="255" height="62">
-		<name>Hat9</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
-			<connector component-id="c1" alt="trig" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cCONTROL">
-			<connector component-id="c2" alt="accent" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cCONTROL">
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="66" y="44" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="open" />
 		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<label x="81" y="45">Open</label>
+		<connector x="164" y="44" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="accent" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="out" />
 		</connector>
-		<knob x="50" y="20" size="21">
+	</module>
+	<module component-id="m109027" width="255" height="60">
+		<name>Kick9</name>
+		<label x="40" y="6">Tune</label>
+		<knob x="40" y="17" size="21">
 			<parameter component-id="p1" alt="tune" />
 		</knob>
-		<label x="48" y="6">Tune</label>
-		<knob x="85" y="20" size="21">
+		<label x="63" y="6">Decay</label>
+		<knob x="65" y="17" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="83" y="6">Decay</label>
-		<knob x="120" y="20" size="21">
-			<parameter component-id="p3" alt="open" />
+		<label x="90" y="6">Tone</label>
+		<knob x="90" y="17" size="21">
+			<parameter component-id="p3" alt="tone" />
 		</knob>
-		<label x="118" y="6">Open</label>
-		<knob x="155" y="20" size="21">
-			<parameter component-id="p4" alt="bright" />
+		<label x="113" y="6">Punch</label>
+		<knob x="115" y="17" size="21">
+			<parameter component-id="p4" alt="punch" />
 		</knob>
-		<label x="153" y="6">Bright</label>
-		<knob x="190" y="20" size="21">
-			<parameter component-id="p5" alt="accent" />
+		<label x="140" y="6">Bend</label>
+		<knob x="140" y="17" size="21">
+			<parameter component-id="p5" alt="bend" />
 		</knob>
-		<label x="188" y="6">Accent</label>
-		<knob x="225" y="20" size="21">
-			<parameter component-id="p6" alt="level" />
+		<label x="165" y="6">Dirt</label>
+		<knob x="165" y="17" size="21">
+			<parameter component-id="p6" alt="dirt" />
 		</knob>
-		<label x="223" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Acc</label>
-		<label x="101" y="48">Open</label>
-		<label x="220" y="48">Out</label>
-	</module>
-	<module component-id="m116002" width="255" height="90">
-		<name>Organ</name>
-		<knob x="46" y="15" size="21">
-			<parameter component-id="p1" alt="drawbar 16'" />
+		<label x="193" y="6">Acc</label>
+		<knob x="190" y="17" size="21">
+			<parameter component-id="p7" alt="accent" />
 		</knob>
-		<label x="50" y="3">16</label>
-		<knob x="69" y="15" size="21">
-			<parameter component-id="p2" alt="drawbar 5 1/3'" />
-		</knob>
-		<label x="67" y="3">51/3</label>
-		<knob x="92" y="15" size="21">
-			<parameter component-id="p3" alt="drawbar 8'" />
-		</knob>
-		<label x="99" y="3">8</label>
-		<knob x="115" y="15" size="21">
-			<parameter component-id="p4" alt="drawbar 4'" />
-		</knob>
-		<label x="122" y="3">4</label>
-		<knob x="138" y="15" size="21">
-			<parameter component-id="p5" alt="drawbar 2 2/3'" />
-		</knob>
-		<label x="136" y="3">22/3</label>
-		<knob x="161" y="15" size="21">
-			<parameter component-id="p6" alt="drawbar 2'" />
-		</knob>
-		<label x="168" y="3">2</label>
-		<knob x="184" y="15" size="21">
-			<parameter component-id="p7" alt="drawbar 1 3/5'" />
-		</knob>
-		<label x="182" y="3">13/5</label>
-		<knob x="207" y="15" size="21">
-			<parameter component-id="p8" alt="drawbar 1 1/3'" />
-		</knob>
-		<label x="205" y="3">11/3</label>
-		<knob x="230" y="15" size="21">
-			<parameter component-id="p9" alt="drawbar 1'" />
-		</knob>
-		<label x="237" y="3">1</label>
-		<knob x="92" y="51" size="21">
-			<parameter component-id="p10" alt="perc" />
-		</knob>
-		<label x="90" y="39">Perc</label>
-		<knob x="124" y="51" size="21">
-			<parameter component-id="p11" alt="click" />
-		</knob>
-		<label x="122" y="39">Click</label>
-		<knob x="156" y="51" size="21">
-			<parameter component-id="p12" alt="pitch" />
-		</knob>
-		<label x="154" y="39">Pitch</label>
-		<knob x="188" y="51" size="21">
-			<parameter component-id="p13" alt="fine" />
-		</knob>
-		<label x="186" y="39">Fine</label>
-		<knob x="220" y="51" size="21">
-			<parameter component-id="p14" alt="level" />
-		</knob>
-		<label x="218" y="39">Level</label>
-		<connector x="2" y="40" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<label x="17" y="42">Mst</label>
-		<connector x="2" y="74" size="13" class="cLOGIC">
-			<connector component-id="c2" alt="gate" />
-		</connector>
-		<label x="17" y="76">Gate</label>
-		<connector x="238" y="74" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="out" />
-		</connector>
-		<label x="220" y="76">Out</label>
-	</module>
-	<module component-id="m109030" width="255" height="62">
-		<name>Trio</name>
-		<knob x="48" y="20" size="21">
-			<parameter component-id="p1" alt="wave" />
-		</knob>
-		<label x="46" y="6">Wave</label>
-		<knob x="74" y="20" size="21">
-			<parameter component-id="p2" alt="interval 2" />
-		</knob>
-		<label x="72" y="6">Int2</label>
-		<knob x="100" y="20" size="21">
-			<parameter component-id="p3" alt="interval 3" />
-		</knob>
-		<label x="98" y="6">Int3</label>
-		<knob x="126" y="20" size="21">
-			<parameter component-id="p4" alt="detune" />
-		</knob>
-		<label x="124" y="6">Detun</label>
-		<knob x="152" y="20" size="21">
-			<parameter component-id="p5" alt="pulse width" />
-		</knob>
-		<label x="150" y="6">PW</label>
-		<knob x="178" y="20" size="21">
-			<parameter component-id="p6" alt="pitch" />
-		</knob>
-		<label x="176" y="6">Pitch</label>
-		<knob x="204" y="20" size="21">
-			<parameter component-id="p7" alt="fine" />
-		</knob>
-		<label x="202" y="6">Fine</label>
-		<knob x="230" y="20" size="21">
+		<label x="213" y="6">Level</label>
+		<knob x="215" y="17" size="21">
 			<parameter component-id="p8" alt="level" />
 		</knob>
-		<label x="228" y="6">Level</label>
-		<connector x="2" y="46" size="13" class="cAUDIO">
+		<connector x="3" y="44" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="trig" />
+		</connector>
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="66" y="44" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="pitch" />
+		</connector>
+		<label x="81" y="45">Pitch</label>
+		<connector x="194" y="44" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="accent" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m109028" width="255" height="60">
+		<name>Snare9</name>
+		<label x="52" y="6">Tune</label>
+		<knob x="52" y="17" size="21">
+			<parameter component-id="p1" alt="tune" />
+		</knob>
+		<label x="80" y="6">Decay</label>
+		<knob x="82" y="17" size="21">
+			<parameter component-id="p2" alt="decay" />
+		</knob>
+		<label x="112" y="6">Snap</label>
+		<knob x="112" y="17" size="21">
+			<parameter component-id="p3" alt="snappy" />
+		</knob>
+		<label x="140" y="6">Punch</label>
+		<knob x="142" y="17" size="21">
+			<parameter component-id="p4" alt="punch" />
+		</knob>
+		<label x="175" y="6">Acc</label>
+		<knob x="172" y="17" size="21">
+			<parameter component-id="p5" alt="accent" />
+		</knob>
+		<label x="200" y="6">Level</label>
+		<knob x="202" y="17" size="21">
+			<parameter component-id="p6" alt="level" />
+		</knob>
+		<connector x="3" y="44" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="trig" />
+		</connector>
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="66" y="44" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="pitch" />
+		</connector>
+		<label x="81" y="45">Pitch</label>
+		<connector x="176" y="44" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="accent" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m109029" width="255" height="60">
+		<name>Hat9</name>
+		<label x="40" y="6">Tune</label>
+		<knob x="40" y="17" size="21">
+			<parameter component-id="p1" alt="tune" />
+		</knob>
+		<label x="68" y="6">Decay</label>
+		<knob x="70" y="17" size="21">
+			<parameter component-id="p2" alt="decay" />
+		</knob>
+		<label x="100" y="6">Open</label>
+		<knob x="100" y="17" size="21">
+			<parameter component-id="p3" alt="open" />
+		</knob>
+		<label x="126" y="6">Bright</label>
+		<knob x="130" y="17" size="21">
+			<parameter component-id="p4" alt="bright" />
+		</knob>
+		<label x="163" y="6">Acc</label>
+		<knob x="160" y="17" size="21">
+			<parameter component-id="p5" alt="accent" />
+		</knob>
+		<label x="188" y="6">Level</label>
+		<knob x="190" y="17" size="21">
+			<parameter component-id="p6" alt="level" />
+		</knob>
+		<connector x="3" y="44" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="trig" />
+		</connector>
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="104" y="44" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="open" />
+		</connector>
+		<connector x="164" y="44" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="accent" />
+		</connector>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m116002" width="255" height="105">
+		<name>Organ</name>
+		<label x="39" y="6">16'</label>
+		<knob x="36" y="17" size="21">
+			<parameter component-id="p1" alt="drawbar 16'" />
+		</knob>
+		<label x="64" y="6">5⅓</label>
+		<knob x="59" y="17" size="21">
+			<parameter component-id="p2" alt="drawbar 5 1/3'" />
+		</knob>
+		<label x="87" y="6">8'</label>
+		<knob x="82" y="17" size="21">
+			<parameter component-id="p3" alt="drawbar 8'" />
+		</knob>
+		<label x="110" y="6">4'</label>
+		<knob x="105" y="17" size="21">
+			<parameter component-id="p4" alt="drawbar 4'" />
+		</knob>
+		<label x="133" y="6">2⅔</label>
+		<knob x="128" y="17" size="21">
+			<parameter component-id="p5" alt="drawbar 2 2/3'" />
+		</knob>
+		<label x="156" y="6">2'</label>
+		<knob x="151" y="17" size="21">
+			<parameter component-id="p6" alt="drawbar 2'" />
+		</knob>
+		<label x="179" y="6">1⅗</label>
+		<knob x="174" y="17" size="21">
+			<parameter component-id="p7" alt="drawbar 1 3/5'" />
+		</knob>
+		<label x="202" y="6">1⅓</label>
+		<knob x="197" y="17" size="21">
+			<parameter component-id="p8" alt="drawbar 1 1/3'" />
+		</knob>
+		<label x="225" y="6">1'</label>
+		<knob x="220" y="17" size="21">
+			<parameter component-id="p9" alt="drawbar 1'" />
+		</knob>
+		<label x="4" y="49">Perc</label>
+		<button x="36" y="47" width="182" height="13" cyclic="false" landscape="true">
+			<parameter component-id="p10" alt="perc" />
+			<btn index="0">Off</btn>
+			<btn index="1">2nd</btn>
+			<btn index="2">3rd</btn>
+			<btn index="3">2Sft</btn>
+			<btn index="4">3Sft</btn>
+			<btn index="5">2Slw</btn>
+			<btn index="6">3Slw</btn>
+		</button>
+		<textDisplay x="36" y="82" width="34" height="16">
+			<parameter component-id="p12" alt="pitch" />
+		</textDisplay>
+		<label x="76" y="63">Pitch</label>
+		<knob x="74" y="74" size="29">
+			<parameter component-id="p12" alt="pitch" />
+		</knob>
+		<label x="111" y="61">Fine</label>
+		<knob x="111" y="80" size="21">
+			<parameter component-id="p13" alt="fine" />
+		</knob>
+		<resetButton x="117" y="72" width="9" height="6">
+			<parameter component-id="p13" alt="fine" />
+		</resetButton>
+		<label x="143" y="69">Click</label>
+		<knob x="145" y="80" size="21">
+			<parameter component-id="p11" alt="click" />
+		</knob>
+		<label x="177" y="69">Level</label>
+		<knob x="179" y="80" size="21">
+			<parameter component-id="p14" alt="level" />
+		</knob>
+		<label x="3" y="66">Mst</label>
+		<connector x="3" y="78" size="13" class="cAUDIO">
 			<connector component-id="c1" alt="master" />
 		</connector>
-		<label x="17" y="48">Mst</label>
-		<connector x="44" y="46" size="13" class="cCONTROL">
+		<label x="3" y="16">Gate</label>
+		<connector x="3" y="28" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="gate" />
+		</connector>
+		<light component-id="ledGateIn" type="led" x="5" y="42" width="7" height="7" />
+		<connector x="238" y="88" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m109030" width="255" height="75">
+		<name>Trio</name>
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p6" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
+			<parameter component-id="p6" alt="pitch" />
+		</knob>
+		<label x="97" y="2">Fine</label>
+		<knob x="97" y="21" size="21">
+			<parameter component-id="p7" alt="fine" />
+		</knob>
+		<resetButton x="103" y="13" width="9" height="6">
+			<parameter component-id="p7" alt="fine" />
+		</resetButton>
+		<label x="130" y="10">Detune</label>
+		<knob x="134" y="21" size="21">
+			<parameter component-id="p4" alt="detune" />
+		</knob>
+		<label x="166" y="10">Level</label>
+		<knob x="168" y="21" size="21">
+			<parameter component-id="p8" alt="level" />
+		</knob>
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="50" y="58" size="13" class="cCONTROL">
 			<connector component-id="c2" alt="pw" />
 		</connector>
-		<label x="59" y="48">PW</label>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<label x="71" y="45">PW</label>
+		<knob x="66" y="54" size="21">
+			<parameter component-id="p5" alt="pulse width" />
+		</knob>
+		<label x="120" y="43">Int2</label>
+		<knob x="120" y="54" size="21">
+			<parameter component-id="p2" alt="interval 2" />
+		</knob>
+		<label x="152" y="43">Int3</label>
+		<knob x="152" y="54" size="21">
+			<parameter component-id="p3" alt="interval 3" />
+		</knob>
+		<label x="207" y="3">Wave</label>
+		<button x="206" y="14" width="30" height="26" cyclic="false" landscape="false" mode="increment">
+			<parameter component-id="p1" alt="wave" />
+			<btn index="0">3Saw</btn>
+			<btn index="1">3Pls</btn>
+			<btn index="2">2PTri</btn>
+			<btn index="3">2STri</btn>
+			<btn index="4">3Tri</btn>
+			<btn index="5">SawA</btn>
+			<btn index="6">SawG</btn>
+			<btn index="7">PlsN</btn>
+			<btn index="8">Noise</btn>
+			<btn index="9">SySaw</btn>
+			<btn index="10">SyPls</btn>
+			<btn index="11">SyTri</btn>
+			<btn index="12">Ring</btn>
+			<btn index="13">Ring3</btn>
+			<btn index="14">RSaw</btn>
+			<btn index="15">RPls</btn>
+		</button>
+		<connector x="238" y="58" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="out" />
 		</connector>
-		<label x="220" y="48">Out</label>
 	</module>
-	<module component-id="m109031" width="255" height="62">
+	<module component-id="m109031" width="255" height="60">
 		<name>Rotary</name>
-		<knob x="52" y="20" size="21">
-			<parameter component-id="p1" alt="speed" />
-		</knob>
-		<label x="50" y="6">Spd</label>
-		<knob x="78" y="20" size="21">
+		<label x="56" y="6">Rate</label>
+		<knob x="56" y="17" size="21">
 			<parameter component-id="p2" alt="rate" />
 		</knob>
-		<label x="76" y="6">Rate</label>
-		<knob x="104" y="20" size="21">
+		<label x="82" y="6">Accel</label>
+		<knob x="84" y="17" size="21">
 			<parameter component-id="p3" alt="accel" />
 		</knob>
-		<label x="102" y="6">Acc</label>
-		<knob x="130" y="20" size="21">
+		<label x="112" y="6">Dopp</label>
+		<knob x="112" y="17" size="21">
 			<parameter component-id="p4" alt="doppler" />
 		</knob>
-		<label x="128" y="6">Dop</label>
-		<knob x="156" y="20" size="21">
+		<label x="140" y="6">Trem</label>
+		<knob x="140" y="17" size="21">
 			<parameter component-id="p5" alt="tremolo" />
 		</knob>
-		<label x="154" y="6">Trem</label>
-		<knob x="182" y="20" size="21">
+		<label x="168" y="6">Horn</label>
+		<knob x="168" y="17" size="21">
 			<parameter component-id="p6" alt="horn" />
 		</knob>
-		<label x="180" y="6">Horn</label>
-		<knob x="208" y="20" size="21">
+		<label x="196" y="6">Drum</label>
+		<knob x="196" y="17" size="21">
 			<parameter component-id="p7" alt="drum" />
 		</knob>
-		<label x="206" y="6">Drum</label>
-		<connector x="2" y="46" size="13" class="cAUDIO">
+		<connector x="3" y="44" size="13" class="cAUDIO">
 			<connector component-id="c2" alt="in" />
 		</connector>
-		<label x="17" y="48">In</label>
-		<connector x="44" y="46" size="13" class="cLOGIC">
+		<label x="18" y="45">In</label>
+		<connector x="46" y="44" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="fast" />
 		</connector>
-		<label x="59" y="48">Fast</label>
-		<connector x="196" y="46" size="13" class="cAUDIO">
+		<label x="61" y="45">Fast</label>
+		<button x="96" y="44" width="90" height="13" cyclic="false" landscape="true">
+			<parameter component-id="p1" alt="speed" />
+			<btn index="0">Stop</btn>
+			<btn index="1">Slow</btn>
+			<btn index="2">Fast</btn>
+		</button>
+		<connector x="238" y="17" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="left" />
 		</connector>
-		<label x="186" y="48">L</label>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<label x="231" y="18">L</label>
+		<connector x="238" y="44" size="13" class="cAUDIO">
 			<connector component-id="c4" alt="right" />
 		</connector>
-		<label x="228" y="48">R</label>
+		<label x="231" y="45">R</label>
 	</module>
-	<module component-id="m109032" width="255" height="62">
+	<module component-id="m109032" width="255" height="75">
 		<name>Monk</name>
-		<knob x="52" y="20" size="21">
-			<parameter component-id="p1" alt="vowel" />
-		</knob>
-		<label x="50" y="6">Vowel</label>
-		<knob x="78" y="20" size="21">
-			<parameter component-id="p2" alt="vowel cv" />
-		</knob>
-		<label x="76" y="6">VCV</label>
-		<knob x="104" y="20" size="21">
-			<parameter component-id="p3" alt="head" />
-		</knob>
-		<label x="102" y="6">Head</label>
-		<knob x="130" y="20" size="21">
-			<parameter component-id="p4" alt="breath" />
-		</knob>
-		<label x="128" y="6">Brth</label>
-		<knob x="156" y="20" size="21">
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p5" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
 			<parameter component-id="p5" alt="pitch" />
 		</knob>
-		<label x="154" y="6">Pitch</label>
-		<knob x="182" y="20" size="21">
+		<label x="97" y="2">Fine</label>
+		<knob x="97" y="21" size="21">
 			<parameter component-id="p6" alt="fine" />
 		</knob>
-		<label x="180" y="6">Fine</label>
-		<knob x="208" y="20" size="21">
+		<resetButton x="103" y="13" width="9" height="6">
+			<parameter component-id="p6" alt="fine" />
+		</resetButton>
+		<label x="134" y="10">Head</label>
+		<knob x="134" y="21" size="21">
+			<parameter component-id="p3" alt="head" />
+		</knob>
+		<label x="164" y="10">Breath</label>
+		<knob x="168" y="21" size="21">
+			<parameter component-id="p4" alt="breath" />
+		</knob>
+		<label x="200" y="10">Level</label>
+		<knob x="202" y="21" size="21">
 			<parameter component-id="p7" alt="level" />
 		</knob>
-		<label x="206" y="6">Level</label>
-		<connector x="2" y="46" size="13" class="cAUDIO">
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
 			<connector component-id="c1" alt="master" />
 		</connector>
-		<label x="17" y="48">Mst</label>
-		<connector x="44" y="46" size="13" class="cCONTROL">
+		<label x="48" y="43">Vowel</label>
+		<knob x="50" y="54" size="21">
+			<parameter component-id="p1" alt="vowel" />
+		</knob>
+		<connector x="78" y="58" size="13" class="cCONTROL">
 			<connector component-id="c2" alt="vowel" />
 		</connector>
-		<label x="59" y="48">Vowel</label>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<knob x="94" y="54" size="21">
+			<parameter component-id="p2" alt="vowel cv" />
+		</knob>
+		<connector x="238" y="58" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="out" />
 		</connector>
-		<label x="220" y="48">Out</label>
 	</module>
-	<module component-id="m109033" width="255" height="62">
+	<module component-id="m109033" width="255" height="75">
 		<name>ChipArp</name>
-		<knob x="52" y="20" size="21">
+		<label x="64" y="15">Rate</label>
+		<knob x="64" y="26" size="21">
 			<parameter component-id="p1" alt="rate" />
 		</knob>
-		<label x="50" y="6">Rate</label>
-		<knob x="78" y="20" size="21">
-			<parameter component-id="p2" alt="steps" />
-		</knob>
-		<label x="76" y="6">Steps</label>
-		<knob x="104" y="20" size="21">
+		<label x="99" y="15">N1</label>
+		<knob x="94" y="26" size="21">
 			<parameter component-id="p3" alt="note 1" />
 		</knob>
-		<label x="102" y="6">Note1</label>
-		<knob x="130" y="20" size="21">
+		<label x="123" y="15">N2</label>
+		<knob x="118" y="26" size="21">
 			<parameter component-id="p4" alt="note 2" />
 		</knob>
-		<label x="128" y="6">Note2</label>
-		<knob x="156" y="20" size="21">
+		<label x="147" y="15">N3</label>
+		<knob x="142" y="26" size="21">
 			<parameter component-id="p5" alt="note 3" />
 		</knob>
-		<label x="154" y="6">Note3</label>
-		<knob x="182" y="20" size="21">
+		<label x="171" y="15">N4</label>
+		<knob x="166" y="26" size="21">
 			<parameter component-id="p6" alt="note 4" />
 		</knob>
-		<label x="180" y="6">Note4</label>
-		<knob x="208" y="20" size="21">
+		<light component-id="ledBits" type="led-array" steps="4" bits="true" x="92" y="49" width="96" height="5" />
+		<label x="194" y="3">Steps</label>
+		<button x="194" y="13" width="36" height="12" cyclic="false" landscape="true">
+			<parameter component-id="p2" alt="steps" />
+			<btn index="0">2</btn>
+			<btn index="1">3</btn>
+			<btn index="2">4</btn>
+		</button>
+		<label x="194" y="31">Oct</label>
+		<button x="194" y="41" width="36" height="12" cyclic="false" landscape="true">
 			<parameter component-id="p7" alt="oct" />
-		</knob>
-		<label x="206" y="6">Oct</label>
-		<connector x="2" y="46" size="13" class="cLOGIC">
+			<btn index="0">1</btn>
+			<btn index="1">2</btn>
+			<btn index="2">3</btn>
+		</button>
+		<connector x="3" y="58" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="clock" />
 		</connector>
-		<label x="17" y="48">Clk</label>
-		<connector x="38" y="46" size="13" class="cLOGIC">
+		<label x="18" y="59">Clk</label>
+		<connector x="46" y="58" size="13" class="cLOGIC">
 			<connector component-id="c2" alt="reset" />
 		</connector>
-		<label x="53" y="48">Rst</label>
-		<connector x="74" y="46" size="13" class="cCONTROL">
+		<label x="61" y="59">Rst</label>
+		<connector x="122" y="58" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="note 2 cv" />
 		</connector>
-		<label x="89" y="48">N2</label>
-		<connector x="106" y="46" size="13" class="cCONTROL">
+		<connector x="146" y="58" size="13" class="cCONTROL">
 			<connector component-id="c4" alt="note 3 cv" />
 		</connector>
-		<label x="121" y="48">N3</label>
-		<light component-id="ledBits" type="led-array" steps="4" bits="true" x="138" y="49" width="36" height="7" />
-		<connector x="200" y="46" size="13" class="cLOGIC">
-			<connector component-id="c6" alt="trig" />
-		</connector>
-		<label x="180" y="48">Trig</label>
-		<connector x="238" y="46" size="13" class="cCONTROL">
+		<label x="234" y="3">Pch</label>
+		<connector x="238" y="14" size="13" class="cCONTROL">
 			<connector component-id="c5" alt="pitch" />
 		</connector>
-		<label x="221" y="48">Pch</label>
+		<label x="232" y="46">Trig</label>
+		<connector x="238" y="58" size="13" class="cLOGIC">
+			<connector component-id="c6" alt="trig" />
+		</connector>
 	</module>
 	<module component-id="m109034" width="255" height="105">
 		<name>Source</name>
@@ -1709,13 +1790,12 @@
 			<parameter component-id="p7" alt="bits" />
 		</knob>
 		<label x="194" y="6">Bits</label>
-		<button x="218" y="22" width="32" height="16" cyclic="true" landscape="false">
+		<button x="220" y="3" width="32" height="39" cyclic="false" landscape="false">
 			<parameter component-id="p6" alt="mode" />
 			<btn index="0">Loop</btn>
 			<btn index="1">Data</btn>
 			<btn index="2">Xor</btn>
 		</button>
-		<label x="222" y="6">In</label>
 		<light component-id="ledBits" type="led-array" steps="8" bits="true" x="60" y="47" width="136" height="7" />
 		<connector x="2" y="62" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="clock" />
@@ -1923,138 +2003,158 @@
 		</button>
 		<light component-id="ledBits" type="led-array" steps="3" bits="true" x="213" y="24" width="21" height="6" />
 	</module>
-	<module component-id="m109035" width="255" height="62">
+	<module component-id="m109035" width="255" height="60">
 		<name>Reverb</name>
-		<knob x="62" y="20" size="21">
+		<label x="50" y="6">Size</label>
+		<knob x="50" y="17" size="21">
 			<parameter component-id="p1" alt="size" />
 		</knob>
-		<label x="60" y="6">Size</label>
-		<knob x="92" y="20" size="21">
+		<label x="78" y="6">Decay</label>
+		<knob x="80" y="17" size="21">
 			<parameter component-id="p2" alt="decay" />
 		</knob>
-		<label x="90" y="6">Decay</label>
-		<knob x="122" y="20" size="21">
+		<label x="106" y="6">Bright</label>
+		<knob x="110" y="17" size="21">
 			<parameter component-id="p3" alt="bright" />
 		</knob>
-		<label x="120" y="6">Bright</label>
-		<knob x="152" y="20" size="21">
+		<label x="140" y="6">Diff</label>
+		<knob x="140" y="17" size="21">
 			<parameter component-id="p4" alt="diff" />
 		</knob>
-		<label x="150" y="6">Diff</label>
-		<knob x="182" y="20" size="21">
+		<label x="173" y="6">Mix</label>
+		<knob x="170" y="17" size="21">
 			<parameter component-id="p5" alt="mix" />
 		</knob>
-		<label x="180" y="6">Mix</label>
-		<knob x="212" y="20" size="21">
+		<label x="203" y="6">Mod</label>
+		<knob x="200" y="17" size="21">
 			<parameter component-id="p6" alt="mod" />
 		</knob>
-		<label x="210" y="6">Mod</label>
-		<connector x="2" y="46" size="13" class="cAUDIO">
+		<connector x="3" y="17" size="13" class="cAUDIO">
 			<connector component-id="c1" alt="in l" />
 		</connector>
-		<label x="17" y="48">L</label>
-		<connector x="28" y="46" size="13" class="cAUDIO">
+		<label x="18" y="18">L</label>
+		<connector x="3" y="44" size="13" class="cAUDIO">
 			<connector component-id="c2" alt="in r" />
 		</connector>
-		<label x="43" y="48">R</label>
-		<connector x="62" y="46" size="13" class="cCONTROL">
+		<label x="18" y="45">R</label>
+		<label x="120" y="45">Mod</label>
+		<connector x="144" y="44" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="mod 1" />
 		</connector>
-		<label x="77" y="48">Mod1</label>
-		<connector x="106" y="46" size="13" class="cCONTROL">
+		<connector x="164" y="44" size="13" class="cCONTROL">
 			<connector component-id="c4" alt="mod 2" />
 		</connector>
-		<label x="121" y="48">Mod2</label>
-		<connector x="196" y="46" size="13" class="cAUDIO">
+		<connector x="238" y="17" size="13" class="cAUDIO">
 			<connector component-id="c5" alt="left" />
 		</connector>
-		<label x="186" y="48">L</label>
-		<connector x="238" y="46" size="13" class="cAUDIO">
+		<label x="231" y="18">L</label>
+		<connector x="238" y="44" size="13" class="cAUDIO">
 			<connector component-id="c6" alt="right" />
 		</connector>
-		<label x="228" y="48">R</label>
+		<label x="231" y="45">R</label>
 	</module>
-	<module component-id="m109036" width="255" height="62">
+	<module component-id="m109036" width="255" height="75">
 		<name>Wave</name>
-		<connector x="2" y="46" size="13" class="cAUDIO">
-			<connector component-id="c1" alt="master" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="position cv" />
-		</connector>
-		<connector x="86" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="wave cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c4" alt="out" />
-		</connector>
-		<knob x="41" y="20" size="21">
+		<textDisplay x="22" y="24" width="34" height="16">
+			<parameter component-id="p1" alt="pitch" />
+		</textDisplay>
+		<label x="62" y="3">Pitch</label>
+		<knob x="60" y="14" size="29">
 			<parameter component-id="p1" alt="pitch" />
 		</knob>
-		<label x="39" y="6">Pitch</label>
-		<knob x="70" y="20" size="21">
+		<label x="97" y="2">Fine</label>
+		<knob x="97" y="21" size="21">
 			<parameter component-id="p2" alt="fine" />
 		</knob>
-		<label x="68" y="6">Fine</label>
-		<knob x="100" y="20" size="21">
-			<parameter component-id="p3" alt="wave" />
-		</knob>
-		<label x="98" y="6">Wave</label>
-		<knob x="130" y="20" size="21">
+		<resetButton x="103" y="13" width="9" height="6">
+			<parameter component-id="p2" alt="fine" />
+		</resetButton>
+		<label x="137" y="10">Pos</label>
+		<knob x="134" y="21" size="21">
 			<parameter component-id="p4" alt="position" />
 		</knob>
-		<label x="128" y="6">Pos</label>
-		<knob x="159" y="20" size="21">
-			<parameter component-id="p5" alt="cv amount" />
-		</knob>
-		<label x="157" y="6">CV</label>
-		<knob x="188" y="20" size="21">
+		<label x="166" y="10">Level</label>
+		<knob x="168" y="21" size="21">
 			<parameter component-id="p6" alt="level" />
 		</knob>
-		<label x="186" y="6">Level</label>
-		<knob x="218" y="20" size="21">
+		<label x="3" y="46">Mst</label>
+		<connector x="3" y="58" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="master" />
+		</connector>
+		<connector x="50" y="58" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="wave cv" />
+		</connector>
+		<label x="46" y="46">Wave</label>
+		<button x="66" y="57" width="104" height="13" cyclic="false" landscape="true">
+			<parameter component-id="p3" alt="wave" />
+			<btn index="0">1</btn>
+			<btn index="1">2</btn>
+			<btn index="2">3</btn>
+			<btn index="3">4</btn>
+			<btn index="4">5</btn>
+			<btn index="5">6</btn>
+			<btn index="6">7</btn>
+			<btn index="7">8</btn>
+		</button>
+		<connector x="178" y="57" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="position cv" />
+		</connector>
+		<knob x="194" y="54" size="21">
+			<parameter component-id="p5" alt="cv amount" />
+		</knob>
+		<label x="205" y="3">Bank</label>
+		<textDisplay x="202" y="14" width="20" height="14">
 			<parameter component-id="p7" alt="bank" />
-		</knob>
-		<label x="216" y="6">Bank</label>
-		<label x="17" y="48">Mst</label>
-		<label x="59" y="48">Pos</label>
-		<label x="101" y="48">Wave</label>
-		<label x="150" y="48">wavetable</label>
+		</textDisplay>
+		<button x="222" y="14" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p7" alt="bank" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<connector x="238" y="58" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
 	</module>
-	<module component-id="m109037" width="255" height="62">
+	<module component-id="m109037" width="255" height="60">
 		<name>Speak</name>
-		<connector x="2" y="46" size="13" class="cLOGIC">
-			<connector component-id="c1" alt="trig" />
-		</connector>
-		<connector x="44" y="46" size="13" class="cAUDIO">
-			<connector component-id="c2" alt="pitch cv" />
-		</connector>
-		<connector x="238" y="46" size="13" class="cAUDIO">
-			<connector component-id="c3" alt="out" />
-		</connector>
-		<knob x="49" y="20" size="21">
+		<label x="40" y="5">Phrase</label>
+		<textDisplay x="40" y="16" width="20" height="14">
 			<parameter component-id="p1" alt="phrase" />
-		</knob>
-		<label x="46" y="6">Phrase</label>
-		<knob x="91" y="20" size="21">
+		</textDisplay>
+		<button x="60" y="16" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p1" alt="phrase" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="98" y="6">Speed</label>
+		<knob x="100" y="17" size="21">
 			<parameter component-id="p2" alt="speed" />
 		</knob>
-		<label x="88" y="6">Speed</label>
-		<knob x="132" y="20" size="21">
+		<label x="130" y="6">Pitch</label>
+		<knob x="132" y="17" size="21">
 			<parameter component-id="p3" alt="pitch" />
 		</knob>
-		<label x="129" y="6">Pitch</label>
-		<knob x="173" y="20" size="21">
-			<parameter component-id="p4" alt="loop" />
-		</knob>
-		<label x="170" y="6">Loop</label>
-		<knob x="215" y="20" size="21">
+		<label x="162" y="6">Level</label>
+		<knob x="164" y="17" size="21">
 			<parameter component-id="p5" alt="level" />
 		</knob>
-		<label x="212" y="6">Level</label>
-		<label x="17" y="48">Trig</label>
-		<label x="59" y="48">Pitch</label>
-		<label x="150" y="48">LPC speech</label>
+		<button x="196" y="20" width="30" height="14" cyclic="true" landscape="false">
+			<parameter component-id="p4" alt="loop" />
+			<btn index="0">Loop</btn>
+			<btn index="1">Loop</btn>
+		</button>
+		<connector x="3" y="44" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="trig" />
+		</connector>
+		<light component-id="ledTriggerIn" type="led" x="18" y="47" width="7" height="7" />
+		<label x="27" y="45">Trig</label>
+		<connector x="66" y="44" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="pitch cv" />
+		</connector>
+		<label x="81" y="45">Pitch</label>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
 	</module>
 	<module component-id="m119002" width="255" height="150">
 		<name>Op4</name>
@@ -2232,9 +2332,9 @@
 			<connector component-id="c9" alt="out" />
 		</connector>
 	</module>
-	<module component-id="m116003" width="255" height="105">
+	<module component-id="m116003" width="255" height="90">
 		<name>Lucy</name>
-		<button x="40" y="16" width="192" height="16" cyclic="false" landscape="true">
+		<button x="40" y="16" width="176" height="14" cyclic="false" landscape="true">
 			<parameter component-id="p2" alt="wave" />
 			<btn index="0">Gate</btn>
 			<btn index="1">Down</btn>
@@ -2245,75 +2345,113 @@
 			<btn index="6">Chs</btn>
 			<btn index="7">Gld</btn>
 		</button>
-		<label x="44" y="33">Rate</label>
-		<knob x="44" y="45" size="21">
+		<label x="225" y="3">Rate</label>
+		<button x="224" y="14" width="26" height="26" cyclic="false" landscape="false" mode="increment">
 			<parameter component-id="p1" alt="rate" />
-		</knob>
-		<label x="76" y="33">Width</label>
-		<knob x="78" y="45" size="21">
-			<parameter component-id="p3" alt="width" />
-		</knob>
-		<label x="110" y="33">Phase</label>
-		<knob x="112" y="45" size="21">
-			<parameter component-id="p4" alt="phase" />
-		</knob>
-		<label x="144" y="33">Swing</label>
-		<knob x="146" y="45" size="21">
-			<parameter component-id="p5" alt="swing" />
-		</knob>
-		<label x="42" y="67">Steps</label>
-		<knob x="44" y="79" size="21">
-			<parameter component-id="p6" alt="steps" />
-		</knob>
-		<label x="78" y="67">Fill</label>
-		<knob x="78" y="79" size="21">
-			<parameter component-id="p7" alt="fill" />
-		</knob>
-		<label x="115" y="67">Rot</label>
-		<knob x="112" y="79" size="21">
-			<parameter component-id="p8" alt="rot" />
-		</knob>
-		<label x="180" y="33">Prob</label>
-		<knob x="180" y="45" size="21">
-			<parameter component-id="p9" alt="prob" />
-		</knob>
-		<label x="146" y="67">Loop</label>
-		<knob x="146" y="79" size="21">
-			<parameter component-id="p10" alt="loop" />
-		</knob>
-		<label x="6" y="33">Clk</label>
-		<connector x="7" y="48" size="13" class="cLOGIC">
+			<btn index="0">/16</btn>
+			<btn index="1">/12</btn>
+			<btn index="2">/8</btn>
+			<btn index="3">/6</btn>
+			<btn index="4">/4</btn>
+			<btn index="5">/3</btn>
+			<btn index="6">/2</btn>
+			<btn index="7">2:3</btn>
+			<btn index="8">x1</btn>
+			<btn index="9">3:2</btn>
+			<btn index="10">x2</btn>
+			<btn index="11">x3</btn>
+			<btn index="12">x4</btn>
+			<btn index="13">x6</btn>
+			<btn index="14">x8</btn>
+			<btn index="15">x12</btn>
+			<btn index="16">x16</btn>
+			<btn index="17">x24</btn>
+			<btn index="18">x32</btn>
+			<btn index="19">x48</btn>
+		</button>
+		<label x="5" y="16">Clk</label>
+		<connector x="6" y="28" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="clk" />
 		</connector>
-		<label x="6" y="67">Rst</label>
-		<connector x="7" y="82" size="13" class="cLOGIC">
+		<label x="5" y="50">Rst</label>
+		<connector x="6" y="62" size="13" class="cLOGIC">
 			<connector component-id="c2" alt="rst" />
 		</connector>
-		<label x="232" y="33">Out</label>
-		<connector x="234" y="48" size="13" class="cCONTROL">
+		<label x="40" y="40">Width</label>
+		<knob x="42" y="51" size="21">
+			<parameter component-id="p3" alt="width" />
+		</knob>
+		<label x="72" y="40">Phase</label>
+		<knob x="74" y="51" size="21">
+			<parameter component-id="p4" alt="phase" />
+		</knob>
+		<label x="104" y="40">Swing</label>
+		<knob x="106" y="51" size="21">
+			<parameter component-id="p5" alt="swing" />
+		</knob>
+		<label x="138" y="40">Prob</label>
+		<knob x="138" y="51" size="21">
+			<parameter component-id="p9" alt="prob" />
+		</knob>
+		<label x="170" y="40">Loop</label>
+		<knob x="170" y="51" size="21">
+			<parameter component-id="p10" alt="loop" />
+		</knob>
+		<label x="40" y="76">Steps</label>
+		<textDisplay x="64" y="75" width="20" height="14">
+			<parameter component-id="p6" alt="steps" />
+		</textDisplay>
+		<button x="84" y="75" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p6" alt="steps" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="112" y="76">Fill</label>
+		<textDisplay x="128" y="75" width="20" height="14">
+			<parameter component-id="p7" alt="fill" />
+		</textDisplay>
+		<button x="148" y="75" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p7" alt="fill" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="176" y="76">Rot</label>
+		<textDisplay x="193" y="75" width="20" height="14">
+			<parameter component-id="p8" alt="rot" />
+		</textDisplay>
+		<button x="213" y="75" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p8" alt="rot" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<light component-id="ledControlOut" type="led" x="241" y="47" width="7" height="7" />
+		<connector x="238" y="56" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="out" />
 		</connector>
+		<label x="221" y="57">Out</label>
 	</module>
 	<module component-id="m109038" width="255" height="45">
 		<name>KnobCV</name>
-		<label x="20" y="8">In</label>
-		<connector x="18" y="22" size="13" class="cCONTROL">
+		<connector x="3" y="29" size="13" class="cCONTROL">
 			<connector component-id="c1" alt="in" />
 		</connector>
-		<label x="80" y="3">Knob</label>
-		<knob x="82" y="15" size="20">
-			<parameter component-id="p1" alt="knob" />
-		</knob>
-		<textDisplay x="108" y="19" width="24" height="14">
+		<label x="18" y="30">In</label>
+		<label x="60" y="17">Knob</label>
+		<textDisplay x="84" y="16" width="20" height="14">
 			<parameter component-id="p1" alt="knob" />
 		</textDisplay>
-		<label x="150" y="3">Amount</label>
-		<knob x="156" y="15" size="20">
+		<button x="104" y="16" width="24" height="14" cyclic="false" landscape="true" mode="increment">
+			<parameter component-id="p1" alt="knob" />
+			<btn index="0"><image xlink:href="url(#btn-left-arrow)" /></btn>
+			<btn index="1"><image xlink:href="url(#btn-right-arrow)" /></btn>
+		</button>
+		<label x="146" y="6">Amount</label>
+		<knob x="150" y="17" size="21">
 			<parameter component-id="p2" alt="amount" />
 		</knob>
-		<label x="222" y="8">Thru</label>
-		<connector x="228" y="22" size="13" class="cCONTROL">
+		<connector x="238" y="29" size="13" class="cCONTROL">
 			<connector component-id="c2" alt="thru" />
 		</connector>
+		<label x="216" y="30">Thru</label>
 	</module>
 </modules>
