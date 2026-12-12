@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **La capa: Chip, CSaw y Fold con paneles como los de Clavia** (2026-12-12, zombieFredrik con Claude). Chip y
+  CSaw como los osciladores esclavos (OscSlvA, OscA): Mst a la izquierda, el valor de Pitch en un display junto a
+  un mando grande, Fine con su punto de reinicio, cada entrada CV junto al mando que mueve, Out en el borde
+  derecho; las ocho ondas de Chip son una fila de botones (NES · GB y SID) donde eran un mando. Fold como
+  WaveWrap: la CV y su cantidad, el mando grande, Symm y Level, In -> Out. Pitch y Fine muestran -64..63
+  (value-64). Alturas: Chip 5 filas, CSaw 5, Fold 3. También la carga de CSaw tras su corrección (132 ciclos).
+  Escrita desde la rama `room` de G1-Mods (14ee2a2). `tests/check_nme_data.py` de G1-Mods: OK.
+
 - **La capa: Lucy es una pista por módulo** (2026-12-11, zombieFredrik con Claude). Lucy pasa del frame40
   (subtipo 3, retirado) al frame16 (subtipo 3): una pista con Clk y Rst, una salida y diez mandos (Rate, Wave,
   Width, Phase, Swing, Steps, Fill, Rot, Prob, Loop); se ponen tantas como se quiera en un reloj. Wave es una fila
