@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: Lorenz, un módulo nuevo de G1-Mods** (2026-12-12, zombieFredrik con Claude; G1-Mods rama
+  `lorenz`): el atractor de Lorenz, tres salidas caóticas (X, Y, Z), Rate, Rho, Sigma, Level y un LED en
+  el ala de X. Panel con las mismas reglas que los demás.
+
 - **Capa: nuestros paneles de G1-Mods como los de Clavia, y doce LEDs** (2026-12-12, zombieFredrik con
   Claude). Todos los nuestros menos Level, Bits, 8Counter, Divider y Op4 (G1-Mods `room` 2c917bf); los
   módulos de Animatek no cambian aquí (la misma propuesta para ellos va aparte, rama `animatek-panels`).

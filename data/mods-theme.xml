@@ -2454,4 +2454,40 @@
 		</connector>
 		<label x="216" y="30">Thru</label>
 	</module>
+	<module component-id="m109039" width="255" height="60">
+		<name>Lorenz</name>
+		<label x="48" y="9">Rate</label>
+		<knob x="44" y="20" size="29">
+			<parameter component-id="p1" alt="rate" />
+		</knob>
+		<label x="99" y="15">Rho</label>
+		<knob x="96" y="26" size="21">
+			<parameter component-id="p2" alt="rho" />
+		</knob>
+		<label x="128" y="15">Sigma</label>
+		<knob x="130" y="26" size="21">
+			<parameter component-id="p3" alt="sigma" />
+		</knob>
+		<label x="174" y="15">Level</label>
+		<knob x="176" y="26" size="21">
+			<parameter component-id="p4" alt="level" />
+		</knob>
+		<connector x="3" y="44" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="18" y="45">In</label>
+		<light component-id="ledX" type="led" x="241" y="4" width="7" height="7" />
+		<connector x="238" y="14" size="13" class="cAUDIO">
+			<connector component-id="c2" alt="x" />
+		</connector>
+		<label x="231" y="15">X</label>
+		<connector x="238" y="29" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="y" />
+		</connector>
+		<label x="231" y="30">Y</label>
+		<connector x="238" y="44" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="z" />
+		</connector>
+		<label x="231" y="45">Z</label>
+	</module>
 </modules>
