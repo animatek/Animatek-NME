@@ -111,6 +111,15 @@ void ModuleDescriptions::parseModule(const juce::XmlElement& elem)
 
             desc.lights.push_back(std::move(l));
         }
+        else if (tag == "preset")
+        {
+            ModuleDescriptor::Preset preset;
+            preset.name = child->getStringAttribute("name");
+            for (const auto& v : juce::StringArray::fromTokens(child->getStringAttribute("values"), " ", ""))
+                if (v.isNotEmpty())
+                    preset.values.push_back(v.getIntValue());
+            desc.presets.push_back(std::move(preset));
+        }
         else if (tag == "attribute")
         {
             auto attrName = child->getStringAttribute("name");

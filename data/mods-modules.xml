@@ -1001,8 +1001,8 @@
     <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
     <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
     <parameter component-id="p3" index="2" name="shape" class="parameter" maxValue="3" defaultValue="0" extension="m3" />
-    <parameter component-id="p4" index="3" name="int2" class="parameter" defaultValue="66" extension="m4" />
-    <parameter component-id="p5" index="4" name="int3" class="parameter" defaultValue="62" extension="m5" />
+    <parameter component-id="p4" index="3" name="int2" class="parameter" defaultValue="66" formatter="fmtTripleInterval" extension="m4" />
+    <parameter component-id="p5" index="4" name="int3" class="parameter" defaultValue="62" formatter="fmtTripleInterval" extension="m5" />
     <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
     <parameter component-id="p7" index="6" name="clean" class="parameter" maxValue="1" defaultValue="1" extension="m7" />
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
@@ -1895,6 +1895,12 @@
     <parameter component-id="m38" index="37" name="morph:feedback" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m39" index="38" name="morph:bright" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m40" index="39" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- preset(s), from the module's patches (module.json, "presets") -->
+    <preset name="E.Piano" values="1 0 64 127 0 92 0 45 40 14 0 64 95 0 60 0 45 100 1 0 67 127 0 92 0 45 40 1 0 64 110 0 80 0 45 90 4 0 127 100" />
+    <preset name="Brass" values="1 0 64 127 20 60 115 40 30 1 0 64 100 28 70 100 40 50 1 0 64 85 30 70 90 40 50 1 0 64 75 30 60 80 40 60 0 45 127 100" />
+    <preset name="Bell" values="1 0 64 127 0 112 0 95 20 3 64 64 96 0 100 0 90 60 2 0 66 110 0 105 0 90 20 7 20 64 80 0 70 0 70 60 4 0 127 100" />
+    <preset name="Bass" values="0 0 64 127 0 75 95 25 20 1 0 64 108 0 45 30 25 70 1 0 64 95 0 75 95 25 20 2 0 64 95 0 35 0 25 70 4 35 127 110" />
+    <preset name="Drawbars" values="1 0 64 127 0 0 127 12 0 2 0 64 110 0 0 127 12 0 3 0 64 100 0 0 127 12 0 4 0 64 92 0 0 127 12 0 7 0 127 90" />
     <!-- custom attributes -->
     <attribute name="cycles" type="double" value="19.6" />
     <attribute name="x-mem" type="double" value="0.5" />

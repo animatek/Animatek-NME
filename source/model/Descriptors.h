@@ -82,6 +82,12 @@ struct ModuleDescriptor
     std::vector<ParameterDescriptor> parameters;
     std::vector<ConnectorDescriptor> connectors;
     std::vector<LightDescriptor> lights;
+
+    // Factory presets the module's data carries (<preset name="..." values="..."/>, G1-Mods writes
+    // them from a module's own patches): one value a plain parameter, in the order of their indices.
+    // The editor registers them as the type's built-in presets (ModulePresetLibrary).
+    struct Preset { juce::String name; std::vector<int> values; };
+    std::vector<Preset> presets;
 };
 
 // A module's `cycles` is its share of the G1's DSP budget, in percent. The

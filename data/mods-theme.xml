@@ -1067,20 +1067,26 @@
 		<connector x="3" y="58" size="13" class="cAUDIO">
 			<connector component-id="c1" alt="master" />
 		</connector>
-		<connector x="50" y="58" size="13" class="cCONTROL">
+		<connector x="26" y="58" size="13" class="cCONTROL">
 			<connector component-id="c2" alt="int2 cv" />
 		</connector>
-		<label x="66" y="45">Int2</label>
-		<knob x="66" y="54" size="21">
+		<label x="42" y="45">Int2</label>
+		<knob x="42" y="54" size="21">
 			<parameter component-id="p4" alt="int2" />
 		</knob>
-		<connector x="100" y="58" size="13" class="cCONTROL">
+		<textDisplay x="66" y="58" width="38" height="13">
+			<parameter component-id="p4" alt="int2" />
+		</textDisplay>
+		<connector x="110" y="58" size="13" class="cCONTROL">
 			<connector component-id="c3" alt="int3 cv" />
 		</connector>
-		<label x="116" y="45">Int3</label>
-		<knob x="116" y="54" size="21">
+		<label x="126" y="45">Int3</label>
+		<knob x="126" y="54" size="21">
 			<parameter component-id="p5" alt="int3" />
 		</knob>
+		<textDisplay x="150" y="58" width="38" height="13">
+			<parameter component-id="p5" alt="int3" />
+		</textDisplay>
 		<button x="168" y="22" width="64" height="14" cyclic="false" landscape="true">
 			<parameter component-id="p3" alt="shape" />
 			<btn index="0"><image xlink:href="./images/slice/wf_saw.png" /></btn>
@@ -2099,6 +2105,7 @@
 		<connector x="178" y="57" size="13" class="cCONTROL">
 			<connector component-id="c2" alt="position cv" />
 		</connector>
+		<label x="190" y="45">PosMod</label>
 		<knob x="194" y="54" size="21">
 			<parameter component-id="p5" alt="cv amount" />
 		</knob>

@@ -7242,6 +7242,26 @@ void MainComponent::initModulePresetLibrary()
     modulePresets.addBuiltIn(std::move(preset));
   }
 
+  // And those the module data carries (<preset> in a module's entry: G1-Mods' Op4 has its sounds
+  // there). A preset's values are the plain parameters in index order, keyed by their component-ids.
+  for (const auto& desc : moduleDescs.getAllModules()) {
+    if (desc.presets.empty()) continue;
+    std::vector<const ParameterDescriptor*> plain;
+    for (const auto& pd : desc.parameters)
+      if (pd.paramClass == "parameter") plain.push_back(&pd);
+    std::sort(plain.begin(), plain.end(),
+              [](const ParameterDescriptor* a, const ParameterDescriptor* b) { return a->index < b->index; });
+    for (const auto& p : desc.presets) {
+      ModulePreset preset;
+      preset.name = p.name;
+      preset.moduleType = desc.name;
+      for (size_t i = 0; i < p.values.size() && i < plain.size(); ++i)
+        preset.values[plain[i]->componentId] =
+            juce::jlimit(plain[i]->minValue, plain[i]->maxValue, p.values[i]);
+      modulePresets.addBuiltIn(std::move(preset));
+    }
+  }
+
   modulePresets.setFolder(presetsFolder());
   modulePresets.migrateLegacyDrumPresets(appConfigFolder().getChildFile("drum_presets.txt"));
 }

@@ -208,6 +208,11 @@ sequencers, filters, the DrumSynth, anything. They live in a **Presets** folder
 in your patch library as one `.pchp` pack per module type; see
 [Files & Formats](06-files-and-formats.md#pchp-module-presets).
 
+Some types also come with presets of their own, listed first under **Factory**
+and never written or deleted: the DrumSynth's, and any a module's entry in the
+module data carries as `<preset name values>` (G1-Mods' Op4 has five sounds
+there: E.Piano, Brass, Bell, Bass, Drawbars).
+
 ### Key Quantizer scales
 
 The Key Quantizer's right-click menu has a **Scale** submenu. It opens with the

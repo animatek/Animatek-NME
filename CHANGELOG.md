@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Presets de fábrica desde los datos del módulo** (2026-12-14, zombieFredrik con Claude; G1-Mods `r5-panel`):
+  la entrada de un módulo en los datos puede llevar `<preset name="..." values="..."/>` (un valor por
+  parámetro, en el orden de sus índices); `ModuleDescriptions` los lee y el editor los registra como presets
+  de fábrica del tipo, en el Inspector, junto a los del DrumSynth. El Op4 de G1-Mods (40 parámetros) trae cinco
+  (E.Piano, Brass, Bell, Bass, Drawbars), escritos por G1-Mods desde sus propios patches. Comprobado: los
+  tests nuevos en `test_mods_categories.cpp` y, en el modo de capturas, un Op4 con Brass recuperado lleva sus
+  40 valores.
+- **`fmtTripleInterval`: los intervalos del Triple** (2026-12-14, zombieFredrik con Claude): Int2 e Int3 del
+  Triple de G1-Mods se leen en semitonos con el nombre del intervalo cuando es un semitono entero ("+7 5th",
+  "-12 Oct", "0 Uni"), y como número cuando no ("+0.03"), con una copia de la tabla de 65 intervalos del módulo
+  (G1-Mods comprueba que es la misma). La capa trae un display junto a cada perilla, y la etiqueta PosMod en
+  el Wave.
+
 - **Capa: el Rho de Lorenz se desliza** (2026-12-14, zombieFredrik con Claude; G1-Mods `next`): en el Key el
   Rho hacía ruido de cremallera; ahora el DSP lo lleva a su valor en 5 ms. La capa sólo cambia los ciclos
   de Lorenz, 10.5 -> 11.5.
