@@ -2497,4 +2497,161 @@
 		</connector>
 		<label x="231" y="45">Z</label>
 	</module>
+	<module component-id="m119004" width="255" height="105">
+		<name>Cartesian</name>
+		<button x="66" y="3" width="64" height="14" cyclic="false" landscape="true">
+			<parameter component-id="p33" alt="mode" />
+			<btn index="0">Cart</btn>
+			<btn index="1">Snake</btn>
+		</button>
+		<connector x="6" y="26" size="13" class="cLOGIC">
+			<connector component-id="c1" alt="clk x" />
+		</connector>
+		<label x="2" y="15">ClkX</label>
+		<connector x="6" y="52" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="clk y" />
+		</connector>
+		<label x="2" y="41">ClkY</label>
+		<connector x="6" y="78" size="13" class="cLOGIC">
+			<connector component-id="c3" alt="rst" />
+		</connector>
+		<label x="5" y="67">Rst</label>
+		<button x="36" y="18" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p17" alt="on 1" />
+		</button>
+		<knob x="49" y="19" size="13">
+			<parameter component-id="p1" alt="val 1" />
+		</knob>
+		<button x="69" y="18" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p18" alt="on 2" />
+		</button>
+		<knob x="82" y="19" size="13">
+			<parameter component-id="p2" alt="val 2" />
+		</knob>
+		<button x="102" y="18" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p19" alt="on 3" />
+		</button>
+		<knob x="115" y="19" size="13">
+			<parameter component-id="p3" alt="val 3" />
+		</knob>
+		<button x="135" y="18" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p20" alt="on 4" />
+		</button>
+		<knob x="148" y="19" size="13">
+			<parameter component-id="p4" alt="val 4" />
+		</knob>
+		<button x="36" y="38" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p21" alt="on 5" />
+		</button>
+		<knob x="49" y="39" size="13">
+			<parameter component-id="p5" alt="val 5" />
+		</knob>
+		<button x="69" y="38" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p22" alt="on 6" />
+		</button>
+		<knob x="82" y="39" size="13">
+			<parameter component-id="p6" alt="val 6" />
+		</knob>
+		<button x="102" y="38" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p23" alt="on 7" />
+		</button>
+		<knob x="115" y="39" size="13">
+			<parameter component-id="p7" alt="val 7" />
+		</knob>
+		<button x="135" y="38" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p24" alt="on 8" />
+		</button>
+		<knob x="148" y="39" size="13">
+			<parameter component-id="p8" alt="val 8" />
+		</knob>
+		<button x="36" y="58" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p25" alt="on 9" />
+		</button>
+		<knob x="49" y="59" size="13">
+			<parameter component-id="p9" alt="val 9" />
+		</knob>
+		<button x="69" y="58" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p26" alt="on 10" />
+		</button>
+		<knob x="82" y="59" size="13">
+			<parameter component-id="p10" alt="val 10" />
+		</knob>
+		<button x="102" y="58" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p27" alt="on 11" />
+		</button>
+		<knob x="115" y="59" size="13">
+			<parameter component-id="p11" alt="val 11" />
+		</knob>
+		<button x="135" y="58" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p28" alt="on 12" />
+		</button>
+		<knob x="148" y="59" size="13">
+			<parameter component-id="p12" alt="val 12" />
+		</knob>
+		<button x="36" y="78" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p29" alt="on 13" />
+		</button>
+		<knob x="49" y="79" size="13">
+			<parameter component-id="p13" alt="val 13" />
+		</knob>
+		<button x="69" y="78" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p30" alt="on 14" />
+		</button>
+		<knob x="82" y="79" size="13">
+			<parameter component-id="p14" alt="val 14" />
+		</knob>
+		<button x="102" y="78" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p31" alt="on 15" />
+		</button>
+		<knob x="115" y="79" size="13">
+			<parameter component-id="p15" alt="val 15" />
+		</knob>
+		<button x="135" y="78" width="11" height="16" cyclic="true" landscape="false">
+			<parameter component-id="p32" alt="on 16" />
+		</button>
+		<knob x="148" y="79" size="13">
+			<parameter component-id="p16" alt="val 16" />
+		</knob>
+		<light component-id="ledCell" type="led-array" steps="16" x="36" y="98" width="132" height="5" />
+		<label x="176" y="17">Path</label>
+		<button x="172" y="28" width="34" height="26" cyclic="false" landscape="false" mode="increment">
+			<parameter component-id="p34" alt="path" />
+			<btn index="0">Rows</btn>
+			<btn index="1">Snake</btn>
+			<btn index="2">Cols</btn>
+			<btn index="3">ColSnk</btn>
+			<btn index="4">SpirIn</btn>
+			<btn index="5">SpirOut</btn>
+			<btn index="6">Zigzag</btn>
+			<btn index="7">Diag</btn>
+			<btn index="8">Back</btn>
+			<btn index="9">SpirCCW</btn>
+			<btn index="10">Pairs</btn>
+			<btn index="11">Corner</btn>
+			<btn index="12">Torus</btn>
+			<btn index="13">Leap3</btn>
+			<btn index="14">Rnd A</btn>
+			<btn index="15">Rnd B</btn>
+		</button>
+		<label x="176" y="61">Range</label>
+		<knob x="178" y="72" size="21">
+			<parameter component-id="p35" alt="range" />
+		</knob>
+		<connector x="238" y="14" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="out" />
+		</connector>
+		<label x="221" y="15">Out</label>
+		<connector x="238" y="38" size="13" class="cLOGIC">
+			<connector component-id="c5" alt="gate" />
+		</connector>
+		<label x="216" y="39">Gate</label>
+		<connector x="238" y="62" size="13" class="cCONTROL">
+			<connector component-id="c6" alt="x" />
+		</connector>
+		<label x="231" y="63">X</label>
+		<connector x="238" y="86" size="13" class="cCONTROL">
+			<connector component-id="c7" alt="y" />
+		</connector>
+		<label x="231" y="87">Y</label>
+	</module>
 </modules>

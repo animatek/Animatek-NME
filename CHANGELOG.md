@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Capa: Cartesian, un módulo nuevo de G1-Mods** (2026-12-15, zombieFredrik con Claude; G1-Mods rama
+  `cartesian`): un secuenciador cartesiano de 4 x 4 (frame40, subtipo 4). Dieciséis valores con un interruptor
+  cada uno que salta su celda; Mode Cartesian (Clk X por la fila, Clk Y por la columna) o Snake (Clk X por uno
+  de dieciséis caminos, Clk Y al siguiente camino); Rst, Out, Gate, X, Y, Path y Range; los LED de paso llevan
+  la celda. Panel con las mismas reglas que los demás: la rejilla de 4 x 4 con el interruptor junto a cada
+  perilla, Path como selector con los nombres de los caminos. Escrito con `make_nme_data.py --layer`.
 - **Capa: los ciclos del Monk de R6** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 60c7b58): Breath vuelve a sus dos resonadores agudos, sin ruido; los ciclos vuelven a los de antes de R5.
 - **Capa: ciclos y memoria de R5** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 26c46c6): Fold 14.1 → 13.2,
   StrikeFold 23.9 → 20.5, Monk 19.8 → 19.2 y Hat9 14.5 → 14.3 ciclos; el banco del Hat9 pasa de X a Y
