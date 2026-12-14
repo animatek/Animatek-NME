@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: el Slope** (2026-12-15, zombieFredrik con Claude; G1-Mods `slope` 9ad30e2): un módulo nuevo de G1-Mods,
+  frame8 variante 40, un generador de pendientes (slew, envolvente y LFO) en la categoría Envelope (mods): In, Trig
+  y Both de entrada, Out, EOR y EOC de salida, Rise, Fall, Shape (mostrado como -64..63), Mode (Once, Hold, Cycle)
+  y Level, un LED. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - **Capa: los ciclos del Monk de R6** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 60c7b58): Breath vuelve a sus dos resonadores agudos, sin ruido; los ciclos vuelven a los de antes de R5.
 - **Capa: ciclos y memoria de R5** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 26c46c6): Fold 14.1 → 13.2,
   StrikeFold 23.9 → 20.5, Monk 19.8 → 19.2 y Hat9 14.5 → 14.3 ciclos; el banco del Hat9 pasa de X a Y
