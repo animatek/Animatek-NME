@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Capa: el Rho de Lorenz se desliza** (2026-12-14, zombieFredrik con Claude; G1-Mods `next`): en el Key el
+  Rho hacía ruido de cremallera; ahora el DSP lo lleva a su valor en 5 ms. La capa sólo cambia los ciclos
+  de Lorenz, 10.5 -> 11.5.
 - **Capa: Lorenz, un módulo nuevo de G1-Mods** (2026-12-12, zombieFredrik con Claude; G1-Mods rama
   `lorenz`): el atractor de Lorenz, tres salidas caóticas (X, Y, Z), Rate, Rho, Sigma, Level y un LED en
   el ala de X. Panel con las mismas reglas que los demás.
