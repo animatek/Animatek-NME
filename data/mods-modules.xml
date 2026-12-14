@@ -2012,7 +2012,7 @@
     <parameter component-id="m3" index="2" name="morph:sigma" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m4" index="3" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="10.5" />
+    <attribute name="cycles" type="double" value="11.5" />
     <attribute name="x-mem" type="double" value="0.1" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="0.5" />
