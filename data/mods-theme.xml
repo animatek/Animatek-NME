@@ -2574,4 +2574,27 @@
 			<connector component-id="c3" alt="mst" />
 		</connector>
 	</module>
+	<module component-id="m109043" width="255" height="45">
+		<name>Follow</name>
+		<connector x="3" y="27" size="13" class="cSLAVE">
+			<connector component-id="c1" alt="mst" />
+		</connector>
+		<label x="18" y="28">Mst</label>
+		<connector x="96" y="27" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="cv" />
+		</connector>
+		<label x="112" y="10">Amt</label>
+		<knob x="112" y="21" size="21">
+			<parameter component-id="p2" alt="cv amt" />
+		</knob>
+		<label x="154" y="3">Follow</label>
+		<knob x="156" y="14" size="29">
+			<parameter component-id="p1" alt="follow" />
+		</knob>
+		<image x="196" y="29" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
+		<label x="221" y="15">Mst</label>
+		<connector x="238" y="27" size="13" class="cSLAVE">
+			<connector component-id="c3" alt="mst" />
+		</connector>
+	</module>
 </modules>

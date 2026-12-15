@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Capa: Follow** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow`): un módulo nuevo de G1-Mods, frame8
+  variante 43, en Oscillator (mods): un glide sobre una línea master. Mst (master-slave) y CV (control) de entrada, Mst
+  de salida (como el Slv de un MasterOsc); Follow (127 al instante, de 126 a 0 de 1 ms a 1.45 s) y CV amt, con su morph.
+  Panel por las reglas de la casa: Mst a la izquierda, CV junto a su Amt, Follow como mando grande (29), la flecha y
+  Mst a la derecha; alto 3 filas. Ciclos 8.8. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods
+  contra esta capa.
 - G1-Mods, Claude: **capa: el LED de Strike en el panel de StrikeFold** (el OS lo manda; sin él, los LED de los módulos después de StrikeFold salían corridos uno: un AD-Env parpadeaba sin nada en su entrada).
 - **Capa: el TZFM con Sync (hard) y el PLL** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM
   se queda con sus cinco parámetros y gana solo una entrada Sync (audio, arriba a la izquierda): Lag y Sync off/hard/soft
