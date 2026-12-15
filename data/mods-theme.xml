@@ -2511,118 +2511,102 @@
 			<connector component-id="c3" alt="rst" />
 		</connector>
 		<label x="5" y="67">Rst</label>
-		<button x="36" y="18" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="0" x="36" y="18" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p17" alt="on 1" />
 		</button>
 		<knob x="49" y="19" size="13">
 			<parameter component-id="p1" alt="val 1" />
 		</knob>
-		<button x="69" y="18" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="1" x="69" y="18" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p18" alt="on 2" />
 		</button>
 		<knob x="82" y="19" size="13">
 			<parameter component-id="p2" alt="val 2" />
 		</knob>
-		<button x="102" y="18" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="2" x="102" y="18" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p19" alt="on 3" />
 		</button>
 		<knob x="115" y="19" size="13">
 			<parameter component-id="p3" alt="val 3" />
 		</knob>
-		<button x="135" y="18" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="3" x="135" y="18" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p20" alt="on 4" />
 		</button>
 		<knob x="148" y="19" size="13">
 			<parameter component-id="p4" alt="val 4" />
 		</knob>
-		<button x="36" y="38" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="4" x="36" y="38" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p21" alt="on 5" />
 		</button>
 		<knob x="49" y="39" size="13">
 			<parameter component-id="p5" alt="val 5" />
 		</knob>
-		<button x="69" y="38" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="5" x="69" y="38" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p22" alt="on 6" />
 		</button>
 		<knob x="82" y="39" size="13">
 			<parameter component-id="p6" alt="val 6" />
 		</knob>
-		<button x="102" y="38" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="6" x="102" y="38" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p23" alt="on 7" />
 		</button>
 		<knob x="115" y="39" size="13">
 			<parameter component-id="p7" alt="val 7" />
 		</knob>
-		<button x="135" y="38" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="7" x="135" y="38" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p24" alt="on 8" />
 		</button>
 		<knob x="148" y="39" size="13">
 			<parameter component-id="p8" alt="val 8" />
 		</knob>
-		<button x="36" y="58" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="8" x="36" y="58" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p25" alt="on 9" />
 		</button>
 		<knob x="49" y="59" size="13">
 			<parameter component-id="p9" alt="val 9" />
 		</knob>
-		<button x="69" y="58" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="9" x="69" y="58" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p26" alt="on 10" />
 		</button>
 		<knob x="82" y="59" size="13">
 			<parameter component-id="p10" alt="val 10" />
 		</knob>
-		<button x="102" y="58" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="10" x="102" y="58" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p27" alt="on 11" />
 		</button>
 		<knob x="115" y="59" size="13">
 			<parameter component-id="p11" alt="val 11" />
 		</knob>
-		<button x="135" y="58" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="11" x="135" y="58" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p28" alt="on 12" />
 		</button>
 		<knob x="148" y="59" size="13">
 			<parameter component-id="p12" alt="val 12" />
 		</knob>
-		<button x="36" y="78" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="12" x="36" y="78" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p29" alt="on 13" />
 		</button>
 		<knob x="49" y="79" size="13">
 			<parameter component-id="p13" alt="val 13" />
 		</knob>
-		<button x="69" y="78" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="13" x="69" y="78" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p30" alt="on 14" />
 		</button>
 		<knob x="82" y="79" size="13">
 			<parameter component-id="p14" alt="val 14" />
 		</knob>
-		<button x="102" y="78" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="14" x="102" y="78" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p31" alt="on 15" />
 		</button>
 		<knob x="115" y="79" size="13">
 			<parameter component-id="p15" alt="val 15" />
 		</knob>
-		<button x="135" y="78" width="11" height="16" cyclic="true" landscape="false">
+		<button led-step="15" x="135" y="78" width="11" height="16" cyclic="true" landscape="false">
 			<parameter component-id="p32" alt="on 16" />
 		</button>
 		<knob x="148" y="79" size="13">
 			<parameter component-id="p16" alt="val 16" />
 		</knob>
-		<light component-id="ledCell" type="led-array" steps="1" first="0" x="63" y="24" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="1" x="96" y="24" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="2" x="129" y="24" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="3" x="162" y="24" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="4" x="63" y="44" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="5" x="96" y="44" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="6" x="129" y="44" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="7" x="162" y="44" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="8" x="63" y="64" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="9" x="96" y="64" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="10" x="129" y="64" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="11" x="162" y="64" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="12" x="63" y="84" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="13" x="96" y="84" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="14" x="129" y="84" width="5" height="4" />
-		<light component-id="ledCell" type="led-array" steps="1" first="15" x="162" y="84" width="5" height="4" />
 		<label x="176" y="17">Path</label>
 		<button x="172" y="28" width="34" height="26" cyclic="false" landscape="false" mode="increment">
 			<parameter component-id="p33" alt="path" />
