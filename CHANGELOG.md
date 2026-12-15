@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Capa: DirtySpike en 160 ciclos (antes 190), las mismas palabras** (2026-12-15, zombieFredrik con Claude; G1-Mods
+  `dirtyspike-angle`): solo cambia cómo el código llega a sus datos (los estados en Y, las palabras leídas en los
+  movimientos paralelos, `max`, las potencias sacadas del acumulador por la multiplicación siguiente); el glide de
+  Drive es ahora una suma y un mac sobre la palabra del mando dividida por 512 en el 68k. Ciclos 23.5 (28.0), x-mem
+  1.6, y-mem 0.6, prog-mem 3.8, escrito con `make_nme_data.py --layer` sobre `next` (sin tocar el `vca`/`hold` de
+  StrikeFold); `check_nme_data.py` de G1-Mods: ok.
 - **Capa: Follow a la velocidad de control** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-cycles`): Follow
   pasa a ser un tipo de control, como el MasterOsc, en dos turnos; los ciclos bajan de 10.5 a 2.0 (71 por muestra a
   96 kHz → 53 en el tick más caro). Los tiempos, la retención a 0 y el CV no cambian. Escrito con `make_nme_data.py
