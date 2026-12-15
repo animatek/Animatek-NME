@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: PLL más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo lazo, palabra por
+  palabra (mismo tiempo de enganche, 31 ms a Rate 64), con 50 ciclos en la muestra con flanco en vez de 91. Solo
+  cambian los ciclos, 13.4 → 7.4. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta
+  capa.
 - **Capa: TZFM más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo sonido, palabra por
   palabra, con 44 ciclos en vez de 60 (lee sus datos y sus entradas en los movimientos paralelos de las instrucciones
   que calculan). Solo cambian los ciclos, 8.8 → 6.5. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de
