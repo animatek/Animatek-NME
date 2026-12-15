@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Capa: los ciclos de cada módulo cuentan las paradas del pipeline del DSP56300** (2026-12-15, zombieFredrik con
+  Claude; G1-Mods `stalls`): la cifra de carga de un módulo es ahora lo que cuesta en el chip (una parada de un
+  ciclo cuando un movimiento lee un acumulador que la instrucción anterior acaba de calcular o cargar, hasta tres
+  cuando se forma una dirección con un registro recién escrito: manual de la familia, 3.6 y A.2), sin el margen
+  del 15 % que hacía sus veces. La suma de todos apenas cambia; cada uno pasa a su cifra propia (Rotary 23.8 →
+  26.7, DirtySpike 23.5 → 25.6, LPG 12.3 → 13.9, OP4 19.6 → 21.4, Organ 12.0 → 12.9; Envelope 3.8 → 3.4,
+  ChipArp 8.5 → 7.8). Solo cambia el atributo `cycles` de 48 módulos. Escrito con `make_nme_data.py --layer`;
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - **Capa: DirtySpike en 160 ciclos (antes 190), las mismas palabras** (2026-12-15, zombieFredrik con Claude; G1-Mods
   `dirtyspike-angle`): solo cambia cómo el código llega a sus datos (los estados en Y, las palabras leídas en los
   movimientos paralelos, `max`, las potencias sacadas del acumulador por la multiplicación siguiente); el glide de
