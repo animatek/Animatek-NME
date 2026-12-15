@@ -2497,4 +2497,57 @@
 		</connector>
 		<label x="231" y="45">Z</label>
 	</module>
+	<module component-id="m109040" width="255" height="60">
+		<name>Slope</name>
+		<connector x="3" y="17" size="13" class="cCONTROL">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="18" y="18">In</label>
+		<connector x="3" y="44" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="trig" />
+		</connector>
+		<label x="18" y="45">Trig</label>
+		<label x="44" y="11">Rise</label>
+		<knob x="44" y="22" size="21">
+			<parameter component-id="p1" alt="rise" />
+		</knob>
+		<label x="72" y="11">Fall</label>
+		<knob x="72" y="22" size="21">
+			<parameter component-id="p2" alt="fall" />
+		</knob>
+		<connector x="62" y="44" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="both" />
+		</connector>
+		<label x="77" y="45">Both</label>
+		<label x="106" y="3">Shape</label>
+		<knob x="108" y="22" size="21">
+			<parameter component-id="p3" alt="shape" />
+		</knob>
+		<resetButton x="114" y="14" width="9" height="6">
+			<parameter component-id="p3" alt="shape" />
+		</resetButton>
+		<button x="140" y="8" width="34" height="39" cyclic="false" landscape="false">
+			<parameter component-id="p4" alt="mode" />
+			<btn index="0">Once</btn>
+			<btn index="1">Hold</btn>
+			<btn index="2">Cycle</btn>
+		</button>
+		<label x="182" y="11">Level</label>
+		<knob x="184" y="22" size="21">
+			<parameter component-id="p5" alt="level" />
+		</knob>
+		<light component-id="ledOut" type="led" x="241" y="4" width="7" height="7" />
+		<connector x="238" y="14" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="out" />
+		</connector>
+		<label x="221" y="15">Out</label>
+		<connector x="238" y="29" size="13" class="cLOGIC">
+			<connector component-id="c5" alt="eor" />
+		</connector>
+		<label x="221" y="30">EOR</label>
+		<connector x="238" y="44" size="13" class="cLOGIC">
+			<connector component-id="c6" alt="eoc" />
+		</connector>
+		<label x="221" y="45">EOC</label>
+	</module>
 </modules>
