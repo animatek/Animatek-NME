@@ -2076,9 +2076,9 @@
     <parameter component-id="p30" index="29" name="on 14" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m30" />
     <parameter component-id="p31" index="30" name="on 15" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m31" />
     <parameter component-id="p32" index="31" name="on 16" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m32" />
-    <parameter component-id="p33" index="32" name="mode" class="parameter" maxValue="1" defaultValue="0" extension="m33" />
-    <parameter component-id="p34" index="33" name="path" class="parameter" maxValue="15" defaultValue="0" extension="m34" />
-    <parameter component-id="p35" index="34" name="range" class="parameter" defaultValue="127" extension="m35" />
+    <parameter component-id="p33" index="32" name="path" class="parameter" maxValue="16" defaultValue="0" extension="m33" />
+    <parameter component-id="p34" index="33" name="range" class="parameter" defaultValue="127" extension="m34" />
+    <parameter component-id="p35" index="34" name="unused 35" class="parameter" defaultValue="0" />
     <parameter component-id="p36" index="35" name="unused 36" class="parameter" defaultValue="0" />
     <parameter component-id="p37" index="36" name="unused 37" class="parameter" defaultValue="0" />
     <parameter component-id="p38" index="37" name="unused 38" class="parameter" defaultValue="0" />
@@ -2116,9 +2116,8 @@
     <parameter component-id="m30" index="29" name="morph:on 14" class="morph" role="morph"  minValue="-1" maxValue="1"/>
     <parameter component-id="m31" index="30" name="morph:on 15" class="morph" role="morph"  minValue="-1" maxValue="1"/>
     <parameter component-id="m32" index="31" name="morph:on 16" class="morph" role="morph"  minValue="-1" maxValue="1"/>
-    <parameter component-id="m33" index="32" name="morph:mode" class="morph" role="morph"  minValue="-1" maxValue="1"/>
-    <parameter component-id="m34" index="33" name="morph:path" class="morph" role="morph"  minValue="-1" maxValue="1"/>
-    <parameter component-id="m35" index="34" name="morph:range" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m33" index="32" name="morph:path" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m34" index="33" name="morph:range" class="morph" role="morph"  minValue="-1" maxValue="1"/>
     <!-- custom attributes -->
     <attribute name="cycles" type="double" value="6.5" />
     <attribute name="x-mem" type="double" value="1.5" />

@@ -2499,11 +2499,6 @@
 	</module>
 	<module component-id="m119004" width="255" height="105">
 		<name>Cartesian</name>
-		<button x="66" y="3" width="64" height="14" cyclic="false" landscape="true">
-			<parameter component-id="p33" alt="mode" />
-			<btn index="0">XY</btn>
-			<btn index="1">Path</btn>
-		</button>
 		<connector x="6" y="26" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="clk x" />
 		</connector>
@@ -2630,27 +2625,28 @@
 		<light component-id="ledCell" type="led-array" steps="1" first="15" x="162" y="84" width="5" height="4" />
 		<label x="176" y="17">Path</label>
 		<button x="172" y="28" width="34" height="26" cyclic="false" landscape="false" mode="increment">
-			<parameter component-id="p34" alt="path" />
-			<btn index="0">Rows</btn>
-			<btn index="1">Snake</btn>
-			<btn index="2">Cols</btn>
-			<btn index="3">ColSnk</btn>
-			<btn index="4">SpirIn</btn>
-			<btn index="5">SpirOut</btn>
-			<btn index="6">Zigzag</btn>
-			<btn index="7">Diag</btn>
-			<btn index="8">Back</btn>
-			<btn index="9">SpirCCW</btn>
-			<btn index="10">Pairs</btn>
-			<btn index="11">Corner</btn>
-			<btn index="12">Torus</btn>
-			<btn index="13">Leap3</btn>
-			<btn index="14">Rnd A</btn>
-			<btn index="15">Rnd B</btn>
+			<parameter component-id="p33" alt="path" />
+			<btn index="0">XY</btn>
+			<btn index="1">Rows</btn>
+			<btn index="2">Snake</btn>
+			<btn index="3">Cols</btn>
+			<btn index="4">ColSnk</btn>
+			<btn index="5">SpirIn</btn>
+			<btn index="6">SpirOut</btn>
+			<btn index="7">Zigzag</btn>
+			<btn index="8">Diag</btn>
+			<btn index="9">Back</btn>
+			<btn index="10">SpirCCW</btn>
+			<btn index="11">Pairs</btn>
+			<btn index="12">Corner</btn>
+			<btn index="13">Torus</btn>
+			<btn index="14">Leap3</btn>
+			<btn index="15">Rnd A</btn>
+			<btn index="16">Rnd B</btn>
 		</button>
 		<label x="176" y="61">Range</label>
 		<knob x="178" y="72" size="21">
-			<parameter component-id="p35" alt="range" />
+			<parameter component-id="p34" alt="range" />
 		</knob>
 		<connector x="238" y="14" size="13" class="cCONTROL">
 			<connector component-id="c4" alt="out" />
