@@ -140,6 +140,8 @@ void ThemeData::parseModule(const juce::XmlElement& moduleElem)
             cd.x = child->getIntAttribute("x");
             cd.y = child->getIntAttribute("y");
             cd.width = child->getIntAttribute("width", 40);
+            cd.foldVca = (float)child->getDoubleAttribute("vca", 0.0);
+            cd.foldHold = (float)child->getDoubleAttribute("hold", 0.0);
             cd.height = child->getIntAttribute("height", 30);
             // Parse sub-elements: LFO (phase/shape/rate/waveform) + envelope (attack/decay/sustain/release/hold)
             for (auto* sub = child->getFirstChildElement(); sub != nullptr; sub = sub->getNextElement())

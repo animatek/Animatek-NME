@@ -144,6 +144,8 @@ struct ThemeCustomDisplay
     juce::String wavewrapComponentId;    // <wavewrap   component-id="pN">
     juce::String foldComponentId;        // <fold       component-id="pN"> (fold-display)
     juce::String modeComponentId;        // <mode       component-id="pN"> (fold-display: 0 fold, 1 wrap)
+    float foldVca = 0.0f;                // fold-display vca="0.3": the bottom of Fold is a VCA (StrikeFold)
+    float foldHold = 0.0f;               // fold-display hold="3": the driven wave is held to -hold..hold (StrikeFold)
     juce::String thresholdComponentId;   // <threshold  component-id="pN"> (compressor/expander)
     juce::String ratioComponentId;       // <ratio       component-id="pN">
     juce::String refLevelComponentId;    // <ref-level  component-id="pN"> (compressor)

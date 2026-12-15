@@ -748,7 +748,7 @@
 		<knob x="160" y="18" size="21">
 			<parameter component-id="p4" alt="out" />
 		</knob>
-		<fold-display x="190" y="4" width="32" height="37">
+		<fold-display x="190" y="4" width="32" height="37" vca="0.3" hold="3">
 			<fold component-id="p1" alt="fold" />
 			<symmetry component-id="p2" alt="symm" />
 			<mode component-id="p6" alt="mode" />

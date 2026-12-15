@@ -3708,7 +3708,18 @@ void PatchCanvas::paintCustomDisplays(juce::Graphics& g, const Module& m, juce::
             for (int i = 0; i < n; ++i)
             {
                 float x = std::sin((float)i / (float)n * juce::MathConstants<float>::twoPi);
-                float y = x * (1.0f + 15.0f * fold) + symm * (127.0f / 32.0f);
+                // StrikeFold (vca, hold): the bottom vca of Fold is a level t / vca and no fold; above it the fold
+                // f = (t - vca) / (1 - vca) as Fold's, the driven wave held to -hold..hold, Symm's offset after that
+                float g = 1.0f, f = fold;
+                if (cd.foldVca > 0.0f)
+                {
+                    g = std::min(1.0f, fold / cd.foldVca);
+                    f = std::max(0.0f, (fold - cd.foldVca) / (1.0f - cd.foldVca));
+                }
+                float y = x * g * (1.0f + 15.0f * f);
+                if (cd.foldHold > 0.0f)
+                    y = juce::jlimit(-cd.foldHold, cd.foldHold, y);
+                y += symm * (127.0f / 32.0f);
                 float v;
                 if (wrap)
                     v = mod2(y);

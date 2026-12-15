@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- G1-Mods, Claude: **la pantalla de StrikeFold dibuja su VCA**: `fold-display` toma `vca` y `hold` (StrikeFold: 0.3 y 3); por debajo de 0.3 de Fold solo baja el nivel (en 0, silencio), luego pliega, y la cima se aplana como en el sonido. Fold sigue igual.
 - **Capa: Follow** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow`): un módulo nuevo de G1-Mods, frame8
   variante 43, en Oscillator (mods): un glide sobre una línea master. Mst (master-slave) y CV (control) de entrada, Mst
   de salida (como el Slv de un MasterOsc); Follow (127 al instante, de 126 a 0 de 1 ms a 1.45 s) y CV amt, con su morph.
