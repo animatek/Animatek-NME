@@ -712,18 +712,16 @@
     <parameter component-id="p3" index="2" name="index" class="parameter" defaultValue="24" extension="m3" />
     <parameter component-id="p4" index="3" name="cv amount" class="parameter" defaultValue="0" extension="m4" />
     <parameter component-id="p5" index="4" name="feedback" class="parameter" defaultValue="0" extension="m5" />
-    <parameter component-id="p6" index="5" name="lag" class="parameter" defaultValue="0" extension="m6" />
-    <parameter component-id="p7" index="6" name="sync" class="parameter" maxValue="2" defaultValue="0" extension="m7" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
     <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m3" index="2" name="morph:index" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m4" index="3" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m5" index="4" name="morph:feedback" class="morph" role="morph"  minValue="-127" maxValue="127"/>
-    <parameter component-id="m6" index="5" name="morph:lag" class="morph" role="morph"  minValue="-127" maxValue="127"/>
-    <parameter component-id="m7" index="6" name="morph:sync" class="morph" role="morph"  minValue="-2" maxValue="2"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="13.0" />
+    <attribute name="cycles" type="double" value="8.8" />
     <attribute name="x-mem" type="double" value="0.09375" />
     <attribute name="y-mem" type="double" value="0.15625" />
     <attribute name="prog-mem" type="double" value="0.375" />
@@ -2068,6 +2066,38 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#e5babf" />
+  </module>
+  <module component-id="m109041" index="109041" frame="109" subtype="41" name="PLL" fullname="Phase-locked loop (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="45" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="cv" type="input" signal="control" />
+    <connector component-id="c3" index="0" name="mst" type="output" signal="master-slave" />
+    <light component-id="ledLock" name="lock" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="41" minValue="41" maxValue="41">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="rate" class="parameter" defaultValue="64" extension="m1" />
+    <parameter component-id="p2" index="1" name="unused 2" class="parameter" defaultValue="0" />
+    <parameter component-id="p3" index="2" name="unused 3" class="parameter" defaultValue="0" />
+    <parameter component-id="p4" index="3" name="unused 4" class="parameter" defaultValue="0" />
+    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:rate" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="12.4" />
+    <attribute name="x-mem" type="double" value="0.1" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.1" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="3" />
+    <attribute name="background" value="#eda0a4" />
   </module>
 </body>
 </ModuleDescriptions>

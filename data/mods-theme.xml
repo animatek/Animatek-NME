@@ -696,18 +696,8 @@
 		<knob x="134" y="21" size="21">
 			<parameter component-id="p5" alt="feedback" />
 		</knob>
-		<label x="168" y="10">Lag</label>
-		<knob x="166" y="21" size="21">
-			<parameter component-id="p6" alt="lag" />
-		</knob>
-		<label x="203" y="2">Sync</label>
-		<button x="200" y="11" width="34" height="39" cyclic="false" landscape="false">
-			<parameter component-id="p7" alt="sync" />
-			<btn index="0">Off</btn>
-			<btn index="1">Hard</btn>
-			<btn index="2">Soft</btn>
-		</button>
-		<connector x="200" y="58" size="13" class="cAUDIO">
+		<label x="3" y="15">Sync</label>
+		<connector x="3" y="27" size="13" class="cAUDIO">
 			<connector component-id="c5" alt="sync" />
 		</connector>
 		<label x="3" y="46">Mst</label>
@@ -2563,5 +2553,24 @@
 			<connector component-id="c6" alt="eoc" />
 		</connector>
 		<label x="221" y="45">EOC</label>
+	</module>
+	<module component-id="m109041" width="255" height="45">
+		<name>PLL</name>
+		<connector x="3" y="27" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="18" y="28">In</label>
+		<connector x="96" y="27" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="cv" />
+		</connector>
+		<label x="112" y="10">Rate</label>
+		<knob x="112" y="21" size="21">
+			<parameter component-id="p1" alt="rate" />
+		</knob>
+		<light component-id="ledLock" type="led" x="241" y="4" width="7" height="7" />
+		<label x="221" y="28">Mst</label>
+		<connector x="238" y="27" size="13" class="cSLAVE">
+			<connector component-id="c3" alt="mst" />
+		</connector>
 	</module>
 </modules>

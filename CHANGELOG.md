@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Capa: el TZFM con Sync (hard) y el PLL** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM
+  se queda con sus cinco parámetros y gana solo una entrada Sync (audio, arriba a la izquierda): Lag y Sync off/hard/soft
+  de la entrada anterior se quitan (un portamento antes y un plegador después son bloques del G1). Nuevo el **PLL**
+  (frame8 variante 41, Oscillator (mods)): In (audio) y CV (control) de entrada, Mst de salida (master-slave, como el
+  Slv de un MasterOsc), Rate y un LED de enganche; alto 3 filas. Ciclos: TZFM 13.0 → 8.8, PLL 12.4. Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
 - **Capa: Lag y Sync en el TZFM** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM (frame8
   variante 2) es ahora el portador de un oscilador complejo: una entrada Sync (audio), Lag (0-127, un retardo de la
   altura que llega por Master; 0 la sigue al instante) y Sync (Off, Hard, Soft, tres botones en vertical junto a la
