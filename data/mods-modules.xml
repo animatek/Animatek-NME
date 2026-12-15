@@ -700,6 +700,7 @@
     <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
     <connector component-id="c2" index="1" name="cv" type="input" signal="control" />
     <connector component-id="c3" index="2" name="fm" type="input" signal="audio" />
+    <connector component-id="c5" index="3" name="sync" type="input" signal="audio" />
     <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
     <!-- custom parameter(s) -->
     <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="2" minValue="2" maxValue="2">
@@ -711,16 +712,18 @@
     <parameter component-id="p3" index="2" name="index" class="parameter" defaultValue="24" extension="m3" />
     <parameter component-id="p4" index="3" name="cv amount" class="parameter" defaultValue="0" extension="m4" />
     <parameter component-id="p5" index="4" name="feedback" class="parameter" defaultValue="0" extension="m5" />
-    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
-    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="lag" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="sync" class="parameter" maxValue="2" defaultValue="0" extension="m7" />
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
     <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m3" index="2" name="morph:index" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m4" index="3" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m5" index="4" name="morph:feedback" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:lag" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:sync" class="morph" role="morph"  minValue="-2" maxValue="2"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="11.1" />
+    <attribute name="cycles" type="double" value="13.0" />
     <attribute name="x-mem" type="double" value="0.09375" />
     <attribute name="y-mem" type="double" value="0.15625" />
     <attribute name="prog-mem" type="double" value="0.375" />

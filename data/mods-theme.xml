@@ -696,6 +696,20 @@
 		<knob x="134" y="21" size="21">
 			<parameter component-id="p5" alt="feedback" />
 		</knob>
+		<label x="168" y="10">Lag</label>
+		<knob x="166" y="21" size="21">
+			<parameter component-id="p6" alt="lag" />
+		</knob>
+		<label x="203" y="2">Sync</label>
+		<button x="200" y="11" width="34" height="39" cyclic="false" landscape="false">
+			<parameter component-id="p7" alt="sync" />
+			<btn index="0">Off</btn>
+			<btn index="1">Hard</btn>
+			<btn index="2">Soft</btn>
+		</button>
+		<connector x="200" y="58" size="13" class="cAUDIO">
+			<connector component-id="c5" alt="sync" />
+		</connector>
 		<label x="3" y="46">Mst</label>
 		<connector x="3" y="58" size="13" class="cAUDIO">
 			<connector component-id="c1" alt="master" />
