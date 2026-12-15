@@ -2090,7 +2090,7 @@
     <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
     <parameter component-id="m1" index="0" name="morph:rate" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="12.4" />
+    <attribute name="cycles" type="double" value="13.4" />
     <attribute name="x-mem" type="double" value="0.1" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="0.5" />
