@@ -1179,6 +1179,12 @@ void ConnectionManager::sendParameter(int slot, int section, int moduleId, int p
         + " param=" + juce::String(parameterId)
         + " value=" + juce::String(value));
 
+    // Behind any structural edit still queued or waiting for its ACK: a parameter of a module
+    // whose NewModule has not reached the synth yet would be dropped there.
+    const int key = ((slot & 0x03) << 24) | ((section & 0x7F) << 16) | ((moduleId & 0x7F) << 8) | (parameterId & 0x7F);
+    if (queueBehindAckedEdits(SysEx::encode(NmCmd::ParameterChange, slot, payload, true), true, key))
+        return;
+
     // Parameter messages use cc=0x13, have checksum, no reply expected.
     // Addressed to the owning slot, not necessarily the hardware-focused one
     // (confirmed on real hardware that the G1 applies it regardless).
@@ -1203,8 +1209,9 @@ void ConnectionManager::sendParameterFromUser(int slot, int section, int moduleI
             focus.module = moduleId;
             focus.parameter = parameterId;
             // Exactly the original's frame: cc 0x13, no checksum, no reply
-            protocol.sendMessage(NmCmd::ParameterChange, slot, focus.encode(),
-                                 /*expectsReply=*/false, /*addChecksum=*/false);
+            if (!queueBehindAckedEdits(SysEx::encode(NmCmd::ParameterChange, slot, focus.encode(), false), false))
+                protocol.sendMessage(NmCmd::ParameterChange, slot, focus.encode(),
+                                     /*expectsReply=*/false, /*addChecksum=*/false);
             last = { pid, section, moduleId, parameterId };
         }
     }
@@ -1321,7 +1328,7 @@ void ConnectionManager::sendPatchTitle(int slot, const juce::String& title)
     const int pid = getPatchId(slot);
     SetPatchTitleMessage msg(slot, pid, title);
     auto sysex = msg.toSysEx(slot);
-    sendRawSysEx(sysex);
+    sendEdit(sysex);
 
     DBG("sendPatchTitle: slot=" + juce::String(slot)
         + " pid=" + juce::String(pid)
@@ -1370,6 +1377,35 @@ void ConnectionManager::sendRawSysEx(const std::vector<uint8_t>& sysex)
         return;
 
     protocol.sendRawSysEx(sysex);
+}
+
+void ConnectionManager::sendEdit(const std::vector<uint8_t>& sysex)
+{
+    if (!isConnected())
+        return;
+    if (!queueBehindAckedEdits(sysex))
+        sendRawSysEx(sysex);
+}
+
+bool ConnectionManager::queueBehindAckedEdits(const std::vector<uint8_t>& sysex, bool hasChecksum, int paramKey)
+{
+    if (isAckedQueueIdle())
+        return false;
+    if (paramKey >= 0)
+        for (auto it = ackedQueue.rbegin(); it != ackedQueue.rend() && !it->expectsAck; ++it)
+            if (it->paramKey == paramKey)
+            {
+                it->bytes = sysex;   // a knob still turning: its latest value, in the place of the first
+                return true;
+            }
+    QueuedSysEx q;
+    q.bytes = sysex;
+    q.slot = sysex.size() > 2 ? (sysex[2] & 0x03) : currentSlot;
+    q.expectsAck = false;
+    q.hasChecksum = hasChecksum;
+    q.paramKey = paramKey;
+    ackedQueue.push_back(std::move(q));
+    return true;
 }
 
 void ConnectionManager::greetSynth()
@@ -1445,6 +1481,23 @@ void ConnectionManager::sendAckedSysEx(const std::vector<uint8_t>& sysex, bool a
 void ConnectionManager::drainAckedQueue()
 {
     if (!isConnected() || ackedQueueWaiting || ackedQueue.empty())
+        return;
+
+    // The edits that wait for no ACK and had only kept their place: out now, with the pid the
+    // synth has (an ACK may have resynced it since they were queued).
+    while (!ackedQueue.empty() && !ackedQueue.front().expectsAck)
+    {
+        auto edit = std::move(ackedQueue.front());
+        ackedQueue.pop_front();
+        if (edit.bytes.size() > 6 && edit.bytes.front() == 0xF0 && edit.bytes.back() == 0xF7)
+        {
+            edit.bytes[4] = static_cast<uint8_t>(slotPatchIds[static_cast<size_t>(edit.slot & 0x03)] & 0x7F);
+            if (edit.hasChecksum)
+                edit.bytes[edit.bytes.size() - 2] = SysEx::checksum(edit.bytes.data(), edit.bytes.size() - 2);
+        }
+        sendRawSysEx(edit.bytes);
+    }
+    if (ackedQueue.empty())
         return;
 
     auto msg = ackedQueue.front();

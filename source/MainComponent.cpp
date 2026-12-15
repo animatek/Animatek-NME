@@ -6206,9 +6206,9 @@ void MainComponent::clearDroppedPanelAssignments(int slot)
     {
         const int pid = synthHub.getPatchId(slot);
         for (int knob : dropped.knobs)
-            synthHub.sendRawSysEx(slot, KnobAssignmentMessage::deassign(pid, knob, SynthHub::local(slot)));
+            synthHub.sendEdit(slot, KnobAssignmentMessage::deassign(pid, knob, SynthHub::local(slot)));
         for (int ctrl : dropped.ctrls)
-            synthHub.sendRawSysEx(slot, MidiCtrlAssignmentMessage::deassign(pid, ctrl, SynthHub::local(slot)));
+            synthHub.sendEdit(slot, MidiCtrlAssignmentMessage::deassign(pid, ctrl, SynthHub::local(slot)));
 
         std::cout << "[SYNC] Panel cleared of " << dropped.knobs.size()
                   << " orphaned knob assignment(s) and " << dropped.ctrls.size()

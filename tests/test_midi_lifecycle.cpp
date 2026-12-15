@@ -409,3 +409,52 @@ TEST_CASE("A synth in its update mode answers but is not connected")
     CHECK(connection.isConnected());
     CHECK_FALSE(connection.isInUpdateMode());
 }
+
+// A patch built through the MCP bridge one step at a time (2026-12-15): add_module returns as soon as
+// its NewModule is queued, so the set_parameter calls that followed went out before the modules they
+// were for existed on the synth. The synth drops a ParameterChange for a module it does not have, the
+// NewModule then made the module with its defaults, and the patch played other values than the editor
+// showed (the recorded PC Port stream: eight modules' parameters ahead of their NewModule). An edit
+// the synth does not ACK waits behind the acked edits already queued, in order; with nothing queued it
+// goes out at once, as before.
+TEST_CASE("An edit sent while acked edits wait goes out after them, in order")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    frames.clear();
+
+    const auto newModuleA = SysEx::encode(0x1f, 0, {0x01, 0x18, 0x01});   // stand-ins: what matters is the order
+    const auto newModuleB = SysEx::encode(0x1f, 0, {0x01, 0x18, 0x02});
+    connection.sendAckedSysEx(newModuleA);
+    connection.sendAckedSysEx(newModuleB);
+    REQUIRE(frames.size() == 1);
+
+    connection.sendParameter(0, 1, 2, 0, 40);         // module B's: it waits for B
+    connection.sendParameter(0, 1, 2, 0, 41);         // the same parameter again: one message, the last value
+    connection.sendParameter(0, 1, 2, 1, 7);
+    const auto knob = SysEx::encode(0x17, 0, {0x01, 0x25, 0x01, 0x02, 0x00});
+    connection.sendEdit(knob);
+    CHECK(frames.size() == 1);
+
+    receive(connection.getProtocol(), NmCmd::ACK, {1, 0x7f, 1});
+    REQUIRE(frames.size() == 2);
+    CHECK(frames[1] == newModuleB);
+
+    receive(connection.getProtocol(), NmCmd::ACK, {1, 0x7f, 1});
+    REQUIRE(frames.size() == 5);
+    const auto params = [&frames](size_t k) {
+        const auto m = SysEx::decode(frames[k].data(), frames[k].size());
+        CHECK(m.cc == NmCmd::ParameterChange);
+        return std::vector<uint8_t>(m.payload.begin(), m.payload.begin() + std::min<size_t>(6, m.payload.size()));
+    };
+    CHECK(params(2) == std::vector<uint8_t>{1, 0x40, 1, 2, 0, 41});
+    CHECK(params(3) == std::vector<uint8_t>{1, 0x40, 1, 2, 1, 7});
+    CHECK(frames[4] == knob);
+    CHECK(connection.isAckedQueueIdle());
+
+    // Nothing queued: straight out, as before.
+    connection.sendParameter(0, 1, 2, 0, 50);
+    REQUIRE(frames.size() == 6);
+    CHECK(params(5) == std::vector<uint8_t>{1, 0x40, 1, 2, 0, 50});
+}

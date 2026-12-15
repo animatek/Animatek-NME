@@ -119,6 +119,12 @@ public:
     void sendNoteOn(int note, int velocity);
     void sendNoteOff(int note);
     void sendRawSysEx(const std::vector<uint8_t>& sysex);       // Fire-and-forget (no ACK needed)
+    // A patch edit the synth does not ACK (a knob, controller or morph assignment, the patch's
+    // name). Out at once when no acked edit is queued or waiting for its ACK; otherwise queued
+    // behind them, in order, so it cannot reach the synth before the module or cable it is for
+    // (the synth drops an edit for a module it does not have yet). Parameters go the same way
+    // (sendParameter).
+    void sendEdit(const std::vector<uint8_t>& sysex);
 
     // OS update (OsUpdate.h). A synth in its boot ROM's update utility answers the greeting
     // but is not connected: it takes nothing an editor sends but the update, which goes out
@@ -625,6 +631,11 @@ private:
         std::vector<uint8_t> bytes;
         bool allowNewPatchInSlotReply = false;
         int slot = 0;  // From the SysEx header at enqueue time; selects which slot's pid is patched in at send time
+        // An edit the synth does not ACK (sendEdit, sendParameter), held here only to keep its
+        // place behind the acked edits: sent when its turn comes, without waiting.
+        bool expectsAck = true;
+        bool hasChecksum = true;   // the focus message has none: the pid is patched without one
+        int paramKey = -1;         // a ParameterChange's slot/section/module/parameter, to coalesce
     };
 
     std::deque<QueuedSysEx> ackedQueue;
@@ -633,6 +644,10 @@ private:
     int ackedQueueGeneration = 0;         // Incremented each time a message is sent; invalidates old timeouts
     static constexpr int ackedTimeoutMs = 3000;  // 3 s timeout per message
     void drainAckedQueue();              // Send next from queue if not already waiting
+    // Queues an edit the synth does not ACK behind the acked edits when there are any (true);
+    // false when nothing waits and the caller sends it at once. A ParameterChange (paramKey >= 0)
+    // replaces a queued one of the same parameter that has no acked edit after it.
+    bool queueBehindAckedEdits(const std::vector<uint8_t>& sysex, bool hasChecksum = true, int paramKey = -1);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ConnectionManager)
 };
