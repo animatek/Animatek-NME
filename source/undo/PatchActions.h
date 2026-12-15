@@ -1310,6 +1310,14 @@ private:
                 ctx_.connMgr.sendRawSysEx(rangeMsg.toSysEx(slot));
             }
         }
+        else if (ctx_.connMgr.isConnected())
+        {
+            // Taken out of its group: tell the synth too (morph 4 = none), or it keeps
+            // morphing the parameter and the editor shows it unmorphed.
+            int pid = ctx_.connMgr.getPatchId(ctx_.slot);
+            MorphAssignmentMessage msg(pid, section_, moduleId_, paramId_, 4);
+            ctx_.connMgr.sendRawSysEx(msg.toSysEx(ctx_.slot));
+        }
         ctx_.repaint();
     }
 

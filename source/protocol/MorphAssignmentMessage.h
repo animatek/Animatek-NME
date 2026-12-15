@@ -20,7 +20,7 @@ public:
      * @param section   Voice area (0=common, 1=poly)
      * @param moduleIdx Module index within section
      * @param paramIdx  Parameter index within module
-     * @param morph     Morph group (0-3)
+     * @param morph     Morph group (0-3), or 4 to take the parameter out of its group
      */
     MorphAssignmentMessage(int pid, int section, int moduleIdx, int paramIdx, int morph);
 

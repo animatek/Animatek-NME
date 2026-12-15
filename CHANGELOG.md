@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- G1-Mods, Claude: **quitar un parámetro de su grupo de morph se lo dice al sintetizador** (MorphAssignment con morph 4): antes el editor lo quitaba solo en su lado y el sintetizador seguía haciendo morph del parámetro (Fredrik en G1-Emu, 2026-12-15).
 - G1-Mods, Claude: **tests de los frames al día**: desde abd099c (2026-12-12) el parámetro 4 de Fold es un interruptor (0-1); dos casos de `test_escape_frames` aún esperaban 127 y escribían 90 en él (el valor se recorta, el volcado no cambia de anchura). Solo el test cambia.
 - **Capa: el Slope** (2026-12-15, zombieFredrik con Claude; G1-Mods `slope` 9ad30e2): un módulo nuevo de G1-Mods,
   frame8 variante 40, un generador de pendientes (slew, envolvente y LFO) en la categoría Envelope (mods): In, Trig
