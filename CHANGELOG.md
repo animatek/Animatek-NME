@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: Follow suelta al fondo** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-hold`): como el FOLLOW del
+  DPO, a 0 la salida ya no sigue y se queda en la altura que tenía (también si el CV lleva Follow por debajo de 0);
+  cerca del fondo el retardo crece sin límite (1.5 s a 15, 57 s a 1). Solo cambian los ciclos, 8.8 → 10.5 (71 ciclos
+  con su log de quinto grado). Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
 - **Capa: DirtySpike con Angle y Drive** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): tres
   parámetros nuevos y una entrada. Angle (por defecto 127) es el nivel de la onda donde se forman los picos: arriba en
   las crestas, como antes; al bajar cada pico se parte en dos que se separan hacia los cruces por cero, donde el positivo y
