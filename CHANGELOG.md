@@ -26,6 +26,16 @@
   DPO, a 0 la salida ya no sigue y se queda en la altura que tenía (también si el CV lleva Follow por debajo de 0);
   cerca del fondo el retardo crece sin límite (1.5 s a 15, 57 s a 1). Solo cambian los ciclos, 8.8 → 10.5 (71 ciclos
   con su log de quinto grado). Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
+- **Capa: DirtySpike vuelve al primer pico; solo se protege un pico desplazado; Drive se desliza** (2026-12-15,
+  zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): la campana suave de R17 (la entrada siguiente) se retira:
+  Fredrik la tocó con un seno simple y no se parecía en nada al primer DirtySpike (el modelo cambió la fórmula y
+  perdió el sonido). Ahora se conserva la primera fórmula y solo la variable de q se ensancha y redondea en la
+  punta tanto como se mueven la onda y el nivel de Angle en una muestra, y solo lejos de los extremos: con Angle
+  en 127 (y en 0) la salida es el primer DirtySpike palabra por palabra. Un pico desplazado ya no aliasa (un seno
+  a 330 Hz: unos -56 dB fuera de los armónicos, antes -26; a 1.3 kHz -38 a -47, antes -10); donde la onda es
+  empinada su pico es más bajo (limitado en banda). Drive se desliza como los otros mandos (se oían saltos).
+  Mismos parámetros y entradas; ciclos 28.0 (190), x-mem 1.9, y-mem 0.4, prog-mem 4.5, escrito con
+  `make_nme_data.py --layer` (sin tocar el `vca`/`hold` de StrikeFold); `check_nme_data.py` de G1-Mods: ok.
 - **Capa: DirtySpike sin aliasing** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): cada pico es
   ahora una campana suave sin esquina cuyo ancho sigue el paso de la onda, nunca más estrecho que dos muestras; con
   Angle por debajo de 127 el pico anterior aliasaba (-27 dB fuera de los armónicos a 330 Hz, -8 dB a 1.3 kHz; ahora
