@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: el DirtySpike** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): un módulo nuevo de G1-Mods, frame8
+  variante 42, un modelador de onda en la categoría Audio (mods): de un seno a un pico fino (Shape 64) y a un triángulo
+  sucio con una muesca en cada punta (127). In y CV de entrada, Out de salida; Shape, CV amt y Level. Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - G1-Mods, Claude: **capa: el LED de Strike en el panel de StrikeFold** (el OS lo manda; sin él, los LED de los módulos después de StrikeFold salían corridos uno: un AD-Env parpadeaba sin nada en su entrada).
 - G1-Mods, Claude: **quitar un parámetro de su grupo de morph se lo dice al sintetizador** (MorphAssignment con morph 4): antes el editor lo quitaba solo en su lado y el sintetizador seguía haciendo morph del parámetro (Fredrik en G1-Emu, 2026-12-15).
 - G1-Mods, Claude: **tests de los frames al día**: desde abd099c (2026-12-12) el parámetro 4 de Fold es un interruptor (0-1); dos casos de `test_escape_frames` aún esperaban 127 y escribían 90 en él (el valor se recorta, el volcado no cambia de anchura). Solo el test cambia.

@@ -2551,4 +2551,28 @@
 		</connector>
 		<label x="221" y="45">EOC</label>
 	</module>
+	<module component-id="m109042" width="255" height="45">
+		<name>DirtySpike</name>
+		<connector x="4" y="27" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="cv" />
+		</connector>
+		<knob x="20" y="23" size="21">
+			<parameter component-id="p2" alt="cv amount" />
+		</knob>
+		<label x="68" y="1">Shape</label>
+		<knob x="66" y="12" size="29">
+			<parameter component-id="p1" alt="shape" />
+		</knob>
+		<label x="103" y="6">Level</label>
+		<knob x="104" y="18" size="21">
+			<parameter component-id="p3" alt="level" />
+		</knob>
+		<connector x="196" y="27" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<image x="209" y="28" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
+		<connector x="236" y="27" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+	</module>
 </modules>
