@@ -2228,7 +2228,7 @@
     <parameter component-id="m1" index="0" name="morph:follow" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m2" index="1" name="morph:cv amt" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="8.8" />
+    <attribute name="cycles" type="double" value="10.5" />
     <attribute name="x-mem" type="double" value="0.1" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="0.5" />
