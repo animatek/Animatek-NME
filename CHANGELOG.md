@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Capa: Cartesian con un solo control, Path** (2026-12-15, zombieFredrik con Claude; G1-Mods `cartesian` 957551c): ya no hay Mode; Path va de 0 a 16: 0 es XY (Clk X por la fila, Clk Y por la columna), 1 a 16 los dieciséis caminos. El selector Path empieza por XY; los botones de Mode desaparecen. Parámetros: 32 Path, 33 Range. Escrito con `make_nme_data.py --layer`.
+- G1-Mods, zombieFredrik, Claude: **botón con `led-step`**: un botón que se enciende en rojo mientras el medidor de pasos del módulo está en su paso; el interruptor de una celda de secuenciador hace también de LED de paso (Cartesian). El módulo pide su par de medidores aunque no tenga led-array.
 - G1-Mods, zombieFredrik, Claude: **led-array con `first`**: el paso que muestra su primer LED, para que varios led-arrays (una fila, o un LED cada uno) compartan los pasos de un secuenciador por el panel. Cartesian lo usa: un LED junto a cada celda; sus modos se llaman XY y Path.
 - **Capa: Cartesian, un módulo nuevo de G1-Mods** (2026-12-15, zombieFredrik con Claude; G1-Mods rama
   `cartesian`): un secuenciador cartesiano de 4 x 4 (frame40, subtipo 4). Dieciséis valores con un interruptor

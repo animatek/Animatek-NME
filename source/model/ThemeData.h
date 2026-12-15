@@ -43,6 +43,8 @@ struct ThemeButton
     juce::String callMethod;   // e.g. "rnd", "shift", "invert", "min", "max"
     juce::String callComponent; // <call component="..."> → the call is scoped to that display
     int callValue = 0;         // e.g. shift amount (-2..+2) for "shift" method
+    int ledStep = -1;          // led-step="n": the button lights (red) while the module's step meter is at n,
+                               // a sequencer cell's switch that is also its step LED
 };
 
 struct ThemeLabel
