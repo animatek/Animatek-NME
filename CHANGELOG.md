@@ -6,6 +6,22 @@
   pasa a ser un tipo de control, como el MasterOsc, en dos turnos; los ciclos bajan de 10.5 a 2.0 (71 por muestra a
   96 kHz → 53 en el tick más caro). Los tiempos, la retención a 0 y el CV no cambian. Escrito con `make_nme_data.py
   --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
+- **Capa: Cartesian más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): los mismos valores,
+  tick a tick, con 161 ciclos en su tick más caro en vez de 189 (un evento por tick, como antes, hecho en su tick).
+  Solo cambian los ciclos, 7.0 → 5.9. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra
+  esta capa.
+- **Capa: LPG más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo sonido, palabra por
+  palabra, con 83 ciclos en su muestra más cara en vez de 96 (las palabras de cada turno en el orden en que las
+  encuentra). Solo cambian los ciclos, 14.2 → 12.3. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de
+  G1-Mods contra esta capa.
+- **Capa: PLL más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo lazo, palabra por
+  palabra (mismo tiempo de enganche, 31 ms a Rate 64), con 50 ciclos en la muestra con flanco en vez de 91. Solo
+  cambian los ciclos, 13.4 → 7.4. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta
+  capa.
+- **Capa: TZFM más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo sonido, palabra por
+  palabra, con 44 ciclos en vez de 60 (lee sus datos y sus entradas en los movimientos paralelos de las instrucciones
+  que calculan). Solo cambian los ciclos, 8.8 → 6.5. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de
+  G1-Mods contra esta capa.
 - **Capa: Follow suelta al fondo** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-hold`): como el FOLLOW del
   DPO, a 0 la salida ya no sigue y se queda en la altura que tenía (también si el CV lleva Follow por debajo de 0);
   cerca del fondo el retardo crece sin límite (1.5 s a 15, 57 s a 1). Solo cambian los ciclos, 8.8 → 10.5 (71 ciclos
