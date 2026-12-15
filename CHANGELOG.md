@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- G1-Mods, zombieFredrik, Claude: **led-array con `first`**: el paso que muestra su primer LED, para que varios led-arrays (una fila, o un LED cada uno) compartan los pasos de un secuenciador por el panel. Cartesian lo usa: un LED junto a cada celda; sus modos se llaman XY y Path.
 - **Capa: Cartesian, un módulo nuevo de G1-Mods** (2026-12-15, zombieFredrik con Claude; G1-Mods rama
   `cartesian`): un secuenciador cartesiano de 4 x 4 (frame40, subtipo 4). Dieciséis valores con un interruptor
   cada uno que salta su celda; Mode Cartesian (Clk X por la fila, Clk Y por la columna) o Snake (Clk X por uno

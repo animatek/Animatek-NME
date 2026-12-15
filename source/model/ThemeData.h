@@ -85,6 +85,8 @@ struct ThemeLight
     int ledOnValue = -1;    // if >= 0: LED activates when paired meter reaches this value
     int steps = 16;         // led-array: how many LEDs in the row (a sequencer's steps)
     bool bits = false;      // led-array: one LED a bit of the meter's 14-bit value, not one lit step
+    int first = 0;          // led-array: the step its first LED shows, so several led-arrays (rows, or one
+                            // LED each) can share one sequencer's steps across a panel
 };
 
 struct ThemeGroupBox

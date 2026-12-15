@@ -2780,8 +2780,8 @@ void PatchCanvas::paintLights(juce::Graphics& g, const Module& m, int section, j
             const int kSteps = tl.steps;
             int rawStep = (meterBase < 128) ? globalMeterValues[meterBase] : 16;
             int activeStep = -1;
-            if (rawStep >= 0 && rawStep < kSteps)
-                activeStep = rawStep;
+            if (rawStep >= tl.first && rawStep < tl.first + kSteps)
+                activeStep = rawStep - tl.first;
             // `bits`: the OS sends the meter's word as two 7-bit values, the low
             // 7 bits on B (this slot) and the next 7 on A (the next): one LED a bit
             // (the G1-Mods Turing Machine's register).
