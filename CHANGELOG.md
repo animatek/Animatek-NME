@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: Fold y StrikeFold con un CV en Symm** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): cada uno gana
+  una entrada Symm CV (bipolar) y su cantidad, Symm amt, en una fila de abajo con el CV de Fold (paneles de 5 filas);
+  el recorrido de Symm es ahora una vuelta entera del plegado (0 a 4), y el `fold-display` lo dibuja así
+  (`symm * 127 / 32` en vez de `symm / 2`). El LED de Strike sigue en su sitio.
 - **Capa: el DirtySpike** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): un módulo nuevo de G1-Mods, frame8
   variante 42, un modelador de onda en la categoría Audio (mods): de un seno a un pico fino (Shape 64) y a un triángulo
   sucio con una muesca en cada punta (127). In y CV de entrada, Out de salida; Shape, CV amt y Level. Escrito con

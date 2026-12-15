@@ -3669,8 +3669,8 @@ void PatchCanvas::paintCustomDisplays(juce::Graphics& g, const Module& m, juce::
         }
 
         // --- Fold display (G1-Mods' Fold and StrikeFold) ---
-        // One period of a sine through the module as its DSP code does it: driven by 1 + 15 Fold, Symm / 2
-        // added, then folded into -1..1 with rounded tips (Mode 0) or wrapped, what passes the top coming
+        // One period of a sine through the module as its DSP code does it: driven by 1 + 15 Fold, Symm's offset
+        // added (value / 32: 0 to 4, a whole period of the fold, since G1-Mods 2026-12-15), then folded into -1..1 with rounded tips (Mode 0) or wrapped, what passes the top coming
         // back from the bottom (Mode 1); the DC the DC blocker takes out is taken out here too. The sine
         // that goes in is drawn faintly behind what comes out.
         if (type == "fold-display")
@@ -3694,7 +3694,7 @@ void PatchCanvas::paintCustomDisplays(juce::Graphics& g, const Module& m, juce::
             for (int i = 0; i < n; ++i)
             {
                 float x = std::sin((float)i / (float)n * juce::MathConstants<float>::twoPi);
-                float y = x * (1.0f + 15.0f * fold) + 0.5f * symm;
+                float y = x * (1.0f + 15.0f * fold) + symm * (127.0f / 32.0f);
                 float v;
                 if (wrap)
                     v = mod2(y);
