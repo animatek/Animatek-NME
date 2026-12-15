@@ -756,6 +756,7 @@
 			<connector component-id="c3" alt="strike" />
 		</connector>
 		<label x="19" y="47">Strike</label>
+		<light component-id="ledTriggerIn" type="led" x="48" y="48" width="7" height="7" />
 		<connector x="196" y="45" size="13" class="cAUDIO">
 			<connector component-id="c2" alt="in" />
 		</connector>
