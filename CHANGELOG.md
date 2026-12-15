@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Capa: DirtySpike con Angle y Drive** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): tres
+  parámetros nuevos y una entrada. Angle (por defecto 127) es el nivel de la onda donde se forman los picos: arriba en
+  las crestas, como antes; al bajar cada pico se parte en dos que se separan hacia los cruces por cero, donde el positivo y
+  el negativo se encuentran, y abajo vuelven a las crestas invertidos; con una sierra el pico recorre el ciclo entero.
+  Angle CV (control, bipolar) con su cantidad, Angle amt; Drive (por defecto 0, la ganancia de antes) para una entrada
+  más baja que la de un oscilador, hasta cuatro veces. Panel por las reglas de la casa, alto 5 filas: Shape grande,
+  Angle, Drive y Level arriba; abajo los dos pares CV y cantidad (Shape y Angle), In y Out. Los parámetros viejos
+  conservan su índice (Shape, CV amt, Level); ciclos 15.2. Escrito con `make_nme_data.py --layer` (el `vca`/`hold` del
+  `fold-display` de StrikeFold, que la rama `next` de G1-Mods aún no tiene, se dejó como estaba);
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - G1-Mods, Claude: **la pantalla de StrikeFold dibuja su VCA**: `fold-display` toma `vca` y `hold` (StrikeFold: 0.3 y 3); por debajo de 0.3 de Fold solo baja el nivel (en 0, silencio), luego pliega, y la cima se aplana como en el sonido. Fold sigue igual.
 - **Capa: Follow** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow`): un módulo nuevo de G1-Mods, frame8
   variante 43, en Oscillator (mods): un glide sobre una línea master. Mst (master-slave) y CV (control) de entrada, Mst
