@@ -723,7 +723,7 @@
     <parameter component-id="m4" index="3" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m5" index="4" name="morph:feedback" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="8.8" />
+    <attribute name="cycles" type="double" value="6.5" />
     <attribute name="x-mem" type="double" value="0.09375" />
     <attribute name="y-mem" type="double" value="0.15625" />
     <attribute name="prog-mem" type="double" value="0.375" />
