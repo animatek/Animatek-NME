@@ -2099,5 +2099,107 @@
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#eda0a4" />
   </module>
+  <module component-id="m119004" index="119004" frame="119" subtype="4" name="Cartesian" fullname="Cartesian sequencer (G1-Mods)" category="Sequencer (mods)">
+    <image type="screenshot" src="img/modules/module-91.png" width="256" height="90" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-91.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-91.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="clk x" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="clk y" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="rst" type="input" signal="logic" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="control" />
+    <connector component-id="c5" index="1" name="gate" type="output" signal="logic" />
+    <connector component-id="c6" index="2" name="x" type="output" signal="control" />
+    <connector component-id="c7" index="3" name="y" type="output" signal="control" />
+    <light component-id="ledCell" type="led-array" name="Cell" minValue="0" maxValue="16" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="4" minValue="4" maxValue="4">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="val 1" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="val 2" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="val 3" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="val 4" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="val 5" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="val 6" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="val 7" class="parameter" defaultValue="0" extension="m7" />
+    <parameter component-id="p8" index="7" name="val 8" class="parameter" defaultValue="0" extension="m8" />
+    <parameter component-id="p9" index="8" name="val 9" class="parameter" defaultValue="0" extension="m9" />
+    <parameter component-id="p10" index="9" name="val 10" class="parameter" defaultValue="0" extension="m10" />
+    <parameter component-id="p11" index="10" name="val 11" class="parameter" defaultValue="0" extension="m11" />
+    <parameter component-id="p12" index="11" name="val 12" class="parameter" defaultValue="0" extension="m12" />
+    <parameter component-id="p13" index="12" name="val 13" class="parameter" defaultValue="0" extension="m13" />
+    <parameter component-id="p14" index="13" name="val 14" class="parameter" defaultValue="0" extension="m14" />
+    <parameter component-id="p15" index="14" name="val 15" class="parameter" defaultValue="0" extension="m15" />
+    <parameter component-id="p16" index="15" name="val 16" class="parameter" defaultValue="0" extension="m16" />
+    <parameter component-id="p17" index="16" name="on 1" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m17" />
+    <parameter component-id="p18" index="17" name="on 2" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m18" />
+    <parameter component-id="p19" index="18" name="on 3" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m19" />
+    <parameter component-id="p20" index="19" name="on 4" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m20" />
+    <parameter component-id="p21" index="20" name="on 5" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m21" />
+    <parameter component-id="p22" index="21" name="on 6" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m22" />
+    <parameter component-id="p23" index="22" name="on 7" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m23" />
+    <parameter component-id="p24" index="23" name="on 8" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m24" />
+    <parameter component-id="p25" index="24" name="on 9" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m25" />
+    <parameter component-id="p26" index="25" name="on 10" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m26" />
+    <parameter component-id="p27" index="26" name="on 11" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m27" />
+    <parameter component-id="p28" index="27" name="on 12" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m28" />
+    <parameter component-id="p29" index="28" name="on 13" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m29" />
+    <parameter component-id="p30" index="29" name="on 14" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m30" />
+    <parameter component-id="p31" index="30" name="on 15" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m31" />
+    <parameter component-id="p32" index="31" name="on 16" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m32" />
+    <parameter component-id="p33" index="32" name="path" class="parameter" maxValue="16" defaultValue="0" extension="m33" />
+    <parameter component-id="p34" index="33" name="range" class="parameter" defaultValue="127" extension="m34" />
+    <parameter component-id="p35" index="34" name="off" class="parameter" maxValue="1" defaultValue="0" extension="m35" />
+    <parameter component-id="p36" index="35" name="unused 36" class="parameter" defaultValue="0" />
+    <parameter component-id="p37" index="36" name="unused 37" class="parameter" defaultValue="0" />
+    <parameter component-id="p38" index="37" name="unused 38" class="parameter" defaultValue="0" />
+    <parameter component-id="p39" index="38" name="unused 39" class="parameter" defaultValue="0" />
+    <parameter component-id="p40" index="39" name="unused 40" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:val 1" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m2" index="1" name="morph:val 2" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m3" index="2" name="morph:val 3" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m4" index="3" name="morph:val 4" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m5" index="4" name="morph:val 5" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m6" index="5" name="morph:val 6" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m7" index="6" name="morph:val 7" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m8" index="7" name="morph:val 8" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m9" index="8" name="morph:val 9" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m10" index="9" name="morph:val 10" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m11" index="10" name="morph:val 11" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m12" index="11" name="morph:val 12" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m13" index="12" name="morph:val 13" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m14" index="13" name="morph:val 14" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m15" index="14" name="morph:val 15" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m16" index="15" name="morph:val 16" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m17" index="16" name="morph:on 1" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m18" index="17" name="morph:on 2" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m19" index="18" name="morph:on 3" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m20" index="19" name="morph:on 4" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m21" index="20" name="morph:on 5" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m22" index="21" name="morph:on 6" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m23" index="22" name="morph:on 7" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m24" index="23" name="morph:on 8" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m25" index="24" name="morph:on 9" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m26" index="25" name="morph:on 10" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m27" index="26" name="morph:on 11" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m28" index="27" name="morph:on 12" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m29" index="28" name="morph:on 13" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m30" index="29" name="morph:on 14" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m31" index="30" name="morph:on 15" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m32" index="31" name="morph:on 16" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m33" index="32" name="morph:path" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m34" index="33" name="morph:range" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m35" index="34" name="morph:off" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="7.0" />
+    <attribute name="x-mem" type="double" value="1.5" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="2.0" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="7" />
+    <attribute name="background" value="#e5babf" />
+  </module>
 </body>
 </ModuleDescriptions>

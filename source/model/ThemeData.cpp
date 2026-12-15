@@ -348,6 +348,8 @@ void ThemeData::parseButton(const juce::XmlElement& elem, ModuleTheme& theme)
     tb.isIncrement = (elem.getStringAttribute("mode") == "increment");
     tb.landscape = (elem.getStringAttribute("landscape") == "true");
     tb.reversed = (elem.getStringAttribute("reverse") == "true");
+    if (elem.hasAttribute("led-step"))
+        tb.ledStep = juce::jlimit(0, 127, elem.getIntAttribute("led-step"));
 
     juce::String paramAlt;
     if (auto* param = elem.getChildByName("parameter"))
@@ -533,6 +535,7 @@ void ThemeData::parseLight(const juce::XmlElement& elem, ModuleTheme& theme)
         tl.ledOnValue = elem.getIntAttribute("ledOnValue");
     tl.steps = juce::jlimit(1, 16, elem.getIntAttribute("steps", 16));
     tl.bits = elem.getBoolAttribute("bits", false);
+    tl.first = juce::jlimit(0, 127, elem.getIntAttribute("first", 0));
 
     theme.lights.push_back(tl);
 }

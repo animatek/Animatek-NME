@@ -2724,6 +2724,20 @@ void PatchCanvas::paintLights(juce::Graphics& g, const Module& m, int section, j
     const juce::Colour ledGreen    = activeScheme_.ledStep;
     const juce::Colour ledGreenOff = ledGreen.darker(0.85f);
 
+    // Buttons that are also step LEDs (led-step): lit red over the button while the
+    // module's step meter (channel B, as a led-array reads it) is at their step.
+    if (meterBase < 128)
+        for (auto& tb : theme.buttons)
+            if (tb.ledStep >= 0 && globalMeterValues[meterBase] == tb.ledStep)
+            {
+                auto r = juce::Rectangle<float>(static_cast<float>(bounds.getX() + tb.x), static_cast<float>(bounds.getY() + tb.y),
+                                                static_cast<float>(tb.width), static_cast<float>(tb.height)).reduced(1.0f);
+                g.setColour(juce::Colour(0xffe8322a).withAlpha(0.85f));
+                g.fillRoundedRectangle(r, 2.0f);
+                g.setColour(juce::Colour(0xffff6a5a));
+                g.drawRoundedRectangle(r, 2.0f, 1.0f);
+            }
+
     // Build map of meter vertical centers (for LED alignment) and meter index
     // per component-id. NOMAD's LightProcessor gives every meter/led-array
     // module a pair of global slots in wire order: even = channel B, odd =
@@ -2780,8 +2794,8 @@ void PatchCanvas::paintLights(juce::Graphics& g, const Module& m, int section, j
             const int kSteps = tl.steps;
             int rawStep = (meterBase < 128) ? globalMeterValues[meterBase] : 16;
             int activeStep = -1;
-            if (rawStep >= 0 && rawStep < kSteps)
-                activeStep = rawStep;
+            if (rawStep >= tl.first && rawStep < tl.first + kSteps)
+                activeStep = rawStep - tl.first;
             // `bits`: the OS sends the meter's word as two 7-bit values, the low
             // 7 bits on B (this slot) and the next 7 on A (the next): one LED a bit
             // (the G1-Mods Turing Machine's register).

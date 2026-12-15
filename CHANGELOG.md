@@ -20,6 +20,16 @@
   frame8 variante 40, un generador de pendientes (slew, envolvente y LFO) en la categoría Envelope (mods): In, Trig
   y Both de entrada, Out, EOR y EOC de salida, Rise, Fall, Shape (mostrado como -64..63), Mode (Once, Hold, Cycle)
   y Level, un LED. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: Cartesian, Off (Skip o Wait)** (2026-12-15, zombieFredrik con Claude; G1-Mods `cartesian` 03b13c6): un parámetro nuevo, 34 Off: Skip salta las celdas apagadas, como antes; Wait pasa por todas, y en una apagada no hay gate (un silencio) y Out se queda en la última encendida. En el panel, dos botones Skip/Wait con la etiqueta Off arriba. Escrito con `make_nme_data.py --layer`.
+- **Capa: Cartesian con un solo control, Path** (2026-12-15, zombieFredrik con Claude; G1-Mods `cartesian` 957551c): ya no hay Mode; Path va de 0 a 16: 0 es XY (Clk X por la fila, Clk Y por la columna), 1 a 16 los dieciséis caminos. El selector Path empieza por XY; los botones de Mode desaparecen. Parámetros: 32 Path, 33 Range. Escrito con `make_nme_data.py --layer`.
+- G1-Mods, zombieFredrik, Claude: **botón con `led-step`**: un botón que se enciende en rojo mientras el medidor de pasos del módulo está en su paso; el interruptor de una celda de secuenciador hace también de LED de paso (Cartesian). El módulo pide su par de medidores aunque no tenga led-array.
+- G1-Mods, zombieFredrik, Claude: **led-array con `first`**: el paso que muestra su primer LED, para que varios led-arrays (una fila, o un LED cada uno) compartan los pasos de un secuenciador por el panel. Cartesian lo usa: un LED junto a cada celda; sus modos se llaman XY y Path.
+- **Capa: Cartesian, un módulo nuevo de G1-Mods** (2026-12-15, zombieFredrik con Claude; G1-Mods rama
+  `cartesian`): un secuenciador cartesiano de 4 x 4 (frame40, subtipo 4). Dieciséis valores con un interruptor
+  cada uno que salta su celda; Mode Cartesian (Clk X por la fila, Clk Y por la columna) o Snake (Clk X por uno
+  de dieciséis caminos, Clk Y al siguiente camino); Rst, Out, Gate, X, Y, Path y Range; los LED de paso llevan
+  la celda. Panel con las mismas reglas que los demás: la rejilla de 4 x 4 con el interruptor junto a cada
+  perilla, Path como selector con los nombres de los caminos. Escrito con `make_nme_data.py --layer`.
 - **Capa: los ciclos del Monk de R6** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 60c7b58): Breath vuelve a sus dos resonadores agudos, sin ruido; los ciclos vuelven a los de antes de R5.
 - **Capa: ciclos y memoria de R5** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 26c46c6): Fold 14.1 → 13.2,
   StrikeFold 23.9 → 20.5, Monk 19.8 → 19.2 y Hat9 14.5 → 14.3 ciclos; el banco del Hat9 pasa de X a Y

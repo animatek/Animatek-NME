@@ -95,6 +95,10 @@ Table build(const Patch* patch, const ThemeData* theme)
                 if (light.type == "led")
                     ++lightCount;
             }
+            // A button with led-step reads the step meter as a led-array does.
+            for (auto& b : mt->buttons)
+                if (b.ledStep >= 0)
+                    hasMeterOrLedArray = true;
 
             // NOMAD registers meters and sequencer led-arrays as MeterMessage
             // pairs. A single led-array/single meter still consumes two slots.
