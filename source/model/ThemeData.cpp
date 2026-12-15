@@ -348,6 +348,8 @@ void ThemeData::parseButton(const juce::XmlElement& elem, ModuleTheme& theme)
     tb.isIncrement = (elem.getStringAttribute("mode") == "increment");
     tb.landscape = (elem.getStringAttribute("landscape") == "true");
     tb.reversed = (elem.getStringAttribute("reverse") == "true");
+    if (elem.hasAttribute("led-step"))
+        tb.ledStep = juce::jlimit(0, 127, elem.getIntAttribute("led-step"));
 
     juce::String paramAlt;
     if (auto* param = elem.getChildByName("parameter"))

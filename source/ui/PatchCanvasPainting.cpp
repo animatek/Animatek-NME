@@ -2724,6 +2724,20 @@ void PatchCanvas::paintLights(juce::Graphics& g, const Module& m, int section, j
     const juce::Colour ledGreen    = activeScheme_.ledStep;
     const juce::Colour ledGreenOff = ledGreen.darker(0.85f);
 
+    // Buttons that are also step LEDs (led-step): lit red over the button while the
+    // module's step meter (channel B, as a led-array reads it) is at their step.
+    if (meterBase < 128)
+        for (auto& tb : theme.buttons)
+            if (tb.ledStep >= 0 && globalMeterValues[meterBase] == tb.ledStep)
+            {
+                auto r = juce::Rectangle<float>(static_cast<float>(bounds.getX() + tb.x), static_cast<float>(bounds.getY() + tb.y),
+                                                static_cast<float>(tb.width), static_cast<float>(tb.height)).reduced(1.0f);
+                g.setColour(juce::Colour(0xffe8322a).withAlpha(0.85f));
+                g.fillRoundedRectangle(r, 2.0f);
+                g.setColour(juce::Colour(0xffff6a5a));
+                g.drawRoundedRectangle(r, 2.0f, 1.0f);
+            }
+
     // Build map of meter vertical centers (for LED alignment) and meter index
     // per component-id. NOMAD's LightProcessor gives every meter/led-array
     // module a pair of global slots in wire order: even = channel B, odd =
