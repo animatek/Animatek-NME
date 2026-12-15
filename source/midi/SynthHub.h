@@ -106,6 +106,8 @@ public:
 
     // The SysEx a caller built already carries its slot's LOCAL number; the slot says where it goes.
     void sendRawSysEx (int slot, const std::vector<uint8_t>& sysex)  { forSlot (slot).sendRawSysEx (sysex); }
+    // A patch edit the synth does not ACK: behind the slot's acked edits (ConnectionManager::sendEdit).
+    void sendEdit (int slot, const std::vector<uint8_t>& sysex)  { forSlot (slot).sendEdit (sysex); }
     void sendAckedSysEx (int slot, const std::vector<uint8_t>& sysex, bool allowNewPatchInSlotReply = false)
     { forSlot (slot).sendAckedSysEx (sysex, allowNewPatchInSlotReply); }
 

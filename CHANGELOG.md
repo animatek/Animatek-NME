@@ -8,6 +8,16 @@
   Panel por las reglas de la casa: Mst a la izquierda, CV junto a su Amt, Follow como mando grande (29), la flecha y
   Mst a la derecha; alto 3 filas. Ciclos 8.8. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods
   contra esta capa.
+- **Arreglo: un cambio sin ACK ya no adelanta a un NewModule en cola** (2026-12-15, zombieFredrik con Claude): un parche
+  construido paso a paso por el puente MCP (create_patch, add_module x12, connect_cable, set_parameter) sonaba con otros
+  valores de los que mostraba NME. NewModule y los cables esperan en la cola el ACK del anterior, pero un cambio de
+  parámetro salía al instante: en el flujo grabado del PC Port del emulador, 24 cambios de ocho módulos llegaron antes que
+  su NewModule; el OS descarta un cambio para un módulo que aún no tiene y el NewModule lo creaba con sus valores por
+  defecto (en el banco: 18 palabras de DSP distintas de la subida entera, entre ellas el OnOff encendido y los 16 pasos del
+  secuenciador a 0; con los cambios después de sus módulos, 0). Ahora todo cambio que el sintetizador no confirma
+  (parámetro, foco, asignación de knob, de controlador o de morph, nombre del patch) espera detrás de los cambios en cola, en
+  orden, con el pid al día; sin nada en cola sale enseguida, como antes. Un mismo parámetro en cola se reemplaza por su
+  último valor. Prueba nueva en `test_midi_lifecycle.cpp` (falla sin el arreglo).
 - G1-Mods, Claude: **capa: el LED de Strike en el panel de StrikeFold** (el OS lo manda; sin él, los LED de los módulos después de StrikeFold salían corridos uno: un AD-Env parpadeaba sin nada en su entrada).
 - **Capa: el TZFM con Sync (hard) y el PLL** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM
   se queda con sus cinco parámetros y gana solo una entrada Sync (audio, arriba a la izquierda): Lag y Sync off/hard/soft
