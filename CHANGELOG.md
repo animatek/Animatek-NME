@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: Follow a la velocidad de control** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-cycles`): Follow
+  pasa a ser un tipo de control, como el MasterOsc, en dos turnos; los ciclos bajan de 10.5 a 2.0 (71 por muestra a
+  96 kHz → 53 en el tick más caro). Los tiempos, la retención a 0 y el CV no cambian. Escrito con `make_nme_data.py
+  --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
 - **Capa: Follow suelta al fondo** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-hold`): como el FOLLOW del
   DPO, a 0 la salida ya no sigue y se queda en la altura que tenía (también si el CV lleva Follow por debajo de 0);
   cerca del fondo el retardo crece sin límite (1.5 s a 15, 57 s a 1). Solo cambian los ciclos, 8.8 → 10.5 (71 ciclos
