@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Capa: DirtySpike sin aliasing** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): cada pico es
+  ahora una campana suave sin esquina cuyo ancho sigue el paso de la onda, nunca más estrecho que dos muestras; con
+  Angle por debajo de 127 el pico anterior aliasaba (-27 dB fuera de los armónicos a 330 Hz, -8 dB a 1.3 kHz; ahora
+  unos -58). Angle 127 ya no es la primera versión palabra por palabra (mismo ancho, la cima algo más plana). Mismos
+  parámetros y entradas; ciclos 18.3 (124), escrito con `make_nme_data.py --layer` (sin tocar el `vca`/`hold` de
+  StrikeFold); `check_nme_data.py` de G1-Mods: ok.
 - **Capa: DirtySpike con Angle y Drive** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): tres
   parámetros nuevos y una entrada. Angle (por defecto 127) es el nivel de la onda donde se forman los picos: arriba en
   las crestas, como antes; al bajar cada pico se parte en dos que se separan hacia los cruces por cero, donde el positivo y
