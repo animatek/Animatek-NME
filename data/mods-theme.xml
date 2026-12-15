@@ -2499,6 +2499,12 @@
 	</module>
 	<module component-id="m119004" width="255" height="105">
 		<name>Cartesian</name>
+		<label x="66" y="5">Off</label>
+		<button x="82" y="3" width="56" height="14" cyclic="false" landscape="true">
+			<parameter component-id="p35" alt="off" />
+			<btn index="0">Skip</btn>
+			<btn index="1">Wait</btn>
+		</button>
 		<connector x="6" y="26" size="13" class="cLOGIC">
 			<connector component-id="c1" alt="clk x" />
 		</connector>
