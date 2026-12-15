@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: Cartesian más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): los mismos valores,
+  tick a tick, con 161 ciclos en su tick más caro en vez de 189 (un evento por tick, como antes, hecho en su tick).
+  Solo cambian los ciclos, 7.0 → 5.9. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra
+  esta capa.
 - **Capa: LPG más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo sonido, palabra por
   palabra, con 83 ciclos en su muestra más cara en vez de 96 (las palabras de cada turno en el orden en que las
   encuentra). Solo cambian los ciclos, 14.2 → 12.3. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de

@@ -2196,7 +2196,7 @@
     <parameter component-id="m34" index="33" name="morph:range" class="morph" role="morph"  minValue="-1" maxValue="1"/>
     <parameter component-id="m35" index="34" name="morph:off" class="morph" role="morph"  minValue="-1" maxValue="1"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="7.0" />
+    <attribute name="cycles" type="double" value="5.9" />
     <attribute name="x-mem" type="double" value="1.5" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="2.0" />
