@@ -18,6 +18,14 @@
   (parámetro, foco, asignación de knob, de controlador o de morph, nombre del patch) espera detrás de los cambios en cola, en
   orden, con el pid al día; sin nada en cola sale enseguida, como antes. Un mismo parámetro en cola se reemplaza por su
   último valor. Prueba nueva en `test_midi_lifecycle.cpp` (falla sin el arreglo).
+- **Capa: Fold y StrikeFold con un CV en Symm** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): cada uno gana
+  una entrada Symm CV (bipolar) y su cantidad, Symm amt, en una fila de abajo con el CV de Fold (paneles de 5 filas);
+  el recorrido de Symm es ahora una vuelta entera del plegado (0 a 4), y el `fold-display` lo dibuja así
+  (`symm * 127 / 32` en vez de `symm / 2`). El LED de Strike sigue en su sitio.
+- **Capa: el DirtySpike** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): un módulo nuevo de G1-Mods, frame8
+  variante 42, un modelador de onda en la categoría Audio (mods): de un seno a un pico fino (Shape 64) y a un triángulo
+  sucio con una muesca en cada punta (127). In y CV de entrada, Out de salida; Shape, CV amt y Level. Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - G1-Mods, Claude: **capa: el LED de Strike en el panel de StrikeFold** (el OS lo manda; sin él, los LED de los módulos después de StrikeFold salían corridos uno: un AD-Env parpadeaba sin nada en su entrada).
 - **Capa: el TZFM con Sync (hard) y el PLL** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM
   se queda con sus cinco parámetros y gana solo una entrada Sync (audio, arriba a la izquierda): Lag y Sync off/hard/soft
