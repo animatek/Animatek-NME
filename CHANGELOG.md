@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- G1-Mods, Claude: **tests de los frames al día**: desde abd099c (2026-12-12) el parámetro 4 de Fold es un interruptor (0-1); dos casos de `test_escape_frames` aún esperaban 127 y escribían 90 en él (el valor se recorta, el volcado no cambia de anchura). Solo el test cambia.
 - **El EventSeq arranca con Loop encendido** (2026-12-11, Claude; lo vio zombieFredrik). Su botón Loop
   venía apagado y con el nombre heredado «active», el mismo fallo que el #76 arregló en NoteSeqA y
   NoteSeqB: un EventSeq recién puesto sonaba una vez y se paraba. `data/modules.xml`: `loop`,

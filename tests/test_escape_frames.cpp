@@ -115,7 +115,7 @@ TEST_CASE("the layer's frame and its variants")
         CHECK(count(*v, "custom") == 1);
         for (const auto& p : v->parameters)
         {
-            if (p.paramClass == "parameter") CHECK(p.maxValue == 127);
+            if (p.paramClass == "parameter") CHECK(p.maxValue <= 127);     // a variant may narrow one (Fold's mode)
             if (p.paramClass == "custom") CHECK(p.defaultValue == v->subtype);
         }
     }
@@ -229,7 +229,7 @@ TEST_CASE("a variant's parameters travel at its frame's width, whatever their ow
         patch.setName("WIDTH");
         auto* m = patch.createModule(1, variant->index, 0, 1, "V", descs);
         REQUIRE(m != nullptr);
-        const int values[8] = { 64, 64, 5, 100, 90, 0, 0, 0 };     // all eight: their defaults differ
+        const int values[8] = { 64, 64, 5, 100, 1, 0, 0, 0 };      // all eight, in range for both (Fold's 4 is 0-1)
         for (int i = 0; i < 8; ++i)
             m->getParameter(i)->setValue(values[i]);
         PatchSerializer serializer;
