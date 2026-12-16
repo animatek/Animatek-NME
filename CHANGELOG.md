@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Capa: Strike (frame8, variante 45), un VCA golpeado por un disparo con una salida Env para el CV de un
+  modelador** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike`): la ley de StrikeFold sin su plegador, como en
+  el DPO, donde Strike no es parte del plegador. Entradas In, Trig, CV y Decay CV; salidas Out (audio) y Env (control);
+  parámetros Decay, Level, CV amt y Decay amt; el LED de Trig. Env al CV de Fold (CV amt 127, Fold 0) da el empuje de
+  StrikeFold. Ciclos 4.2 (33 en el chip), x-mem 0.7, y-mem 0.1, prog-mem 1.2 (de sus 10 palabras de X, 2 de Y y 33 de código, como StrikeFold las cuenta). StrikeFold se queda: con un oscilador a
+  nivel completo Strike -> Fold suena distinto al principio de cada golpe. Escrito con `make_nme_data.py --layer`;
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - **Capa: Rotary con sus líneas otra vez en X; Organ, Rotary y Reverb vuelven a cargar** (2026-12-16, zombieFredrik
   con Claude; G1-Mods `rotary-fit`): con las líneas de retardo en Y, el área común de un parche con el Rotary y la
   Reverb pedía 1.558 palabras de Y y un DSP tiene 1.472 (las líneas de la Reverb son 1.295): el sinte no daba ninguna

@@ -2850,4 +2850,45 @@
 			<connector component-id="c3" alt="out" />
 		</connector>
 	</module>
+	<module component-id="m109045" width="255" height="60">
+		<name>Strike</name>
+		<connector x="4" y="27" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="trig" />
+		</connector>
+		<label x="19" y="29">Trig</label>
+		<light component-id="ledTriggerIn" type="led" x="40" y="30" width="7" height="7" />
+		<label x="60" y="6">Decay</label>
+		<knob x="60" y="18" size="21">
+			<parameter component-id="p1" alt="decay" />
+		</knob>
+		<label x="90" y="6">Level</label>
+		<knob x="90" y="18" size="21">
+			<parameter component-id="p2" alt="level" />
+		</knob>
+		<label x="124" y="6">CV</label>
+		<connector x="120" y="40" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="cv" />
+		</connector>
+		<knob x="136" y="36" size="21">
+			<parameter component-id="p3" alt="cv amount" />
+		</knob>
+		<label x="166" y="6">Decay CV</label>
+		<connector x="162" y="40" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="decay cv" />
+		</connector>
+		<knob x="178" y="36" size="21">
+			<parameter component-id="p4" alt="decay amount" />
+		</knob>
+		<connector x="4" y="44" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="19" y="46">In</label>
+		<label x="214" y="6">Env</label>
+		<connector x="236" y="4" size="13" class="cCONTROL">
+			<connector component-id="c6" alt="env" />
+		</connector>
+		<connector x="236" y="44" size="13" class="cAUDIO">
+			<connector component-id="c5" alt="out" />
+		</connector>
+	</module>
 </modules>
