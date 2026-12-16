@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [Acerca de] zombieFredrik, Claude: sección TRADEMARKS en los créditos: los nombres de productos (Based on) son marcas de sus dueños, sin afiliación ni respaldo.
 - [Lucy] zombieFredrik, Claude: los botones de Wave habían recibido por error los nombres nuevos de Rate; vuelven Gate .. Gld, y los primeros ocho de Rate dicen /64 .. /6.
 - **Inspector: quién hizo el módulo y en qué se basa; el nombre completo entero; sin parámetros "unused"**
   (2026-12-16, zombieFredrik con Claude; G1-Mods `credits`): bajo el nombre, **By** (el autor) y **Based on** (de qué
