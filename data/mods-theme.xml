@@ -2810,4 +2810,44 @@
 			<connector component-id="c3" alt="out" />
 		</connector>
 	</module>
+	<module component-id="m109044" width="255" height="75">
+		<name>DirtySpkB</name>
+		<label x="68" y="1">Shape</label>
+		<knob x="64" y="12" size="29">
+			<parameter component-id="p1" alt="shape" />
+		</knob>
+		<label x="99" y="6">Angle</label>
+		<knob x="100" y="18" size="21">
+			<parameter component-id="p4" alt="angle" />
+		</knob>
+		<label x="129" y="6">Drive</label>
+		<knob x="130" y="18" size="21">
+			<parameter component-id="p6" alt="drive" />
+		</knob>
+		<label x="159" y="6">Level</label>
+		<knob x="160" y="18" size="21">
+			<parameter component-id="p3" alt="level" />
+		</knob>
+		<label x="22" y="45">Shape</label>
+		<connector x="4" y="57" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="cv" />
+		</connector>
+		<knob x="20" y="54" size="21">
+			<parameter component-id="p2" alt="cv amount" />
+		</knob>
+		<label x="70" y="45">Angle</label>
+		<connector x="52" y="57" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="angle cv" />
+		</connector>
+		<knob x="68" y="54" size="21">
+			<parameter component-id="p5" alt="angle amount" />
+		</knob>
+		<connector x="196" y="57" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<image x="209" y="58" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
+		<connector x="236" y="57" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="out" />
+		</connector>
+	</module>
 </modules>
