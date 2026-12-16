@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Lienzo: arrastrar un cable fuera de su conector, como opción** (2026-12-16, zombieFredrik con Claude; propuesta,
+  pedido por un beta tester): nueva opción en *Editor Options > Cables*, "Drag a cable off its connector",
+  **desactivada por defecto**, así que nada cambia para quien no la active. Activada, arrastrar un conector que tiene
+  cable levanta ese cable: soltarlo en otro conector lo mueve, en el lienzo vacío lo borra, `Esc` lo devuelve (también
+  al soltarlo en un conector que no lo acepta o fuera de la ventana); `Shift`+arrastrar empieza un cable nuevo. Mover y
+  borrar son un solo paso de deshacer y mandan al sinte un CableDelete (y un CableInsert al mover), por los mismos
+  caminos que el borrado con clic derecho y el re-route con Ctrl. El editor de Clavia lo hace con doble clic mantenido
+  o Ctrl(PC)/Alt(Mac)+arrastrar (manual 3.0), por eso es opción y no el gesto por defecto. Lógica en
+  `source/ui/CableLift.*`; test nuevo `tests/test_cable_lift.cpp` (ambas posiciones de la opción, y los mensajes al
+  sinte por el sincronizador real con su undo).
 - [Acerca de] zombieFredrik, Claude: sección TRADEMARKS en los créditos: los nombres de productos (Based on) son marcas de sus dueños, sin afiliación ni respaldo.
 - **Capa: Strike y StrikeFold con ataque de 2 ms** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike-attack`): un
   golpe abría el VCA y Env de 0 al máximo en una muestra, un clic en cada golpe; ahora la envolvente sube en 2 ms, como

@@ -100,6 +100,7 @@ set(NME_SHARED_SOURCES
     # PatchCanvas, split by what each part does. One class, six files: it had
     # grown past nine thousand lines in one.
     source/ui/PatchCanvasComponent.cpp
+    source/ui/CableLift.cpp
     source/ui/PatchCanvasPainting.cpp
     source/ui/PatchCanvasMouse.cpp
     source/ui/PatchCanvasComments.cpp

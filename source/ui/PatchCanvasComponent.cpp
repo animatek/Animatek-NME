@@ -830,80 +830,45 @@ bool PatchCanvas::connectorHasCable(const ModuleContainer& container, const Conn
 PatchCanvas::ConnectorHit PatchCanvas::noteCableToLift(ModuleContainer& container,
                                                       int section, Connector* conn)
 {
-    // The last cable in the list is the one drawn on top, which is the one the
-    // pointer looks like it is grabbing. Repeating the gesture walks down the
-    // stack, so several cables come off a connector one at a time.
-    const Connection* found = nullptr;
-    for (const auto& c : container.getConnections())
-        if (c.output == conn || c.input == conn)
-            found = &c;
-
-    if (found == nullptr)
-        return {};
-
-    Connector* out = found->output;
-    Connector* in  = found->input;
-
-    auto findOwner = [&container](const Connector* c) -> Module*
-    {
-        for (auto& mp : container.getModules())
-            for (auto& mc : mp->getConnectors())
-                if (&mc == c) return mp.get();
-        return nullptr;
-    };
-
-    auto* outMod = findOwner(out);
-    auto* inMod  = findOwner(in);
-    if (outMod == nullptr || inMod == nullptr)
-        return {};
-
-    // Noted, not removed. The canvas stops drawing it so it looks lifted, and
+    // Noted, not removed: the canvas stops drawing it so it looks lifted, and
     // the patch stays exactly as it was until the drop lands.
-    liftedCable = { section, out, in,
-                    outMod->getContainerIndex(), out->getDescriptor()->index, out->getDescriptor()->isOutput,
-                    inMod->getContainerIndex(),  in->getDescriptor()->index,  in->getDescriptor()->isOutput };
-
-    // The end that stays put is the one the drag now carries.
-    return (out == conn) ? ConnectorHit{ inMod, in, section }
-                         : ConnectorHit{ outMod, out, section };
+    auto grab = CableLift::pick(container, section, conn);
+    if (grab.anchor == nullptr)
+        return {};
+    liftedCable = grab.lifted;
+    return { grab.anchorModule, grab.anchor, section };
 }
 
 void PatchCanvas::commitLiftedCableMove(ModuleContainer& container,
                                         Connector* outConn, Connector* inConn)
 {
-    if (!liftedCable.isValid())
-        return;
-
-    // Off first, then on, which is the order every other cable edit in the
-    // editor uses and the order the synth is given them in. Both model calls
-    // notify the synchronizer; the two undo actions are told the model work is
-    // already done, exactly as the right-click delete and the plain cable drag
-    // already do. The delete is reported before the cable goes, as the right-click delete does,
-    // so its undo can read the colour it had (#100).
-    if (cableDeletedCallback)
-        cableDeletedCallback(liftedCable.section,
-                             liftedCable.outModIndex, liftedCable.outConnIndex, liftedCable.outIsOutput,
-                             liftedCable.inModIndex,  liftedCable.inConnIndex,  liftedCable.inIsOutput);
-
-    container.removeConnection(liftedCable.out, liftedCable.in);
-
+    // Both model calls notify the synchronizer; the undo actions are told the
+    // model work is already done, exactly as the right-click delete and the
+    // plain cable drag do.
+    CableLift::commitMove(container, liftedCable, outConn, inConn, cableDeletedCallback);
     liftedCable = {};
+}
 
-    container.addConnection(outConn, inConn);
+void PatchCanvas::commitLiftedCableRemove(ModuleContainer& container)
+{
+    CableLift::commitRemove(container, liftedCable, cableDeletedCallback);
+    liftedCable = {};
+}
+
+void PatchCanvas::cancelCableDrag()
+{
+    // A lifted cable is still in the patch, so forgetting it puts it back on
+    // screen. Nothing was sent, so there is nothing to take back.
+    liftedCable = {};
+    showCablePreview = false;
+    dragState = DragState();
+    repaint();
 }
 
 bool PatchCanvas::sameAsLiftedCable(int outModIndex, const Connector* out,
                                     int inModIndex,  const Connector* in) const
 {
-    if (!liftedCable.isValid() || out == nullptr || in == nullptr)
-        return false;
-
-    return outModIndex == liftedCable.outModIndex
-        && out->getDescriptor()->index    == liftedCable.outConnIndex
-        && out->getDescriptor()->isOutput == liftedCable.outIsOutput
-        && inModIndex  == liftedCable.inModIndex
-        && in->getDescriptor()->index     == liftedCable.inConnIndex
-        && in->getDescriptor()->isOutput  == liftedCable.inIsOutput;
+    return CableLift::isSame(liftedCable, outModIndex, out, inModIndex, in);
 }
 
 void PatchCanvas::dropDragIfModuleGone()

@@ -56,6 +56,7 @@ target_sources(nme_tests PRIVATE
     test_os_update.cpp
     test_synth_model.cpp
     test_shortcut_table.cpp
+    test_cable_lift.cpp
 
     # The units under test, pulled straight from the app tree
     ${CMAKE_SOURCE_DIR}/source/model/LightMeterLayout.cpp
@@ -64,6 +65,7 @@ target_sources(nme_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/source/ui/CommunityThemes.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/VersionCheck.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/ShortcutTable.cpp
+    ${CMAKE_SOURCE_DIR}/source/ui/CableLift.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/ThemeRegistry.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/ColorScheme.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/AppTheme.cpp
