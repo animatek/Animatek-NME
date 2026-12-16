@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Capa: Rotary con sus líneas otra vez en X; Organ, Rotary y Reverb vuelven a cargar** (2026-12-16, zombieFredrik
+  con Claude; G1-Mods `rotary-fit`): con las líneas de retardo en Y, el área común de un parche con el Rotary y la
+  Reverb pedía 1.558 palabras de Y y un DSP tiene 1.472 (las líneas de la Reverb son 1.295): el sinte no daba ninguna
+  voz. Las líneas vuelven a X y en Y quedan cuatro palabras; el sonido es el mismo, palabra por palabra, y cuesta un
+  ciclo menos. En la capa: ciclos 13.7 → 13.6, x-mem 3.5 → 20.9, y-mem 17.7 → 0.3. Escrito con `make_nme_data.py
+  --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - **Capa: 34 módulos con menos ciclos, el mismo sonido palabra por palabra** (2026-12-16, zombieFredrik con Claude;
   G1-Mods `stalls`): el código de 35 módulos nuestros se reordenó para que el DSP no tenga que esperar (un movimiento
   que lee un acumulador ya no va justo detrás de la instrucción que lo calcula, cuando otro orden calcula lo mismo);

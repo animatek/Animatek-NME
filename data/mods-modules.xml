@@ -1453,9 +1453,9 @@
     <parameter component-id="m6" index="5" name="morph:horn" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m7" index="6" name="morph:drum" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="13.7" />
-    <attribute name="x-mem" type="double" value="3.5" />
-    <attribute name="y-mem" type="double" value="17.7" />
+    <attribute name="cycles" type="double" value="13.6" />
+    <attribute name="x-mem" type="double" value="20.9" />
+    <attribute name="y-mem" type="double" value="0.3" />
     <attribute name="prog-mem" type="double" value="5.6" />
     <attribute name="dyn-mem" type="double" value="0.375" />
     <attribute name="zero-page" type="double" value="0.875" />
