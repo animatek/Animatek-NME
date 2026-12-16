@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Capa: Rotary en 107 ciclos (antes 209), las mismas palabras** (2026-12-16, zombieFredrik con Claude; G1-Mods
+  `rotary-cycles`): el altavoz rotatorio cuesta la mitad en el chip y suena igual, palabra por palabra; solo cambia
+  cómo el código llega a sus datos (dos cadenas que se turnan en `a` y `b`, las palabras de cada trabajo lento en
+  fila, las dos líneas de retardo y los tres retardos en Y). En la capa cambian los ciclos, 26.7 → 13.7, y las
+  cifras de memoria, que nadie había puesto: x-mem 2.0 → 3.5, y-mem 0.0 → 17.7, prog-mem 0.75 → 5.6 (las líneas
+  pasan de X a Y: 256 palabras de X libres por DSP). Parámetros, conectores y panel, sin cambios. Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - **Capa: los ciclos de cada módulo cuentan las paradas del pipeline del DSP56300** (2026-12-15, zombieFredrik con
   Claude; G1-Mods `stalls`): la cifra de carga de un módulo es ahora lo que cuesta en el chip (una parada de un
   ciclo cuando un movimiento lee un acumulador que la instrucción anterior acaba de calcular o cargar, hasta tres
