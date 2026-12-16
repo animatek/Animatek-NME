@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "ui/FileDrop.h"
 #include "midi/SynthLink.h"
 #include "midi/ComputerKeys.h"
 #include "ui/CapsLock.h"
@@ -2937,12 +2938,13 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
 
 // Show the slot chooser (issue #21), then load into the chosen destination.
 // Used by every user-initiated open (File > Open and both preset browsers).
-void MainComponent::openPatchFileWithChooser(const juce::File &file) {
+void MainComponent::openPatchFileWithChooser(const juce::File &file, std::function<void()> onDone) {
   // Turned off in the editor options: every open goes to the slot on screen,
   // uploaded like any other, with no question asked (issue #59).
   // A Micro Modular has the one slot, so there is nothing to choose either (issue #117).
   if (!editorOptions.askSlotOnOpen || synthHub.active().slotCount() == 1) {
     loadPatchFromFile(file, activeSlot, /*localOnly=*/false);
+    if (onDone) onDone();
     return;
   }
 
@@ -2961,11 +2963,109 @@ void MainComponent::openPatchFileWithChooser(const juce::File &file) {
   SlotSelectDialog::show(
       this, "Open \"" + file.getFileNameWithoutExtension() + "\" into...",
       names, synth, SynthSlot::localOf(activeSlot),
-      [safeThis, file, synth](const SlotSelectDialog::Result &r) {
-        if (!safeThis || !r.confirmed)
+      [safeThis, file, synth, onDone](const SlotSelectDialog::Result &r) {
+        if (!safeThis)
           return;
-        safeThis->loadPatchFromFile(file, SynthSlot::global(synth, r.slot), r.local);
+        if (r.confirmed)
+          safeThis->loadPatchFromFile(file, SynthSlot::global(synth, r.slot), r.local);
+        if (onDone) onDone();
       });
+}
+
+// --- Files dropped on the window, or opened from the Dock / Finder ---------
+//
+// Every patch goes through openPatchFileWithChooser, File > Open's own path:
+// the slot chooser when it is on, the slot on screen when it is off. Several
+// patches are opened one after the other, each chooser coming up only once the
+// one before it is answered. Without a chooser they would all land in the same
+// slot, each overwriting (and re-uploading over) the one before, so only the
+// first is opened and the status bar says so. A slot set goes to loadSlotSet,
+// File > Open Slot Set's path.
+
+bool MainComponent::isInterestedInFileDrag(const juce::StringArray& files) {
+  return !FileDrop::plan(files).isEmpty();
+}
+
+void MainComponent::fileDragEnter(const juce::StringArray&, int, int) {
+  fileDragHover = true;
+  repaint();
+}
+
+void MainComponent::fileDragExit(const juce::StringArray&) {
+  fileDragHover = false;
+  repaint();
+}
+
+void MainComponent::filesDropped(const juce::StringArray& files, int, int) {
+  fileDragHover = false;
+  repaint();
+  openFiles(files);
+}
+
+void MainComponent::paintOverChildren(juce::Graphics& g) {
+  if (!fileDragHover) return;
+  // A quiet frame round the whole editor in the theme's accent: the drop goes
+  // wherever File > Open would put it, not to the pane under the pointer.
+  const auto accent = AppTheme::palette().accentActive;
+  const auto area = getLocalBounds().toFloat().reduced(2.0f);
+  g.setColour(accent.withAlpha(0.06f));
+  g.fillRoundedRectangle(area, 6.0f);
+  g.setColour(accent.withAlpha(0.8f));
+  g.drawRoundedRectangle(area, 6.0f, 2.0f);
+}
+
+void MainComponent::openFiles(const juce::StringArray& paths) {
+  juce::StringArray existing;
+  for (const auto& p : paths)
+    if (juce::File::isAbsolutePath(p) && juce::File(p).existsAsFile())
+      existing.add(p);
+
+  const auto plan = FileDrop::plan(existing);
+  if (plan.isEmpty()) {
+    if (!paths.isEmpty())
+      mainLayout->getStatusBar().showMessage("Nothing to open: NME opens .pch patches and .nmset slot sets", 4000);
+    return;
+  }
+
+  if (plan.slotSet.isNotEmpty()) {
+    loadSlotSet(juce::File(plan.slotSet));
+    if (plan.ignored > 0)
+      mainLayout->getStatusBar().showMessage(
+          "Opened the slot set; " + juce::String(plan.ignored) + " other file(s) left out", 4000);
+    return;
+  }
+
+  const bool chooser = editorOptions.askSlotOnOpen && synthHub.active().slotCount() > 1;
+  if (!chooser && plan.patches.size() > 1) {
+    openPatchFileWithChooser(juce::File(plan.patches[0]));
+    mainLayout->getStatusBar().showMessage(
+        "Opened " + juce::File(plan.patches[0]).getFileName() + ": with no slot chooser the other "
+            + juce::String(plan.patches.size() - 1) + " would all go to the same slot",
+        5000);
+    return;
+  }
+
+  droppedPatchQueue.addArray(plan.patches);
+  if (!droppedPatchOpening)
+    openNextDroppedPatch();
+}
+
+void MainComponent::openNextDroppedPatch() {
+  if (droppedPatchQueue.isEmpty()) {
+    droppedPatchOpening = false;
+    return;
+  }
+  droppedPatchOpening = true;
+  const juce::File file(droppedPatchQueue[0]);
+  droppedPatchQueue.remove(0);
+  juce::Component::SafePointer<MainComponent> safeThis(this);
+  // The next one after the message queue: the chooser that answered is still
+  // closing when this runs, and the next one must come up over it, focused.
+  openPatchFileWithChooser(file, [safeThis] {
+    juce::MessageManager::callAsync([safeThis] {
+      if (safeThis) safeThis->openNextDroppedPatch();
+    });
+  });
 }
 
 // A slot's editor patch has diverged from (local) or rejoined (synced) the synth.

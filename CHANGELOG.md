@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Abrir patches soltándolos en la ventana** (2026-12-16, zombieFredrik con Claude; propuesta, pedido por un beta
+  tester): arrastrar archivos `.pch` (o `.PCH`) a la ventana los abre por el mismo camino que File > Open
+  (`openPatchFileWithChooser`): con el selector de slot, uno por patch y en orden, cada selector cuando se ha
+  contestado el anterior; con el selector desactivado (o un Micro) solo el primero, porque los demás irían al mismo
+  slot. Un `.nmset` se abre como File > Open Slot Set (`loadSlotSet`), solo. Otros archivos se ignoran. Un marco fino
+  en el color de acento del tema mientras se arrastra encima. En macOS también al soltar en el icono del Dock, con
+  Abrir con de Finder y con doble clic (`DOCUMENT_EXTENSIONS pch nmset`, `anotherInstanceStarted`); en Windows/Linux
+  los archivos de la línea de comandos. Clasificación en `source/ui/FileDrop.*`, test nuevo `tests/test_file_drop.cpp`.
 - **Lienzo: "Cable drag" con tres modos en vez del interruptor** (2026-12-16, zombieFredrik con Claude; propuesta):
   *Editor Options > Cables > Cable drag*: **NME** (por defecto, el comportamiento de siempre, sin cambios),
   **Clavia** (como el manual 3.0, p. 26: arrastrar crea un cable; Ctrl/Cmd/Alt+arrastrar o doble clic mantenido
