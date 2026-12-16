@@ -46,11 +46,31 @@ Grab pick(ModuleContainer& container, int section, Connector* grabbed);
 bool isSame(const Lifted& lifted, int outModIndex, const Connector* out,
             int inModIndex, const Connector* in);
 
+// How a drag on a connector that has a cable behaves (Editor Options > Cables >
+// Cable drag; saved as an int, so never renumber).
+enum class Mode
+{
+    // NME's own gesture, the default: a drag starts a new cable, Ctrl/Cmd/Alt+drag
+    // lifts one (#67), and a drop that lands nowhere legal puts it back.
+    Nme = 0,
+    // Clavia's editor (manual 3.0, p. 26, "Disconnect or re-route cables"): a
+    // drag starts a new cable; a double-click-hold or Ctrl(PC)/Alt(Mac)+drag
+    // (Cmd too) lifts one; a drop on another connection moves it, a drop away
+    // from the connector pulls it out; Esc aborts.
+    Clavia = 1,
+    // A plain drag lifts the cable (beta feedback 2026-12-16), drops as in
+    // Clavia; Shift+drag starts a new cable from a connector in use.
+    DragOff = 2
+};
+Mode modeFromInt(int v);
+
 // Whether a left press on a connector lifts one of its cables (true) or starts a
-// new cable (false). dragOff is the Editor Options switch "Drag a cable off its
-// connector": off, only Ctrl/Cmd/Alt lifts (NME's own gesture, #67); on, a plain
-// press lifts and Shift is how a new cable starts from a connector in use.
-bool liftsOnPress(bool dragOff, bool hasCable, bool shift, bool ctrlCmdOrAlt);
+// new cable (false). doubleClick: the press is the second of a double-click.
+bool liftsOnPress(Mode mode, bool hasCable, bool shift, bool ctrlCmdOrAlt, bool doubleClick);
+
+// Whether a drop on the bare canvas pulls the cable out, and Esc aborts a cable
+// drag (both modes that follow Clavia's drops).
+bool dropRemoves(Mode mode);
 
 // What letting go does.
 enum class Drop
@@ -59,14 +79,14 @@ enum class Drop
     PutBack,  // on itself, on a connector that cannot take it, off the canvas, or Esc
     Remove    // on the canvas away from any connector: the cable is pulled out
 };
-// dragOff:      the Editor Options switch; off, a lifted cable is never removed
-//               by a drop, only moved or put back (NME's behaviour before it).
+// mode:         in Mode::Nme a lifted cable is never removed by a drop, only
+//               moved or put back (NME's behaviour before the option).
 // overCanvas:   the pointer is inside this canvas (a drop on another window or
 //               slot is not a drop on the patch, and is left harmless).
 // overConnector: there is a connector of this section under the pointer.
 // legalPair:    that connector and the anchor make a cable the patch accepts.
 // sameAsLifted: and that cable is the one that was lifted.
-Drop decide(bool dragOff, bool overCanvas, bool overConnector, bool legalPair, bool sameAsLifted);
+Drop decide(Mode mode, bool overCanvas, bool overConnector, bool legalPair, bool sameAsLifted);
 
 using DeleteReport = std::function<void(int section, int outModIdx, int outConnIdx, bool outIsOut,
                                         int inModIdx, int inConnIdx, bool inIsOut)>;

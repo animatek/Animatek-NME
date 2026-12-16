@@ -79,7 +79,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   KnobDrag::setMode           (static_cast<int>(editorOptions.knobControl));
   PatchCanvas::setAutoUpload   (editorOptions.autoUpload);
   PatchCanvas::setCableOpacity (editorOptions.cableOpacity);
-  PatchCanvas::setCableDragOff (editorOptions.cableDragOff);
+  PatchCanvas::setCableDragMode (editorOptions.cableDragMode);
   ValueFormatters::setPreferNoteNames (editorOptions.seqNoteNames);
   {
     const auto& rates = EditorOptions::sendRates();
@@ -3464,7 +3464,7 @@ void MainComponent::applyEditorOptions(const EditorOptions& opts) {
   KnobDrag::setMode           (static_cast<int>(opts.knobControl));
   PatchCanvas::setAutoUpload   (opts.autoUpload);
   PatchCanvas::setCableOpacity (opts.cableOpacity);
-  PatchCanvas::setCableDragOff (opts.cableDragOff);
+  PatchCanvas::setCableDragMode (opts.cableDragMode);
   // Every surface that draws a value reads this, so switching it has to redraw
   // the canvases and the inspector; applyUiTheme below does both.
   ValueFormatters::setPreferNoteNames (opts.seqNoteNames);
