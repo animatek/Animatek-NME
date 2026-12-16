@@ -26,6 +26,7 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="2" />
     <attribute name="background" value="#fc8642" />
+    <attribute name="author" type="string" value="Animatek" />
   </module>
   <module component-id="m123" index="123" name="8Steps" fullname="8Steps, an eight-step sequencer with Steps, Start and Reverse (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-91.png" width="256" height="105" />
@@ -69,6 +70,8 @@
     <attribute name="zero-page" type="double" value="1.875" />
     <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Bogaudio ADDR-SEQ" />
   </module>
   <module component-id="m124" index="124" name="TuringMachine" fullname="Turing Machine, a looping random shift register with eight gates (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-91.png" width="256" height="105" />
@@ -103,6 +106,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Music Thing Modular Turing Machine" />
   </module>
   <module component-id="m125" index="125" name="ScaleQuant" fullname="Scale Quantizer, a pitch to the nearest note of a scale (G1-Mods)" category="Control (mods)">
     <image type="screenshot" src="img/modules/module-98.png" width="256" height="30" />
@@ -126,6 +131,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#c9d4a6" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="JW-Modules' Quantizer" />
   </module>
   <module component-id="m126" index="126" name="8Counter" fullname="8 Counter, one output a step (G1-Mods)" category="Logic (mods)">
     <image type="screenshot" src="img/modules/module-89.png" width="256" height="30" />
@@ -151,6 +158,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#fc8642" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's 8Counter" />
   </module>
   <module component-id="m101" index="101" name="Mux8-1" fullname="8 to 1 selector, by a knob and a level (G1-Mods)" category="Mixer (mods)">
     <image type="screenshot" src="img/modules/module-79.png" width="256" height="30" />
@@ -179,6 +188,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#bfcde0" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's Mux8-1 and Sw8-1" />
   </module>
   <module component-id="m6" index="6" name="Random" fullname="Random, clocked, with Seed, Poly, Step, Edge, Prob, Length and Uni/Bi (G1-Mods)" category="LFO (mods)">
     <image type="screenshot" src="img/modules/module-110.png" width="256" height="30" />
@@ -212,6 +223,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#d9c3e6" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's random modules" />
   </module>
   <module component-id="m41" index="41" name="Bits" fullname="Bits: a binary counter, A to D and D to A (G1-Mods)" category="Logic (mods)">
     <image type="screenshot" src="img/modules/module-89.png" width="256" height="30" />
@@ -250,6 +263,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#fc8642" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's BinCounter, ADConv and DAConv" />
   </module>
   <module component-id="m42" index="42" name="Level" fullname="Level: ModAmt, MinMax, Track and Hold, Window (G1-Mods)" category="Mixer (mods)">
     <image type="screenshot" src="img/modules/module-111.png" width="256" height="30" />
@@ -277,6 +292,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#bfcde0" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's ModAmt, MinMax, T&amp;H and WindSw" />
   </module>
   <module component-id="m55" index="55" name="Envelope" fullname="Envelope: ADDSR, or one shot (D, H, AHD) (G1-Mods)" category="Envelope (mods)">
     <image type="screenshot" src="img/modules/module-20.png" width="256" height="30" />
@@ -309,6 +326,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#e0c896" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's ADDSR, H, D and Mod AHD envelopes" />
   </module>
   <module component-id="m56" index="56" name="OscString" fullname="Osc String, a plucked string (Karplus-Strong) (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-97.png" width="256" height="30" />
@@ -334,6 +353,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#d9c3a0" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's Osc String (Karplus-Strong)" />
   </module>
   <module component-id="m60" index="60" name="NoteOut" fullname="Note Out, a gate and a note to the MIDI OUT (G1-Mods)" category="MIDI (mods)">
     <image type="screenshot" src="img/modules/module-89.png" width="256" height="30" />
@@ -358,6 +379,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="2" />
     <attribute name="background" value="#9fc3e0" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's NoteSend" />
   </module>
   <module component-id="m121" index="121" name="Mix1-1A" fullname="1 Input Chain Mixer (G1-Mods)" category="Mixer (mods)" role="mixer">
     <image type="screenshot" src="img/modules/module-19.png" width="256" height="30" />
@@ -380,6 +403,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="2" />
     <attribute name="background" value="#6CB5C0" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's Mixer 1-1 A" />
   </module>
   <module component-id="m122" index="122" name="CCOut" fullname="CC Out, a controller change to the MIDI OUT (G1-Mods)" category="MIDI (mods)">
     <image type="screenshot" src="img/modules/module-89.png" width="256" height="30" />
@@ -406,6 +431,8 @@
     <attribute name="zero-page" type="double" value="1.125" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#9fc3e0" />
+    <attribute name="author" type="string" value="Animatek" />
+    <attribute name="based_on" type="string" value="Nord Modular G2's CtrlSend" />
   </module>
   <module component-id="m109" index="109" name="Frame8" fullname="Escape frame, 8 parameters (G1-Mods)" category="Audio (mods)" role="frame">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -463,6 +490,7 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
   </module>
   <module component-id="m116" index="116" name="Frame16" fullname="Escape frame, 16 parameters (G1-Mods)" category="Audio (mods)" role="frame">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -536,6 +564,7 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
   </module>
   <module component-id="m119" index="119" name="Frame40" fullname="Escape frame, 40 parameters (G1-Mods)" category="Audio (mods)" role="frame">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -657,6 +686,7 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
   </module>
   <module component-id="m109001" index="109001" frame="109" subtype="1" name="Fold" fullname="Wavefolder (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -694,6 +724,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Serge wavefolder" />
   </module>
   <module component-id="m109002" index="109002" frame="109" subtype="2" name="TZFM" fullname="Through-zero FM oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
@@ -731,6 +763,7 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
   </module>
   <module component-id="m109003" index="109003" frame="109" subtype="3" name="StrikeFold" fullname="Wavefolder with a VCA and Strike (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -771,6 +804,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Make Noise DPO (Fold, Strike)" />
   </module>
   <module component-id="m109004" index="109004" frame="109" subtype="4" name="LPG" fullname="Low pass gate (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -808,6 +843,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#d9c8a8" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Buchla 292 low pass gate" />
   </module>
   <module component-id="m109016" index="109016" frame="109" subtype="16" name="CSaw" fullname="Notched saw oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -845,6 +882,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Mutable Instruments Braids CSAW (the Yamaha CS-80's saw)" />
   </module>
   <module component-id="m109017" index="109017" frame="109" subtype="17" name="Swarm" fullname="Saw swarm oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
@@ -883,6 +922,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Mutable Instruments Braids SAW SWARM" />
   </module>
   <module component-id="m109018" index="109018" frame="109" subtype="18" name="Byte" fullname="Bytebeat (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -918,6 +959,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Bytebeat, viznut's 2011 formulas" />
   </module>
   <module component-id="m109019" index="109019" frame="109" subtype="19" name="Acid" fullname="Acid filter (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -952,6 +995,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#c8d8a0" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Roland TB-303 filter, after Open303's TeeBeeFilter" />
   </module>
   <module component-id="m109020" index="109020" frame="109" subtype="20" name="CZ" fullname="Phase distortion oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="92" />
@@ -989,6 +1034,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Casio CZ phase distortion (the uPD933, as MAME has it)" />
   </module>
   <module component-id="m109021" index="109021" frame="109" subtype="21" name="Triple" fullname="Triple oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
@@ -1027,6 +1074,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Mutable Instruments Braids TRIPLE models" />
   </module>
   <module component-id="m109022" index="109022" frame="109" subtype="22" name="Chip" fullname="Chip tune oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1062,6 +1111,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="NES, Game Boy and SID sound chips" />
   </module>
   <module component-id="m109023" index="109023" frame="109" subtype="23" name="Circles" fullname="Modal resonator (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="77" />
@@ -1101,6 +1152,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#c8d8a0" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Mutable Instruments Rings (in its manner, not its code)" />
   </module>
   <module component-id="m109024" index="109024" frame="109" subtype="24" name="Kick8" fullname="Bass drum, 808 kind (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1140,6 +1193,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Roland TR-808 bass drum, after Mutable Instruments Plaits" />
   </module>
   <module component-id="m109025" index="109025" frame="109" subtype="25" name="Snare8" fullname="Snare drum, 808 kind (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1178,6 +1233,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Roland TR-808 snare drum, after Mutable Instruments Plaits" />
   </module>
   <module component-id="m109026" index="109026" frame="109" subtype="26" name="Hat8" fullname="Hi-hat, 808 kind (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1216,6 +1273,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Roland TR-808 hi-hat, after Mutable Instruments Plaits" />
   </module>
   <module component-id="m109027" index="109027" frame="109" subtype="27" name="Kick9" fullname="Bass drum, 909 kind (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1256,6 +1315,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="TR-909-ish bass drum, after Mutable Instruments Plaits" />
   </module>
   <module component-id="m109028" index="109028" frame="109" subtype="28" name="Snare9" fullname="Snare drum, 909 kind (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1294,6 +1355,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Roland TR-909 snare drum, after Mutable Instruments Plaits" />
   </module>
   <module component-id="m109029" index="109029" frame="109" subtype="29" name="Hat9" fullname="Hi-hat, sampled (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1332,6 +1395,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Roland TR-909 hi-hat (sampled, its way)" />
   </module>
   <module component-id="m116002" index="116002" frame="116" subtype="2" name="Organ" fullname="Tonewheel organ (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="107" />
@@ -1385,6 +1450,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="7" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Tonewheel organ, after Felucca-Engines' WHEEL" />
   </module>
   <module component-id="m109030" index="109030" frame="109" subtype="30" name="Trio" fullname="Three chip oscillators (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
@@ -1423,6 +1490,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Early home computers' sound chips, after Felucca-Engines' TRIO" />
   </module>
   <module component-id="m109031" index="109031" frame="109" subtype="31" name="Rotary" fullname="Rotary speaker (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1461,6 +1530,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Rotary speaker" />
   </module>
   <module component-id="m109032" index="109032" frame="109" subtype="32" name="Monk" fullname="Singing voice (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
@@ -1498,6 +1569,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="MonkSynth (Jonathan Taylor), after the Delay Lama plug-in" />
   </module>
   <module component-id="m109033" index="109033" frame="109" subtype="33" name="ChipArp" fullname="Chip arpeggio (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-91.png" width="256" height="77" />
@@ -1539,6 +1612,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Home computers' sound-chip arpeggios" />
   </module>
   <module component-id="m109034" index="109034" frame="109" subtype="34" name="Source" fullname="Source of patterns (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-91.png" width="256" height="105" />
@@ -1583,6 +1658,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="7" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Turing Machine, Source of Uncertainty and Rungler" />
   </module>
   <module component-id="m119001" index="119001" frame="119" subtype="1" name="Divider" fullname="Rotating clock divider (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-91.png" width="256" height="90" />
@@ -1687,6 +1764,7 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
   </module>
   <module component-id="m109035" index="109035" frame="109" subtype="35" name="Reverb" fullname="Reverb (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1726,6 +1804,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Mutable Instruments Clouds' reverb" />
   </module>
   <module component-id="m109036" index="109036" frame="109" subtype="36" name="Wave" fullname="Wavetable oscillator (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
@@ -1764,6 +1844,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Wavetables from Adventure Kid Waveforms" />
   </module>
   <module component-id="m109037" index="109037" frame="109" subtype="37" name="Speak" fullname="LPC speech (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
@@ -1800,6 +1882,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="LPC talking chips of the seventies" />
   </module>
   <module component-id="m119002" index="119002" frame="119" subtype="2" name="Op4" fullname="Four-operator FM voice (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="90" />
@@ -1915,6 +1999,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="10" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Four-operator FM keyboards of the eighties" />
   </module>
   <module component-id="m116003" index="116003" frame="116" subtype="3" name="Lucy" fullname="Lucy's Gym: a clocked lane (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="92" />
@@ -1964,6 +2050,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="6" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="ALM Pamela's Workout and clock modules like it" />
   </module>
   <module component-id="m109038" index="109038" frame="109" subtype="38" name="KnobCV" fullname="A CV that turns a knob (G1-Mods)" category="Control (mods)">
     <image type="screenshot" src="img/modules/module-43.png" width="256" height="30" />
@@ -1995,6 +2083,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="an original idea (Fredrik's)" />
   </module>
   <module component-id="m109039" index="109039" frame="109" subtype="39" name="Lorenz" fullname="Lorenz attractor (G1-Mods)" category="LFO (mods)">
     <image type="screenshot" src="img/modules/module-24.png" width="256" height="62" />
@@ -2031,6 +2121,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="The Lorenz attractor" />
   </module>
   <module component-id="m109040" index="109040" frame="109" subtype="40" name="Slope" fullname="Slope generator (G1-Mods)" category="Envelope (mods)">
     <image type="screenshot" src="img/modules/module-84.png" width="256" height="60" />
@@ -2070,6 +2162,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Serge slope generator and Buchla 281" />
   </module>
   <module component-id="m109041" index="109041" frame="109" subtype="41" name="PLL" fullname="Phase-locked loop (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="45" />
@@ -2102,6 +2196,7 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
   </module>
   <module component-id="m119004" index="119004" frame="119" subtype="4" name="Cartesian" fullname="Cartesian sequencer (G1-Mods)" category="Sequencer (mods)">
     <image type="screenshot" src="img/modules/module-91.png" width="256" height="90" />
@@ -2204,6 +2299,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="7" />
     <attribute name="background" value="#e5babf" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Make Noise René (Cartesian sequencer)" />
   </module>
   <module component-id="m109043" index="109043" frame="109" subtype="43" name="Follow" fullname="Master Glide (G1-Mods)" category="Oscillator (mods)">
     <image type="screenshot" src="img/modules/module-9.png" width="256" height="45" />
@@ -2236,6 +2333,8 @@
     <attribute name="zero-page" type="double" value="0.875" />
     <attribute name="height" type="integer" value="3" />
     <attribute name="background" value="#eda0a4" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Make Noise DPO (Follow)" />
   </module>
   <module component-id="m109042" index="109042" frame="109" subtype="42" name="DirtySpike" fullname="Waveshaper: sine, spike, dirty triangle (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -2273,6 +2372,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Make Noise DPO (Shape, Angle)" />
   </module>
   <module component-id="m109044" index="109044" frame="109" subtype="44" name="DirtySpkB" fullname="Waveshaper: DirtySpike, lighter protection (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -2310,6 +2411,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="5" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="DirtySpike (Make Noise DPO Shape, Angle), lighter" />
   </module>
   <module component-id="m109045" index="109045" frame="109" subtype="45" name="Strike" fullname="Strike: a struck VCA with a drive out (G1-Mods)" category="Audio (mods)">
     <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
@@ -2348,6 +2451,8 @@
     <attribute name="zero-page" type="double" value="1.75" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="Make Noise DPO (Strike)" />
   </module>
 </body>
 </ModuleDescriptions>

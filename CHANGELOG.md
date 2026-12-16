@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Inspector: quién hizo el módulo y en qué se basa; el nombre completo entero; sin parámetros "unused"**
+  (2026-12-16, zombieFredrik con Claude; G1-Mods `credits`): bajo el nombre, **By** (el autor) y **Based on** (de qué
+  viene: un instrumento, un artículo, otro módulo), de los atributos `author` y `based_on` que la capa trae ahora para
+  cada módulo de G1-Mods (de su `module.json`); un tipo de Clavia dice By Clavia, y Based on se oculta si está vacío.
+  El nombre completo del tipo se parte en dos o tres líneas en vez de cortarse ("Wavefolder with a VCA and Strike
+  (G1-Mods)"), y un valor largo (Based on) también. Los parámetros de relleno de una variante de frame ("unused N") ya
+  no se listan en Parameters; siguen en los datos y en el protocolo. Capa escrita con `make_nme_data.py --layer`;
+  `check_nme_data.py` y `check_web_bundle.py` de G1-Mods: ok; test nuevo en `test_mods_categories.cpp`; capturas del
+  Inspector con StrikeFold, Lucy, Level y OscA (modo foto, sin sinte).
 - [Lucy] zombieFredrik, Claude: **Rate cuenta en semicorcheas**: x1 es un paso por semicorchea, como en un secuenciador de pasos, y es el valor por defecto (antes un paso por pulsación); las mismas veinte velocidades con nombres cuatro veces menores (/64 .. x12): los patches guardados suenan igual.
 - **Capa: Strike (frame8, variante 45), un VCA golpeado por un disparo con una salida Env para el CV de un
   modelador** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike`): la ley de StrikeFold sin su plegador, como en

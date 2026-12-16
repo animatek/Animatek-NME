@@ -41,7 +41,7 @@ public:
 
 private:
     bool loadFromXml(std::unique_ptr<juce::XmlElement> xml, bool add = false);
-    void parseModule(const juce::XmlElement& elem);
+    void parseModule(const juce::XmlElement& elem, bool fromLayer = false);
     double getAttributeDouble(const juce::XmlElement& moduleElem, const juce::String& attrName, double defaultVal = 0.0) const;
     int getAttributeInt(const juce::XmlElement& moduleElem, const juce::String& attrName, int defaultVal = 0) const;
     juce::String getAttributeString(const juce::XmlElement& moduleElem, const juce::String& attrName, const juce::String& defaultVal = {}) const;

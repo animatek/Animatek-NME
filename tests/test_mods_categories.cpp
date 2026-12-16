@@ -201,3 +201,38 @@ TEST_CASE("Triple's interval knobs name a whole semitone's interval, a bare numb
         if (pd.name == "int2" || pd.name == "int3")
             CHECK(pd.formatter == "fmtTripleInterval");
 }
+
+// Who made a module and what it is based on: the layer carries both for every G1-Mods module
+// (module.json's "author" and "based_on", written by make_nme_data.py), and the Inspector shows
+// them as By and Based on. Clavia's types have neither and are not from the layer.
+TEST_CASE("the layer says who made each module and what it is based on")
+{
+    const auto descs = withLayer(true);
+    const auto before = clavias();
+    int fromLayer = 0;
+    for (const auto& d : descs.getAllModules())
+    {
+        INFO(d.name << " (" << d.index << ")");
+        if (before.getModuleByIndex(d.index) != nullptr)
+        {
+            CHECK_FALSE(d.layer);
+            CHECK(d.author.isEmpty());
+            CHECK(d.basedOn.isEmpty());
+            continue;
+        }
+        ++fromLayer;
+        CHECK(d.layer);
+        CHECK(d.author.isNotEmpty());
+    }
+    CHECK(fromLayer > 0);
+
+    const auto* lpg = descs.getModuleByName("LPG");
+    REQUIRE(lpg != nullptr);
+    CHECK(lpg->author == "zombieFredrik");
+    CHECK(lpg->basedOn == "Buchla 292 low pass gate");
+    // an attribute's escapes are undone: the G2's "T&H"
+    const auto* level = descs.getModuleByName("Level");
+    REQUIRE(level != nullptr);
+    CHECK(level->author == "Animatek");
+    CHECK(level->basedOn.contains("T&H"));
+}

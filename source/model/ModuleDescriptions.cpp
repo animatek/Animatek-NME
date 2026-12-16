@@ -40,15 +40,16 @@ bool ModuleDescriptions::loadFromXml(std::unique_ptr<juce::XmlElement> xml, bool
         // an added file never replaces a type already there: Clavia's stay Clavia's
         if (elem->getTagName() == "module"
             && !(add && indexLookup.count(elem->getIntAttribute("index", -1)) > 0))
-            parseModule(*elem);
+            parseModule(*elem, add);
     }
 
     return !modules.empty();
 }
 
-void ModuleDescriptions::parseModule(const juce::XmlElement& elem)
+void ModuleDescriptions::parseModule(const juce::XmlElement& elem, bool fromLayer)
 {
     ModuleDescriptor desc;
+    desc.layer       = fromLayer;
     desc.componentId = elem.getStringAttribute("component-id");
     desc.index       = elem.getIntAttribute("index", 0);
     desc.name        = elem.getStringAttribute("name");
@@ -134,6 +135,8 @@ void ModuleDescriptions::parseModule(const juce::XmlElement& elem)
             else if (attrName == "limit")    desc.limit     = attrVal.getIntValue();
             else if (attrName == "background")
                 desc.background = juce::Colour::fromString("ff" + attrVal.trimCharactersAtStart("#"));
+            else if (attrName == "author")   desc.author    = attrVal;
+            else if (attrName == "based_on") desc.basedOn   = attrVal;
             else if (attrName == "instantiable")
                 desc.instantiable = (attrVal != "false" && attrVal != "no");
         }
