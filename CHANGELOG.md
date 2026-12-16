@@ -9,6 +9,11 @@
   Reverb 24.3 → 21.7, Triple 27.5 → 24.7, OP4 21.4 → 19.3, Monk 19.4 → 17.3, Swarm 20.7 → 18.3, DirtySpike 25.6 →
   24.0, LPG 13.9 → 12.7, TZFM 7.2 → 6.6, Lorenz 12.3 → 10.2, Source 12.6 → 11.3 y las demás. Solo cambia el atributo
   `cycles`. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: DirtySpkB (frame8, variante 44), la alternativa ligera de DirtySpike** (2026-12-16, zombieFredrik con Claude;
+  G1-Mods `dirtyspike-b`): las mismas entradas, salida, parámetros y panel que DirtySpike, para compararlos; solo
+  cambia cómo se protege un pico desplazado (la punta redondeada, sin división). Ciclos 17.3 (DirtySpike 25.6),
+  x-mem 1.6, y-mem 0.6, prog-mem 3.8. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra
+  esta capa: ok.
 - **Capa: los ciclos de cada módulo cuentan las paradas del pipeline del DSP56300** (2026-12-15, zombieFredrik con
   Claude; G1-Mods `stalls`): la cifra de carga de un módulo es ahora lo que cuesta en el chip (una parada de un
   ciclo cuando un movimiento lee un acumulador que la instrucción anterior acaba de calcular o cargar, hasta tres
