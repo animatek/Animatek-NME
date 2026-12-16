@@ -271,7 +271,7 @@ public:
             {
                 ka.assigned = false;
                 if (connected)
-                    ctx_.connMgr.sendRawSysEx(
+                    ctx_.connMgr.sendEdit(
                         KnobAssignmentMessage::deassign(assignPid, k, ctx_.slot));
             }
         }
@@ -279,7 +279,7 @@ public:
         if (connected)
             for (const auto& ca : ctx_.patch.ctrlAssignments)
                 if (ca.section == section_ && ca.module == containerIndex_)
-                    ctx_.connMgr.sendRawSysEx(
+                    ctx_.connMgr.sendEdit(
                         MidiCtrlAssignmentMessage::deassign(assignPid, ca.control, ctx_.slot));
 
         auto& ctrls = ctx_.patch.ctrlAssignments;
@@ -654,11 +654,11 @@ private:
         {
             const auto& ka = ctx_.patch.knobAssignments[static_cast<size_t>(k)];
             if (ka.assigned && ka.section == section_ && ka.module == index_)
-                ctx_.connMgr.sendRawSysEx(KnobAssignmentMessage::deassign(pid, k, ctx_.slot));
+                ctx_.connMgr.sendEdit(KnobAssignmentMessage::deassign(pid, k, ctx_.slot));
         }
         for (const auto& ca : ctx_.patch.ctrlAssignments)
             if (ca.section == section_ && ca.module == index_)
-                ctx_.connMgr.sendRawSysEx(MidiCtrlAssignmentMessage::deassign(pid, ca.control, ctx_.slot));
+                ctx_.connMgr.sendEdit(MidiCtrlAssignmentMessage::deassign(pid, ca.control, ctx_.slot));
     }
 
     UndoContext& ctx_;
@@ -1304,11 +1304,19 @@ private:
                 int pid = ctx_.connMgr.getPatchId(ctx_.slot);
                 int slot = ctx_.slot;
                 MorphAssignmentMessage msg(pid, section_, moduleId_, paramId_, group);
-                ctx_.connMgr.sendRawSysEx(msg.toSysEx(slot));
+                ctx_.connMgr.sendEdit(msg.toSysEx(slot));
                 MorphRangeChangeMessage rangeMsg(pid, section_, moduleId_, paramId_,
                                                   std::abs(range), range < 0 ? 1 : 0);
-                ctx_.connMgr.sendRawSysEx(rangeMsg.toSysEx(slot));
+                ctx_.connMgr.sendEdit(rangeMsg.toSysEx(slot));
             }
+        }
+        else if (ctx_.connMgr.isConnected())
+        {
+            // Taken out of its group: tell the synth too (morph 4 = none), or it keeps
+            // morphing the parameter and the editor shows it unmorphed.
+            int pid = ctx_.connMgr.getPatchId(ctx_.slot);
+            MorphAssignmentMessage msg(pid, section_, moduleId_, paramId_, 4);
+            ctx_.connMgr.sendEdit(msg.toSysEx(ctx_.slot));
         }
         ctx_.repaint();
     }
@@ -1367,7 +1375,7 @@ private:
                     int span = std::abs(signedRange);
                     int dir = signedRange < 0 ? 1 : 0;
                     MorphRangeChangeMessage msg(pid, section_, moduleId_, paramId_, span, dir);
-                    ctx_.connMgr.sendRawSysEx(msg.toSysEx(slot));
+                    ctx_.connMgr.sendEdit(msg.toSysEx(slot));
                 }
                 break;
             }
@@ -1414,16 +1422,16 @@ private:
             if (ctx_.connMgr.isConnected())
             {
                 if (fromKnob >= 0)
-                    ctx_.connMgr.sendRawSysEx(
+                    ctx_.connMgr.sendEdit(
                         KnobAssignmentMessage::reassign(pid, fromKnob, targetKnob, section_, moduleId_, paramId_, slot));
                 else
-                    ctx_.connMgr.sendRawSysEx(
+                    ctx_.connMgr.sendEdit(
                         KnobAssignmentMessage::assign(pid, targetKnob, section_, moduleId_, paramId_, slot));
             }
         }
         else if (fromKnob >= 0 && ctx_.connMgr.isConnected())
         {
-            ctx_.connMgr.sendRawSysEx(KnobAssignmentMessage::deassign(pid, fromKnob, slot));
+            ctx_.connMgr.sendEdit(KnobAssignmentMessage::deassign(pid, fromKnob, slot));
         }
         ctx_.repaint();
         return true;
@@ -1476,16 +1484,16 @@ private:
             if (ctx_.connMgr.isConnected())
             {
                 if (fromCC >= 0)
-                    ctx_.connMgr.sendRawSysEx(
+                    ctx_.connMgr.sendEdit(
                         MidiCtrlAssignmentMessage::reassign(pid, fromCC, targetCC, section_, moduleId_, paramId_, slot));
                 else
-                    ctx_.connMgr.sendRawSysEx(
+                    ctx_.connMgr.sendEdit(
                         MidiCtrlAssignmentMessage::assign(pid, targetCC, section_, moduleId_, paramId_, slot));
             }
         }
         else if (fromCC >= 0 && ctx_.connMgr.isConnected())
         {
-            ctx_.connMgr.sendRawSysEx(MidiCtrlAssignmentMessage::deassign(pid, fromCC, slot));
+            ctx_.connMgr.sendEdit(MidiCtrlAssignmentMessage::deassign(pid, fromCC, slot));
         }
         ctx_.repaint();
         return true;

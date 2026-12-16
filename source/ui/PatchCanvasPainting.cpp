@@ -2724,6 +2724,20 @@ void PatchCanvas::paintLights(juce::Graphics& g, const Module& m, int section, j
     const juce::Colour ledGreen    = activeScheme_.ledStep;
     const juce::Colour ledGreenOff = ledGreen.darker(0.85f);
 
+    // Buttons that are also step LEDs (led-step): lit red over the button while the
+    // module's step meter (channel B, as a led-array reads it) is at their step.
+    if (meterBase < 128)
+        for (auto& tb : theme.buttons)
+            if (tb.ledStep >= 0 && globalMeterValues[meterBase] == tb.ledStep)
+            {
+                auto r = juce::Rectangle<float>(static_cast<float>(bounds.getX() + tb.x), static_cast<float>(bounds.getY() + tb.y),
+                                                static_cast<float>(tb.width), static_cast<float>(tb.height)).reduced(1.0f);
+                g.setColour(juce::Colour(0xffe8322a).withAlpha(0.85f));
+                g.fillRoundedRectangle(r, 2.0f);
+                g.setColour(juce::Colour(0xffff6a5a));
+                g.drawRoundedRectangle(r, 2.0f, 1.0f);
+            }
+
     // Build map of meter vertical centers (for LED alignment) and meter index
     // per component-id. NOMAD's LightProcessor gives every meter/led-array
     // module a pair of global slots in wire order: even = channel B, odd =
@@ -2780,8 +2794,8 @@ void PatchCanvas::paintLights(juce::Graphics& g, const Module& m, int section, j
             const int kSteps = tl.steps;
             int rawStep = (meterBase < 128) ? globalMeterValues[meterBase] : 16;
             int activeStep = -1;
-            if (rawStep >= 0 && rawStep < kSteps)
-                activeStep = rawStep;
+            if (rawStep >= tl.first && rawStep < tl.first + kSteps)
+                activeStep = rawStep - tl.first;
             // `bits`: the OS sends the meter's word as two 7-bit values, the low
             // 7 bits on B (this slot) and the next 7 on A (the next): one LED a bit
             // (the G1-Mods Turing Machine's register).
@@ -3669,8 +3683,8 @@ void PatchCanvas::paintCustomDisplays(juce::Graphics& g, const Module& m, juce::
         }
 
         // --- Fold display (G1-Mods' Fold and StrikeFold) ---
-        // One period of a sine through the module as its DSP code does it: driven by 1 + 15 Fold, Symm / 2
-        // added, then folded into -1..1 with rounded tips (Mode 0) or wrapped, what passes the top coming
+        // One period of a sine through the module as its DSP code does it: driven by 1 + 15 Fold, Symm's offset
+        // added (value / 32: 0 to 4, a whole period of the fold, since G1-Mods 2026-12-15), then folded into -1..1 with rounded tips (Mode 0) or wrapped, what passes the top coming
         // back from the bottom (Mode 1); the DC the DC blocker takes out is taken out here too. The sine
         // that goes in is drawn faintly behind what comes out.
         if (type == "fold-display")
@@ -3694,7 +3708,18 @@ void PatchCanvas::paintCustomDisplays(juce::Graphics& g, const Module& m, juce::
             for (int i = 0; i < n; ++i)
             {
                 float x = std::sin((float)i / (float)n * juce::MathConstants<float>::twoPi);
-                float y = x * (1.0f + 15.0f * fold) + 0.5f * symm;
+                // StrikeFold (vca, hold): the bottom vca of Fold is a level t / vca and no fold; above it the fold
+                // f = (t - vca) / (1 - vca) as Fold's, the driven wave held to -hold..hold, Symm's offset after that
+                float g = 1.0f, f = fold;
+                if (cd.foldVca > 0.0f)
+                {
+                    g = std::min(1.0f, fold / cd.foldVca);
+                    f = std::max(0.0f, (fold - cd.foldVca) / (1.0f - cd.foldVca));
+                }
+                float y = x * g * (1.0f + 15.0f * f);
+                if (cd.foldHold > 0.0f)
+                    y = juce::jlimit(-cd.foldHold, cd.foldHold, y);
+                y += symm * (127.0f / 32.0f);
                 float v;
                 if (wrap)
                     v = mod2(y);

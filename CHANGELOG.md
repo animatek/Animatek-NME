@@ -14,6 +14,152 @@
   selección de slot pendiente. `NmProtocol::holdQueue`: mientras hay una subida en marcha
   (`waitingForUploadAck`) la cola espera, y el latido la vacía al acabar. Test nuevo en
   `test_midi_lifecycle.cpp`, que falla sin el arreglo; `nme_tests` pasa entero.
+- **Capa: Rotary con sus líneas otra vez en X; Organ, Rotary y Reverb vuelven a cargar** (2026-12-16, zombieFredrik
+  con Claude; G1-Mods `rotary-fit`): con las líneas de retardo en Y, el área común de un parche con el Rotary y la
+  Reverb pedía 1.558 palabras de Y y un DSP tiene 1.472 (las líneas de la Reverb son 1.295): el sinte no daba ninguna
+  voz. Las líneas vuelven a X y en Y quedan cuatro palabras; el sonido es el mismo, palabra por palabra, y cuesta un
+  ciclo menos. En la capa: ciclos 13.7 → 13.6, x-mem 3.5 → 20.9, y-mem 17.7 → 0.3. Escrito con `make_nme_data.py
+  --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: 34 módulos con menos ciclos, el mismo sonido palabra por palabra** (2026-12-16, zombieFredrik con Claude;
+  G1-Mods `stalls`): el código de 35 módulos nuestros se reordenó para que el DSP no tenga que esperar (un movimiento
+  que lee un acumulador ya no va justo detrás de la instrucción que lo calcula, cuando otro orden calcula lo mismo);
+  nada de lo que calculan cambia. Bajan las cifras de carga de 34 (KnobCV se queda en 1.2): Wave 23.3 → 19.8,
+  Reverb 24.3 → 21.7, Triple 27.5 → 24.7, OP4 21.4 → 19.3, Monk 19.4 → 17.3, Swarm 20.7 → 18.3, DirtySpike 25.6 →
+  24.0, LPG 13.9 → 12.7, TZFM 7.2 → 6.6, Lorenz 12.3 → 10.2, Source 12.6 → 11.3 y las demás. Solo cambia el atributo
+  `cycles`. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: DirtySpkB (frame8, variante 44), la alternativa ligera de DirtySpike** (2026-12-16, zombieFredrik con Claude;
+  G1-Mods `dirtyspike-b`): las mismas entradas, salida, parámetros y panel que DirtySpike, para compararlos; solo
+  cambia cómo se protege un pico desplazado (la punta redondeada, sin división). Ciclos 17.3 (DirtySpike 25.6),
+  x-mem 1.6, y-mem 0.6, prog-mem 3.8. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra
+  esta capa: ok.
+- **Capa: Rotary en 107 ciclos (antes 209), las mismas palabras** (2026-12-16, zombieFredrik con Claude; G1-Mods
+  `rotary-cycles`): el altavoz rotatorio cuesta la mitad en el chip y suena igual, palabra por palabra; solo cambia
+  cómo el código llega a sus datos (dos cadenas que se turnan en `a` y `b`, las palabras de cada trabajo lento en
+  fila, las dos líneas de retardo y los tres retardos en Y). En la capa cambian los ciclos, 26.7 → 13.7, y las
+  cifras de memoria, que nadie había puesto: x-mem 2.0 → 3.5, y-mem 0.0 → 17.7, prog-mem 0.75 → 5.6 (las líneas
+  pasan de X a Y: 256 palabras de X libres por DSP). Parámetros, conectores y panel, sin cambios. Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: los ciclos de cada módulo cuentan las paradas del pipeline del DSP56300** (2026-12-15, zombieFredrik con
+  Claude; G1-Mods `stalls`): la cifra de carga de un módulo es ahora lo que cuesta en el chip (una parada de un
+  ciclo cuando un movimiento lee un acumulador que la instrucción anterior acaba de calcular o cargar, hasta tres
+  cuando se forma una dirección con un registro recién escrito: manual de la familia, 3.6 y A.2), sin el margen
+  del 15 % que hacía sus veces. La suma de todos apenas cambia; cada uno pasa a su cifra propia (Rotary 23.8 →
+  26.7, DirtySpike 23.5 → 25.6, LPG 12.3 → 13.9, OP4 19.6 → 21.4, Organ 12.0 → 12.9; Envelope 3.8 → 3.4,
+  ChipArp 8.5 → 7.8). Solo cambia el atributo `cycles` de 48 módulos. Escrito con `make_nme_data.py --layer`;
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: DirtySpike en 160 ciclos (antes 190), las mismas palabras** (2026-12-15, zombieFredrik con Claude; G1-Mods
+  `dirtyspike-angle`): solo cambia cómo el código llega a sus datos (los estados en Y, las palabras leídas en los
+  movimientos paralelos, `max`, las potencias sacadas del acumulador por la multiplicación siguiente); el glide de
+  Drive es ahora una suma y un mac sobre la palabra del mando dividida por 512 en el 68k. Ciclos 23.5 (28.0), x-mem
+  1.6, y-mem 0.6, prog-mem 3.8, escrito con `make_nme_data.py --layer` sobre `next` (sin tocar el `vca`/`hold` de
+  StrikeFold); `check_nme_data.py` de G1-Mods: ok.
+- **Capa: Follow a la velocidad de control** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-cycles`): Follow
+  pasa a ser un tipo de control, como el MasterOsc, en dos turnos; los ciclos bajan de 10.5 a 2.0 (71 por muestra a
+  96 kHz → 53 en el tick más caro). Los tiempos, la retención a 0 y el CV no cambian. Escrito con `make_nme_data.py
+  --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
+- **Capa: Cartesian más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): los mismos valores,
+  tick a tick, con 161 ciclos en su tick más caro en vez de 189 (un evento por tick, como antes, hecho en su tick).
+  Solo cambian los ciclos, 7.0 → 5.9. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra
+  esta capa.
+- **Capa: LPG más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo sonido, palabra por
+  palabra, con 83 ciclos en su muestra más cara en vez de 96 (las palabras de cada turno en el orden en que las
+  encuentra). Solo cambian los ciclos, 14.2 → 12.3. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de
+  G1-Mods contra esta capa.
+- **Capa: PLL más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo lazo, palabra por
+  palabra (mismo tiempo de enganche, 31 ms a Rate 64), con 50 ciclos en la muestra con flanco en vez de 91. Solo
+  cambian los ciclos, 13.4 → 7.4. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta
+  capa.
+- **Capa: TZFM más barato** (2026-12-15, zombieFredrik con Claude; G1-Mods `pll-cycles`): el mismo sonido, palabra por
+  palabra, con 44 ciclos en vez de 60 (lee sus datos y sus entradas en los movimientos paralelos de las instrucciones
+  que calculan). Solo cambian los ciclos, 8.8 → 6.5. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de
+  G1-Mods contra esta capa.
+- **Capa: Fold y StrikeFold a la mitad de ciclos** (2026-12-15, zombieFredrik con Claude; G1-Mods `fold-cycles`): el
+  mismo sonido, palabra por palabra en G1-Emu, con la mitad de carga. Solo cambian los ciclos de los dos módulos:
+  Fold 13.7 → 7.3 (49 ciclos, eran 93) y StrikeFold 21.1 → 10.5 (71, eran 143). Parámetros, conectores y paneles
+  como estaban. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: Follow suelta al fondo** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow-hold`): como el FOLLOW del
+  DPO, a 0 la salida ya no sigue y se queda en la altura que tenía (también si el CV lleva Follow por debajo de 0);
+  cerca del fondo el retardo crece sin límite (1.5 s a 15, 57 s a 1). Solo cambian los ciclos, 8.8 → 10.5 (71 ciclos
+  con su log de quinto grado). Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
+- **Capa: DirtySpike vuelve al primer pico; solo se protege un pico desplazado; Drive se desliza** (2026-12-15,
+  zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): la campana suave de R17 (la entrada siguiente) se retira:
+  Fredrik la tocó con un seno simple y no se parecía en nada al primer DirtySpike (el modelo cambió la fórmula y
+  perdió el sonido). Ahora se conserva la primera fórmula y solo la variable de q se ensancha y redondea en la
+  punta tanto como se mueven la onda y el nivel de Angle en una muestra, y solo lejos de los extremos: con Angle
+  en 127 (y en 0) la salida es el primer DirtySpike palabra por palabra. Un pico desplazado ya no aliasa (un seno
+  a 330 Hz: unos -56 dB fuera de los armónicos, antes -26; a 1.3 kHz -38 a -47, antes -10); donde la onda es
+  empinada su pico es más bajo (limitado en banda). Drive se desliza como los otros mandos (se oían saltos).
+  Mismos parámetros y entradas; ciclos 28.0 (190), x-mem 1.9, y-mem 0.4, prog-mem 4.5, escrito con
+  `make_nme_data.py --layer` (sin tocar el `vca`/`hold` de StrikeFold); `check_nme_data.py` de G1-Mods: ok.
+- **Capa: DirtySpike sin aliasing** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): cada pico es
+  ahora una campana suave sin esquina cuyo ancho sigue el paso de la onda, nunca más estrecho que dos muestras; con
+  Angle por debajo de 127 el pico anterior aliasaba (-27 dB fuera de los armónicos a 330 Hz, -8 dB a 1.3 kHz; ahora
+  unos -58). Angle 127 ya no es la primera versión palabra por palabra (mismo ancho, la cima algo más plana). Mismos
+  parámetros y entradas; ciclos 18.3 (124), escrito con `make_nme_data.py --layer` (sin tocar el `vca`/`hold` de
+  StrikeFold); `check_nme_data.py` de G1-Mods: ok.
+- **Capa: DirtySpike con Angle y Drive** (2026-12-15, zombieFredrik con Claude; G1-Mods `dirtyspike-angle`): tres
+  parámetros nuevos y una entrada. Angle (por defecto 127) es el nivel de la onda donde se forman los picos: arriba en
+  las crestas, como antes; al bajar cada pico se parte en dos que se separan hacia los cruces por cero, donde el positivo y
+  el negativo se encuentran, y abajo vuelven a las crestas invertidos; con una sierra el pico recorre el ciclo entero.
+  Angle CV (control, bipolar) con su cantidad, Angle amt; Drive (por defecto 0, la ganancia de antes) para una entrada
+  más baja que la de un oscilador, hasta cuatro veces. Panel por las reglas de la casa, alto 5 filas: Shape grande,
+  Angle, Drive y Level arriba; abajo los dos pares CV y cantidad (Shape y Angle), In y Out. Los parámetros viejos
+  conservan su índice (Shape, CV amt, Level); ciclos 15.2. Escrito con `make_nme_data.py --layer` (el `vca`/`hold` del
+  `fold-display` de StrikeFold, que la rama `next` de G1-Mods aún no tiene, se dejó como estaba);
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- G1-Mods, Claude: **la pantalla de StrikeFold dibuja su VCA**: `fold-display` toma `vca` y `hold` (StrikeFold: 0.3 y 3); por debajo de 0.3 de Fold solo baja el nivel (en 0, silencio), luego pliega, y la cima se aplana como en el sonido. Fold sigue igual.
+- **Capa: Follow** (2026-12-15, zombieFredrik con Claude; G1-Mods `follow`): un módulo nuevo de G1-Mods, frame8
+  variante 43, en Oscillator (mods): un glide sobre una línea master. Mst (master-slave) y CV (control) de entrada, Mst
+  de salida (como el Slv de un MasterOsc); Follow (127 al instante, de 126 a 0 de 1 ms a 1.45 s) y CV amt, con su morph.
+  Panel por las reglas de la casa: Mst a la izquierda, CV junto a su Amt, Follow como mando grande (29), la flecha y
+  Mst a la derecha; alto 3 filas. Ciclos 8.8. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods
+  contra esta capa.
+- **Arreglo: un cambio sin ACK ya no adelanta a un NewModule en cola** (2026-12-15, zombieFredrik con Claude): un parche
+  construido paso a paso por el puente MCP (create_patch, add_module x12, connect_cable, set_parameter) sonaba con otros
+  valores de los que mostraba NME. NewModule y los cables esperan en la cola el ACK del anterior, pero un cambio de
+  parámetro salía al instante: en el flujo grabado del PC Port del emulador, 24 cambios de ocho módulos llegaron antes que
+  su NewModule; el OS descarta un cambio para un módulo que aún no tiene y el NewModule lo creaba con sus valores por
+  defecto (en el banco: 18 palabras de DSP distintas de la subida entera, entre ellas el OnOff encendido y los 16 pasos del
+  secuenciador a 0; con los cambios después de sus módulos, 0). Ahora todo cambio que el sintetizador no confirma
+  (parámetro, foco, asignación de knob, de controlador o de morph, nombre del patch) espera detrás de los cambios en cola, en
+  orden, con el pid al día; sin nada en cola sale enseguida, como antes. Un mismo parámetro en cola se reemplaza por su
+  último valor. Prueba nueva en `test_midi_lifecycle.cpp` (falla sin el arreglo).
+- **Capa: Fold y StrikeFold con un CV en Symm** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): cada uno gana
+  una entrada Symm CV (bipolar) y su cantidad, Symm amt, en una fila de abajo con el CV de Fold (paneles de 5 filas);
+  el recorrido de Symm es ahora una vuelta entera del plegado (0 a 4), y el `fold-display` lo dibuja así
+  (`symm * 127 / 32` en vez de `symm / 2`). El LED de Strike sigue en su sitio.
+- **Capa: el DirtySpike** (2026-12-15, zombieFredrik con Claude; G1-Mods `shape`): un módulo nuevo de G1-Mods, frame8
+  variante 42, un modelador de onda en la categoría Audio (mods): de un seno a un pico fino (Shape 64) y a un triángulo
+  sucio con una muesca en cada punta (127). In y CV de entrada, Out de salida; Shape, CV amt y Level. Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- G1-Mods, Claude: **capa: el LED de Strike en el panel de StrikeFold** (el OS lo manda; sin él, los LED de los módulos después de StrikeFold salían corridos uno: un AD-Env parpadeaba sin nada en su entrada).
+- **Capa: el TZFM con Sync (hard) y el PLL** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM
+  se queda con sus cinco parámetros y gana solo una entrada Sync (audio, arriba a la izquierda): Lag y Sync off/hard/soft
+  de la entrada anterior se quitan (un portamento antes y un plegador después son bloques del G1). Nuevo el **PLL**
+  (frame8 variante 41, Oscillator (mods)): In (audio) y CV (control) de entrada, Mst de salida (master-slave, como el
+  Slv de un MasterOsc), Rate y un LED de enganche; alto 3 filas. Ciclos: TZFM 13.0 → 8.8, PLL 13.4 (con su filtro de banda, el commit siguiente de G1-Mods). Escrito con
+  `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa.
+- **Capa: Lag y Sync en el TZFM** (2026-12-15, zombieFredrik con Claude; G1-Mods `tzfm-complex`): el TZFM (frame8
+  variante 2) es ahora el portador de un oscilador complejo: una entrada Sync (audio), Lag (0-127, un retardo de la
+  altura que llega por Master; 0 la sigue al instante) y Sync (Off, Hard, Soft, tres botones en vertical junto a la
+  entrada), parámetros 6 y 7 del frame con su morph; los cinco de antes no cambian de sitio. Ciclos 11.1 → 13.0.
+  Escrito con `make_nme_data.py --layer`.
+- G1-Mods, Claude: **quitar un parámetro de su grupo de morph se lo dice al sintetizador** (MorphAssignment con morph 4): antes el editor lo quitaba solo en su lado y el sintetizador seguía haciendo morph del parámetro (Fredrik en G1-Emu, 2026-12-15).
+- G1-Mods, Claude: **tests de los frames al día**: desde abd099c (2026-12-12) el parámetro 4 de Fold es un interruptor (0-1); dos casos de `test_escape_frames` aún esperaban 127 y escribían 90 en él (el valor se recorta, el volcado no cambia de anchura). Solo el test cambia.
+- **Capa: el Slope** (2026-12-15, zombieFredrik con Claude; G1-Mods `slope` 9ad30e2): un módulo nuevo de G1-Mods,
+  frame8 variante 40, un generador de pendientes (slew, envolvente y LFO) en la categoría Envelope (mods): In, Trig
+  y Both de entrada, Out, EOR y EOC de salida, Rise, Fall, Shape (mostrado como -64..63), Mode (Once, Hold, Cycle)
+  y Level, un LED. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: Cartesian, Off (Skip o Wait)** (2026-12-15, zombieFredrik con Claude; G1-Mods `cartesian` 03b13c6): un parámetro nuevo, 34 Off: Skip salta las celdas apagadas, como antes; Wait pasa por todas, y en una apagada no hay gate (un silencio) y Out se queda en la última encendida. En el panel, dos botones Skip/Wait con la etiqueta Off arriba. Escrito con `make_nme_data.py --layer`.
+- **Capa: Cartesian con un solo control, Path** (2026-12-15, zombieFredrik con Claude; G1-Mods `cartesian` 957551c): ya no hay Mode; Path va de 0 a 16: 0 es XY (Clk X por la fila, Clk Y por la columna), 1 a 16 los dieciséis caminos. El selector Path empieza por XY; los botones de Mode desaparecen. Parámetros: 32 Path, 33 Range. Escrito con `make_nme_data.py --layer`.
+- G1-Mods, zombieFredrik, Claude: **botón con `led-step`**: un botón que se enciende en rojo mientras el medidor de pasos del módulo está en su paso; el interruptor de una celda de secuenciador hace también de LED de paso (Cartesian). El módulo pide su par de medidores aunque no tenga led-array.
+- G1-Mods, zombieFredrik, Claude: **led-array con `first`**: el paso que muestra su primer LED, para que varios led-arrays (una fila, o un LED cada uno) compartan los pasos de un secuenciador por el panel. Cartesian lo usa: un LED junto a cada celda; sus modos se llaman XY y Path.
+- **Capa: Cartesian, un módulo nuevo de G1-Mods** (2026-12-15, zombieFredrik con Claude; G1-Mods rama
+  `cartesian`): un secuenciador cartesiano de 4 x 4 (frame40, subtipo 4). Dieciséis valores con un interruptor
+  cada uno que salta su celda; Mode Cartesian (Clk X por la fila, Clk Y por la columna) o Snake (Clk X por uno
+  de dieciséis caminos, Clk Y al siguiente camino); Rst, Out, Gate, X, Y, Path y Range; los LED de paso llevan
+  la celda. Panel con las mismas reglas que los demás: la rejilla de 4 x 4 con el interruptor junto a cada
+  perilla, Path como selector con los nombres de los caminos. Escrito con `make_nme_data.py --layer`.
 - **Capa: los ciclos del Monk de R6** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 60c7b58): Breath vuelve a sus dos resonadores agudos, sin ruido; los ciclos vuelven a los de antes de R5.
 - **Capa: ciclos y memoria de R5** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 26c46c6): Fold 14.1 → 13.2,
   StrikeFold 23.9 → 20.5, Monk 19.8 → 19.2 y Hat9 14.5 → 14.3 ciclos; el banco del Hat9 pasa de X a Y

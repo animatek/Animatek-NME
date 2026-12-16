@@ -43,6 +43,8 @@ struct ThemeButton
     juce::String callMethod;   // e.g. "rnd", "shift", "invert", "min", "max"
     juce::String callComponent; // <call component="..."> → the call is scoped to that display
     int callValue = 0;         // e.g. shift amount (-2..+2) for "shift" method
+    int ledStep = -1;          // led-step="n": the button lights (red) while the module's step meter is at n,
+                               // a sequencer cell's switch that is also its step LED
 };
 
 struct ThemeLabel
@@ -85,6 +87,8 @@ struct ThemeLight
     int ledOnValue = -1;    // if >= 0: LED activates when paired meter reaches this value
     int steps = 16;         // led-array: how many LEDs in the row (a sequencer's steps)
     bool bits = false;      // led-array: one LED a bit of the meter's 14-bit value, not one lit step
+    int first = 0;          // led-array: the step its first LED shows, so several led-arrays (rows, or one
+                            // LED each) can share one sequencer's steps across a panel
 };
 
 struct ThemeGroupBox
@@ -140,6 +144,8 @@ struct ThemeCustomDisplay
     juce::String wavewrapComponentId;    // <wavewrap   component-id="pN">
     juce::String foldComponentId;        // <fold       component-id="pN"> (fold-display)
     juce::String modeComponentId;        // <mode       component-id="pN"> (fold-display: 0 fold, 1 wrap)
+    float foldVca = 0.0f;                // fold-display vca="0.3": the bottom of Fold is a VCA (StrikeFold)
+    float foldHold = 0.0f;               // fold-display hold="3": the driven wave is held to -hold..hold (StrikeFold)
     juce::String thresholdComponentId;   // <threshold  component-id="pN"> (compressor/expander)
     juce::String ratioComponentId;       // <ratio       component-id="pN">
     juce::String refLevelComponentId;    // <ref-level  component-id="pN"> (compressor)
