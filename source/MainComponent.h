@@ -39,7 +39,8 @@ class SynthSettingsDialog;
 class MidiSettingsDialog;
 
 class MainComponent : public juce::Component,
-                      public juce::MenuBarModel
+                      public juce::MenuBarModel,
+                      public juce::FileDragAndDropTarget
 {
 public:
     explicit MainComponent(juce::ApplicationProperties& props);
@@ -47,7 +48,17 @@ public:
 
     void resized() override;
     void paint(juce::Graphics& g) override;
+    void paintOverChildren(juce::Graphics& g) override;
     bool keyPressed(const juce::KeyPress& key) override;
+
+    // Patch files dropped on the window (FileDragAndDropTarget), or handed over by the
+    // system (the Dock icon, Finder's Open With: NmeApplication::anotherInstanceStarted).
+    // Opened exactly as File > Open / Open Slot Set would; FileDrop sorts them.
+    bool isInterestedInFileDrag(const juce::StringArray& files) override;
+    void fileDragEnter(const juce::StringArray& files, int x, int y) override;
+    void fileDragExit(const juce::StringArray& files) override;
+    void filesDropped(const juce::StringArray& files, int x, int y) override;
+    void openFiles(const juce::StringArray& paths);
 
     // MenuBarModel
     juce::StringArray getMenuBarNames() override;
@@ -171,7 +182,10 @@ private:
     void loadBankPatchIntoSlot(int section, int position, int slot);
     // Opening a .pch shows the slot chooser (issue #21); the chosen destination
     // and Local flag are then applied by loadPatchFromFile.
-    void openPatchFileWithChooser(const juce::File& file);
+    // onDone runs once the open is over: loaded, cancelled or failed (the drop
+    // queue waits on it so its slot choosers come one at a time).
+    void openPatchFileWithChooser(const juce::File& file, std::function<void()> onDone = {});
+    void openNextDroppedPatch();
     static void applyInterfaceScale(float scale);
     void loadPatchFromFile(const juce::File& file, int targetSlot, bool localOnly);
     bool replacePatchInSlot(int slot, std::unique_ptr<Patch> patch,
@@ -209,6 +223,10 @@ private:
         juce::StringArray failed;
     };
     SlotSetLoad slotSetLoad;
+    // Dropped patches still to open, and whether one of them has its slot chooser up.
+    juce::StringArray droppedPatchQueue;
+    bool droppedPatchOpening = false;
+    bool fileDragHover = false;
     std::unique_ptr<juce::Timer> slotSetLoadTimer;
     void importSnippet();
     void importSnippetFromFile(int slot, const juce::File& file);

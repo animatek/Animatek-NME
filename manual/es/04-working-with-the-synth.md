@@ -97,6 +97,15 @@ Un slot cuyo patch en el editor no se sabe que coincida con el del sintetizador
 **LOCAL** en la barra de slots. La insignia desaparece en cuanto ese patch se
 sube al sintetizador, o se descarga de él.
 
+**Soltar archivos.** Arrastra archivos `.pch` desde Finder o el Explorador a la
+ventana del editor (un marco fino indica que los acepta) y cada uno se abre igual
+que con File → Open: con el selector, una pregunta por patch, la siguiente cuando
+se ha contestado la anterior. Con el selector desactivado solo se abre el
+primero, porque los demás irían todos al mismo slot. Un `.nmset` soltado se abre
+como con File → Open Slot Set, solo. Los demás archivos se ignoran. En macOS
+funciona igual soltando sobre el icono de NME en el Dock, con **Abrir con** de
+Finder, o con doble clic en un `.pch` o `.nmset` cuando NME es su aplicación.
+
 ## El navegador de patches del sintetizador
 
 El navegador de la derecha (`Ctrl+B`) lista los 9 bancos internos del
