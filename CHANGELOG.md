@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Capa: 34 módulos con menos ciclos, el mismo sonido palabra por palabra** (2026-12-16, zombieFredrik con Claude;
+  G1-Mods `stalls`): el código de 35 módulos nuestros se reordenó para que el DSP no tenga que esperar (un movimiento
+  que lee un acumulador ya no va justo detrás de la instrucción que lo calcula, cuando otro orden calcula lo mismo);
+  nada de lo que calculan cambia. Bajan las cifras de carga de 34 (KnobCV se queda en 1.2): Wave 23.3 → 19.8,
+  Reverb 24.3 → 21.7, Triple 27.5 → 24.7, OP4 21.4 → 19.3, Monk 19.4 → 17.3, Swarm 20.7 → 18.3, DirtySpike 25.6 →
+  24.0, LPG 13.9 → 12.7, TZFM 7.2 → 6.6, Lorenz 12.3 → 10.2, Source 12.6 → 11.3 y las demás. Solo cambia el atributo
+  `cycles`. Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- **Capa: los ciclos de cada módulo cuentan las paradas del pipeline del DSP56300** (2026-12-15, zombieFredrik con
+  Claude; G1-Mods `stalls`): la cifra de carga de un módulo es ahora lo que cuesta en el chip (una parada de un
+  ciclo cuando un movimiento lee un acumulador que la instrucción anterior acaba de calcular o cargar, hasta tres
+  cuando se forma una dirección con un registro recién escrito: manual de la familia, 3.6 y A.2), sin el margen
+  del 15 % que hacía sus veces. La suma de todos apenas cambia; cada uno pasa a su cifra propia (Rotary 23.8 →
+  26.7, DirtySpike 23.5 → 25.6, LPG 12.3 → 13.9, OP4 19.6 → 21.4, Organ 12.0 → 12.9; Envelope 3.8 → 3.4,
+  ChipArp 8.5 → 7.8). Solo cambia el atributo `cycles` de 48 módulos. Escrito con `make_nme_data.py --layer`;
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - **Capa: DirtySpike en 160 ciclos (antes 190), las mismas palabras** (2026-12-15, zombieFredrik con Claude; G1-Mods
   `dirtyspike-angle`): solo cambia cómo el código llega a sus datos (los estados en Y, las palabras leídas en los
   movimientos paralelos, `max`, las potencias sacadas del acumulador por la multiplicación siguiente); el glide de
