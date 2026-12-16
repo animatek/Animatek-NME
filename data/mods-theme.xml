@@ -2364,14 +2364,14 @@
 		<name>Lucy</name>
 		<button x="40" y="16" width="176" height="14" cyclic="false" landscape="true">
 			<parameter component-id="p2" alt="wave" />
-			<btn index="0">Gate</btn>
-			<btn index="1">Down</btn>
-			<btn index="2">Up</btn>
-			<btn index="3">Tri</btn>
-			<btn index="4">Sine</btn>
-			<btn index="5">Rnd</btn>
-			<btn index="6">Chs</btn>
-			<btn index="7">Gld</btn>
+			<btn index="0">/64</btn>
+			<btn index="1">/48</btn>
+			<btn index="2">/32</btn>
+			<btn index="3">/24</btn>
+			<btn index="4">/16</btn>
+			<btn index="5">/12</btn>
+			<btn index="6">/8</btn>
+			<btn index="7">/6</btn>
 		</button>
 		<label x="225" y="3">Rate</label>
 		<button x="224" y="14" width="26" height="26" cyclic="false" landscape="false" mode="increment">
@@ -2384,18 +2384,18 @@
 			<btn index="5">/3</btn>
 			<btn index="6">/2</btn>
 			<btn index="7">2:3</btn>
-			<btn index="8">x1</btn>
-			<btn index="9">3:2</btn>
-			<btn index="10">x2</btn>
-			<btn index="11">x3</btn>
-			<btn index="12">x4</btn>
-			<btn index="13">x6</btn>
-			<btn index="14">x8</btn>
-			<btn index="15">x12</btn>
-			<btn index="16">x16</btn>
-			<btn index="17">x24</btn>
-			<btn index="18">x32</btn>
-			<btn index="19">x48</btn>
+			<btn index="8">/4</btn>
+			<btn index="9">3:8</btn>
+			<btn index="10">/2</btn>
+			<btn index="11">3:4</btn>
+			<btn index="12">x1</btn>
+			<btn index="13">3:2</btn>
+			<btn index="14">x2</btn>
+			<btn index="15">x3</btn>
+			<btn index="16">x4</btn>
+			<btn index="17">x6</btn>
+			<btn index="18">x8</btn>
+			<btn index="19">x12</btn>
 		</button>
 		<label x="5" y="16">Clk</label>
 		<connector x="6" y="28" size="13" class="cLOGIC">

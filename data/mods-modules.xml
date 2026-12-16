@@ -1929,7 +1929,7 @@
       <attribute name="custom" type="boolean" value="yes" />
     </parameter>
     <!-- parameter(s) -->
-    <parameter component-id="p1" index="0" name="rate" class="parameter" defaultValue="8" maxValue="19" extension="m1" />
+    <parameter component-id="p1" index="0" name="rate" class="parameter" defaultValue="12" maxValue="19" extension="m1" />
     <parameter component-id="p2" index="1" name="wave" class="parameter" defaultValue="0" maxValue="7" extension="m2" />
     <parameter component-id="p3" index="2" name="width" class="parameter" defaultValue="64" extension="m3" />
     <parameter component-id="p4" index="3" name="phase" class="parameter" defaultValue="0" extension="m4" />
