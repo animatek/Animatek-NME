@@ -709,7 +709,7 @@ private:
     inline static int   cableStyleIdx  = 0;     // 0=CurvedThick 1=StraightThick 2=CurvedThin 3=StraightThin
     inline static bool  autoUploadOn   = true;
     inline static bool  mutatorModeOn  = false; // Patch Mutator open: frame excluded modules
-    inline static bool  cableDragOffOn = false; // plain drag lifts a connected cable (Editor Options)
+    inline static CableLift::Mode cableDragMode = CableLift::Mode::Nme; // Editor Options > Cables > Cable drag
 
 public:
     // Edit-menu commands. The keyboard has always had these; the menu needs to
@@ -756,7 +756,7 @@ public:
     static void setCableStyle   (int idx)  { cableStyleIdx  = idx; }
     static void setAutoUpload   (bool on)  { autoUploadOn   = on;  }
     static void setMutatorMode  (bool on)  { mutatorModeOn  = on;  }
-    static void setCableDragOff (bool on)  { cableDragOffOn = on;  }
+    static void setCableDragMode (int m)   { cableDragMode  = CableLift::modeFromInt(m); }
     static float getCableOpacity()         { return cableOpacity; }
 
     // Performance mode draws no cables at all. A view setting, not the patch's:

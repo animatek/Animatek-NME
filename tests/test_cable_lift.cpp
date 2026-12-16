@@ -117,36 +117,63 @@ struct Rig
 };
 }  // namespace
 
-TEST_CASE("what a press on a connector does, with the drag-off option off and on")
+TEST_CASE("what a press on a connector does, in each cable-drag mode")
 {
+    using CableLift::Mode;
     using CableLift::liftsOnPress;
-    // Off (the default): NME's own gesture, unchanged. A drag starts a new cable,
-    // Ctrl/Cmd/Alt+drag lifts one.
-    CHECK_FALSE(liftsOnPress(false, true,  false, false));
-    CHECK      (liftsOnPress(false, true,  false, true));
-    CHECK_FALSE(liftsOnPress(false, true,  true,  false));
-    CHECK_FALSE(liftsOnPress(false, false, false, true));   // nothing to lift
-    // On: a plain drag lifts, Shift+drag starts a new cable.
-    CHECK      (liftsOnPress(true,  true,  false, false));
-    CHECK      (liftsOnPress(true,  true,  false, true));
-    CHECK_FALSE(liftsOnPress(true,  true,  true,  false));
-    CHECK_FALSE(liftsOnPress(true,  false, false, false));  // a free connector always starts a cable
+    // args: mode, hasCable, shift, ctrlCmdOrAlt, doubleClick
+
+    // NME (the default): unchanged. A drag starts a new cable, Ctrl/Cmd/Alt+drag
+    // lifts one, a double-click is nothing special.
+    CHECK_FALSE(liftsOnPress(Mode::Nme, true,  false, false, false));
+    CHECK      (liftsOnPress(Mode::Nme, true,  false, true,  false));
+    CHECK_FALSE(liftsOnPress(Mode::Nme, true,  false, false, true));
+    CHECK_FALSE(liftsOnPress(Mode::Nme, true,  true,  false, false));
+
+    // Clavia (manual 3.0, p. 26): a drag starts a new cable; Ctrl/Alt (Cmd) or a
+    // double-click-hold lifts one.
+    CHECK_FALSE(liftsOnPress(Mode::Clavia, true, false, false, false));
+    CHECK      (liftsOnPress(Mode::Clavia, true, false, true,  false));
+    CHECK      (liftsOnPress(Mode::Clavia, true, false, false, true));
+    CHECK_FALSE(liftsOnPress(Mode::Clavia, true, true,  false, false));
+
+    // Drag off: a plain drag lifts, Shift+drag starts a new cable.
+    CHECK      (liftsOnPress(Mode::DragOff, true, false, false, false));
+    CHECK      (liftsOnPress(Mode::DragOff, true, false, true,  false));
+    CHECK_FALSE(liftsOnPress(Mode::DragOff, true, true,  false, false));
+
+    // A free connector always starts a cable.
+    for (auto m : { Mode::Nme, Mode::Clavia, Mode::DragOff })
+        CHECK_FALSE(liftsOnPress(m, false, false, true, true));
 }
 
-TEST_CASE("what letting go of a lifted cable does, with the drag-off option off and on")
+TEST_CASE("what letting go of a lifted cable does, in each cable-drag mode")
 {
     using CableLift::Drop;
-    for (bool on : { false, true })
+    using CableLift::Mode;
+    for (auto m : { Mode::Nme, Mode::Clavia, Mode::DragOff })
     {
-        CAPTURE(on);
-        CHECK(CableLift::decide(on, true,  true,  true,  false) == Drop::Move);     // a connector that takes it
-        CHECK(CableLift::decide(on, true,  true,  true,  true)  == Drop::PutBack);  // back where it came from
-        CHECK(CableLift::decide(on, true,  true,  false, false) == Drop::PutBack);  // a connector that cannot take it
-        CHECK(CableLift::decide(on, false, false, false, false) == Drop::PutBack);  // off the canvas
+        CAPTURE(static_cast<int>(m));
+        CHECK(CableLift::decide(m, true,  true,  true,  false) == Drop::Move);     // a connector that takes it
+        CHECK(CableLift::decide(m, true,  true,  true,  true)  == Drop::PutBack);  // back where it came from
+        CHECK(CableLift::decide(m, true,  true,  false, false) == Drop::PutBack);  // a connector that cannot take it
+        CHECK(CableLift::decide(m, false, false, false, false) == Drop::PutBack);  // off the canvas
     }
-    // The bare canvas: off, the cable comes back as it always has; on, it is pulled out.
-    CHECK(CableLift::decide(false, true, false, false, false) == Drop::PutBack);
-    CHECK(CableLift::decide(true,  true, false, false, false) == Drop::Remove);
+    // The bare canvas: NME puts it back as it always has; Clavia and Drag off pull it out.
+    CHECK(CableLift::decide(Mode::Nme,     true, false, false, false) == Drop::PutBack);
+    CHECK(CableLift::decide(Mode::Clavia,  true, false, false, false) == Drop::Remove);
+    CHECK(CableLift::decide(Mode::DragOff, true, false, false, false) == Drop::Remove);
+    CHECK_FALSE(CableLift::dropRemoves(Mode::Nme));   // and no Esc abort either: NME unchanged
+}
+
+TEST_CASE("the saved mode reads back, and an unknown value is NME")
+{
+    using CableLift::Mode;
+    CHECK(CableLift::modeFromInt(0) == Mode::Nme);
+    CHECK(CableLift::modeFromInt(1) == Mode::Clavia);
+    CHECK(CableLift::modeFromInt(2) == Mode::DragOff);
+    CHECK(CableLift::modeFromInt(7) == Mode::Nme);
+    CHECK(CableLift::modeFromInt(-1) == Mode::Nme);
 }
 
 TEST_CASE("grabbing either end of a cable carries it from the other end")

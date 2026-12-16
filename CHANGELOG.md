@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Lienzo: "Cable drag" con tres modos en vez del interruptor** (2026-12-16, zombieFredrik con Claude; propuesta):
+  *Editor Options > Cables > Cable drag*: **NME** (por defecto, el comportamiento de siempre, sin cambios),
+  **Clavia** (como el manual 3.0, p. 26: arrastrar crea un cable; Ctrl/Cmd/Alt+arrastrar o doble clic mantenido
+  levanta uno; soltarlo en otro conector lo mueve, en el lienzo vacío lo borra; `Esc` lo devuelve) y **Drag off** (el
+  modo de la entrada anterior: arrastrar levanta, `Shift`+arrastrar crea). Clave nueva `cableDragMode`; un
+  `cableDragOff` = true guardado se lee como Drag off. Mismos caminos de deshacer y de mensajes al sinte; tests de los
+  tres modos en `tests/test_cable_lift.cpp`.
 - **Lienzo: arrastrar un cable fuera de su conector, como opción** (2026-12-16, zombieFredrik con Claude; propuesta,
   pedido por un beta tester): nueva opción en *Editor Options > Cables*, "Drag a cable off its connector",
   **desactivada por defecto**, así que nada cambia para quien no la active. Activada, arrastrar un conector que tiene

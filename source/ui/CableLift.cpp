@@ -61,18 +61,39 @@ bool isSame(const Lifted& lifted, int outModIndex, const Connector* out,
         && in->getDescriptor()->isOutput  == lifted.inIsOutput;
 }
 
-bool liftsOnPress(bool dragOff, bool hasCable, bool shift, bool ctrlCmdOrAlt)
+Mode modeFromInt(int v)
+{
+    switch (v)
+    {
+        case 1:  return Mode::Clavia;
+        case 2:  return Mode::DragOff;
+        default: return Mode::Nme;
+    }
+}
+
+bool liftsOnPress(Mode mode, bool hasCable, bool shift, bool ctrlCmdOrAlt, bool doubleClick)
 {
     if (!hasCable)
         return false;
-    return dragOff ? !shift : ctrlCmdOrAlt;
+    switch (mode)
+    {
+        case Mode::DragOff: return !shift;
+        case Mode::Clavia:  return ctrlCmdOrAlt || doubleClick;
+        case Mode::Nme:     break;
+    }
+    return ctrlCmdOrAlt;
 }
 
-Drop decide(bool dragOff, bool overCanvas, bool overConnector, bool legalPair, bool sameAsLifted)
+bool dropRemoves(Mode mode)
+{
+    return mode != Mode::Nme;
+}
+
+Drop decide(Mode mode, bool overCanvas, bool overConnector, bool legalPair, bool sameAsLifted)
 {
     if (overConnector && legalPair && !sameAsLifted)
         return Drop::Move;
-    if (!dragOff || !overCanvas || overConnector)
+    if (!dropRemoves(mode) || !overCanvas || overConnector)
         return Drop::PutBack;
     return Drop::Remove;
 }
