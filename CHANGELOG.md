@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [Lucy] zombieFredrik, Claude: los botones de Wave habían recibido por error los nombres nuevos de Rate; vuelven Gate .. Gld, y los primeros ocho de Rate dicen /64 .. /6.
 - [Lucy] zombieFredrik, Claude: **Rate cuenta en semicorcheas**: x1 es un paso por semicorchea, como en un secuenciador de pasos, y es el valor por defecto (antes un paso por pulsación); las mismas veinte velocidades con nombres cuatro veces menores (/64 .. x12): los patches guardados suenan igual.
 - **Capa: Strike (frame8, variante 45), un VCA golpeado por un disparo con una salida Env para el CV de un
   modelador** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike`): la ley de StrikeFold sin su plegador, como en

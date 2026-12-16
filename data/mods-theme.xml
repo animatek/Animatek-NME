@@ -2364,6 +2364,18 @@
 		<name>Lucy</name>
 		<button x="40" y="16" width="176" height="14" cyclic="false" landscape="true">
 			<parameter component-id="p2" alt="wave" />
+			<btn index="0">Gate</btn>
+			<btn index="1">Down</btn>
+			<btn index="2">Up</btn>
+			<btn index="3">Tri</btn>
+			<btn index="4">Sine</btn>
+			<btn index="5">Rnd</btn>
+			<btn index="6">Chs</btn>
+			<btn index="7">Gld</btn>
+		</button>
+		<label x="225" y="3">Rate</label>
+		<button x="224" y="14" width="26" height="26" cyclic="false" landscape="false" mode="increment">
+			<parameter component-id="p1" alt="rate" />
 			<btn index="0">/64</btn>
 			<btn index="1">/48</btn>
 			<btn index="2">/32</btn>
@@ -2372,18 +2384,6 @@
 			<btn index="5">/12</btn>
 			<btn index="6">/8</btn>
 			<btn index="7">/6</btn>
-		</button>
-		<label x="225" y="3">Rate</label>
-		<button x="224" y="14" width="26" height="26" cyclic="false" landscape="false" mode="increment">
-			<parameter component-id="p1" alt="rate" />
-			<btn index="0">/16</btn>
-			<btn index="1">/12</btn>
-			<btn index="2">/8</btn>
-			<btn index="3">/6</btn>
-			<btn index="4">/4</btn>
-			<btn index="5">/3</btn>
-			<btn index="6">/2</btn>
-			<btn index="7">2:3</btn>
 			<btn index="8">/4</btn>
 			<btn index="9">3:8</btn>
 			<btn index="10">/2</btn>
