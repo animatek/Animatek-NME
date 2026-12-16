@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Capa: Strike y StrikeFold con ataque de 2 ms** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike-attack`): un
+  golpe abría el VCA y Env de 0 al máximo en una muestra, un clic en cada golpe; ahora la envolvente sube en 2 ms, como
+  un vactrol, y cae como antes. En la capa: ciclos de Strike 4.2 -> 5.0 (39 en el chip), de StrikeFold 11.0 -> 11.5
+  (90 con sus esperas). Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - [Lucy] zombieFredrik, Claude: los botones de Wave habían recibido por error los nombres nuevos de Rate; vuelven Gate .. Gld, y los primeros ocho de Rate dicen /64 .. /6.
 - [Lucy] zombieFredrik, Claude: **Rate cuenta en semicorcheas**: x1 es un paso por semicorchea, como en un secuenciador de pasos, y es el valor por defecto (antes un paso por pulsación); las mismas veinte velocidades con nombres cuatro veces menores (/64 .. x12): los patches guardados suenan igual.
 - **Capa: Strike (frame8, variante 45), un VCA golpeado por un disparo con una salida Env para el CV de un
