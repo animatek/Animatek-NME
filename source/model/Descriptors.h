@@ -69,6 +69,14 @@ struct ModuleDescriptor
     bool instantiable = true;
     juce::Colour background { 0xff888888 };
 
+    // Who made the module and what it comes from (an instrument, a paper, another module), as
+    // the G1-Mods layer carries them (<attribute name="author"/"based_on">, written from each
+    // module's module.json). Clavia's own data has neither. `layer` is true for a type that came
+    // from an added file (the G1-Mods layer), so the Inspector can say Clavia for the rest.
+    juce::String author;
+    juce::String basedOn;
+    bool layer = false;
+
     // Escape frames (G1-Mods, NOTES.md "More than 128 types"): a frame is a type number that
     // holds many modules, and which one an instance is, its custom value 0 (the subtype) says.
     // Each of them is a module of its own here, a variant, with an index no patch carries
