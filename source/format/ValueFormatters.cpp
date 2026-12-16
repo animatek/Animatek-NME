@@ -256,6 +256,43 @@ static juce::String fmtSeqInterval (int value)
     return (delta > 0 ? "+" : "-") + juce::String (std::abs (delta)) + " (" + name + ")";
 }
 
+// G1-Mods' Triple: an interval knob reads Braids' table of 65 intervals, two octaves down to two up,
+// with the odd values halfway between two entries (the DSP takes value << 16 as the index << 17
+// plus a fraction, triple.asm turn 2). The words are the module's own (G1-Mods modules/triple/
+// build.py, INTERVALS: octaves * 2^19, 24-bit two's complement); G1-Mods' tests/check_nme_data.py
+// checks that this table is still that one. A whole semitone shows its interval's name, so a
+// chord is easy to set; anything else (the detunes near unison, the quarter tones) a bare number.
+static const int TRIPLE_INTERVALS[65] = {
+    0xF00000, 0xF00000, 0xF00555, 0xF0AAAB, 0xF15555, 0xF20000, 0xF2AAAB, 0xF35555,
+    0xF40000, 0xF4A555, 0xF4AAAB, 0xF55555, 0xF60000, 0xF6AAAB, 0xF75555, 0xF7FAAB,
+    0xF80000, 0xF8AAAB, 0xF95555, 0xFA0000, 0xFAAAAB, 0xFB5000, 0xFB5555, 0xFC0000,
+    0xFCAAAB, 0xFD5555, 0xFE0000, 0xFEAAAB, 0xFF5555, 0xFFE000, 0xFFF555, 0xFFFAAB,
+    0x000000, 0x000555, 0x000AAB, 0x002000, 0x00AAAB, 0x015555, 0x020000, 0x02AAAB,
+    0x035555, 0x040000, 0x04AAAB, 0x04B000, 0x055555, 0x060000, 0x06AAAB, 0x075555,
+    0x080000, 0x080555, 0x08AAAB, 0x095555, 0x0A0000, 0x0AAAAB, 0x0B5555, 0x0B5AAB,
+    0x0C0000, 0x0CAAAB, 0x0D5555, 0x0E0000, 0x0EAAAB, 0x0F5555, 0x0FFAAB, 0x100000,
+    0x100000,
+};
+
+static juce::String fmtTripleInterval (int value)
+{
+    static const char* const names[] = { "Oct", "m2", "M2", "m3", "M3", "4th", "Tri", "5th", "m6", "M6", "m7", "M7" };
+    const auto semis = [] (int i) {
+        const int w = TRIPLE_INTERVALS[juce::jlimit (0, 64, i)];
+        return (w >= 0x800000 ? w - 0x1000000 : w) * 12.0 / 524288.0;
+    };
+    const int i = juce::jlimit (0, 127, value) >> 1;
+    const double s = semis (i) + ((value & 1) ? 0.5 * (semis (i + 1) - semis (i)) : 0.0);
+    const int whole = juce::roundToInt (s);
+    if (std::abs (s - whole) < 0.001)
+    {
+        if (whole == 0)
+            return "0 Uni";
+        return (whole > 0 ? "+" : "-") + juce::String (std::abs (whole)) + " " + names[std::abs (whole) % 12];
+    }
+    return (s > 0 ? "+" : "-") + fmtNum (std::abs (s), 2);
+}
+
 static juce::String fmtNoteScale (int value)
 {
     if (value == 0)   return "0 (Oct)";
@@ -609,6 +646,7 @@ static const std::unordered_map<juce::String, Fn>& registry()
         { "fmtSemitones",             fmtSemitones },
         { "fmtSmoothTime",            fmtSmoothTime },
         { "fmtTimbre",                fmtTimbre },
+        { "fmtTripleInterval",        fmtTripleInterval },
         { "fmtPulseWidth",            fmtPulseWidth },
         { "fmtOffOn",                 fmtOffOn },
         { "fmtRootNote",              fmtRootNote },
@@ -652,8 +690,13 @@ static const std::unordered_map<juce::String, Fn>& registry()
 juce::String format (const juce::String& name, int value)
 {
     if (name.isEmpty())         return juce::String (value);
-    if (name == "value+1")      return juce::String (value + 1);
-    if (name == "value-64")     return juce::String (value - 64);
+    // "value+N" and "value-N", any N: the number shown is the value moved by N
+    if (name.startsWith ("value+") || name.startsWith ("value-"))
+    {
+        const auto digits = name.substring (6);
+        if (digits.isNotEmpty() && digits.containsOnly ("0123456789"))
+            return juce::String (value + (name[5] == '+' ? 1 : -1) * digits.getIntValue());
+    }
 
     const auto& reg = registry();
     auto it = reg.find (name);

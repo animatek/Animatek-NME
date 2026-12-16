@@ -17,6 +17,8 @@ public:
     bool addFromXmlString(const juce::String& xmlString);
 
     const ModuleDescriptor* getModuleByIndex(int index) const;
+    // The module a frame's instance is with that subtype in its custom value 0, or nullptr.
+    const ModuleDescriptor* getVariant(int frame, int subtype) const;
     const ModuleDescriptor* getModuleByName(const juce::String& name) const;
 
     const std::vector<ModuleDescriptor>& getAllModules() const { return modules; }
@@ -46,6 +48,7 @@ private:
 
     std::vector<ModuleDescriptor> modules;
     std::map<int, size_t> indexLookup;
+    std::map<std::pair<int, int>, size_t> variantLookup;   // (frame, subtype)
     std::map<juce::String, size_t> nameLookup;
     bool modsShown = false;
 };

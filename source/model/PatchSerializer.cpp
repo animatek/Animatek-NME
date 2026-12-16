@@ -31,6 +31,14 @@ static int parameterBitWidth(const Module& module, const ParameterDescriptor& pd
         && pd.paramClass == "parameter")
         return 7;
 
+    // Escape frames: a variant's parameters travel as its frame's, which are 7 bits each
+    // whatever the variant's own maximum is (a selector 0-7 is still 7 bits in a dump).
+    // The variant's width here would misalign the dump, and the synth rejects the patch.
+    if (module.getDescriptor() != nullptr
+        && module.getDescriptor()->frame >= 0
+        && pd.paramClass == "parameter")
+        return 7;
+
     return pdlBitWidth(pd.maxValue);
 }
 
@@ -218,7 +226,7 @@ std::vector<uint8_t> PatchSerializer::serializeModuleDump(const Patch& patch, in
 
     for (const auto& m : modules)
     {
-        bs.writeBits(m->getDescriptor()->index, 7);  // module type
+        bs.writeBits(m->getDescriptor()->wireType(), 7);  // module type (a variant's: its frame)
         bs.writeBits(m->getContainerIndex(), 7);     // index
         bs.writeBits(m->getPosition().x, 7);         // xpos
         bs.writeBits(m->getPosition().y, 7);         // ypos
@@ -298,7 +306,7 @@ std::vector<uint8_t> PatchSerializer::serializeParameterDump(const Patch& patch,
             continue;
 
         bs.writeBits(m->getContainerIndex(), 7);      // index
-        bs.writeBits(m->getDescriptor()->index, 7);   // module type
+        bs.writeBits(m->getDescriptor()->wireType(), 7);   // module type
 
         for (const auto& pd : m->getDescriptor()->parameters)
         {
@@ -399,35 +407,28 @@ std::vector<uint8_t> PatchSerializer::serializeCustomDump(const Patch& patch, in
     bs.writeBits(section, 1);
 
     const auto& container = patch.getContainer(section);
-    const auto& preExisting = (section == 1) ? patch.polyCustomDump : patch.commonCustomDump;
 
-    // Build map of pre-existing custom entries by module index
-    std::map<int, const Patch::CustomDumpEntry*> existingMap;
-    for (const auto& entry : preExisting)
-        existingMap[entry.index] = &entry;
-
-    // Collect modules that have custom params
+    // Each module's own custom-class parameters, in descriptor order: what a .pch file and a
+    // NewModule message carry too. The entries the patch was parsed with (polyCustomDump,
+    // commonCustomDump) are applied to those parameters when it is read and are not asked again
+    // here: they are keyed by module index, so a module added where another had been deleted
+    // went out with the old one's values, and a value changed since the load with the loaded
+    // one. For an escape frame that value is which module it is.
     struct CustomEntry { int index; std::vector<int> values; };
     std::vector<CustomEntry> entries;
 
     for (const auto& m : container.getModules())
     {
-        auto* desc = m->getDescriptor();
-        if (desc == nullptr) continue;
+        if (m->getDescriptor() == nullptr) continue;
 
-        std::vector<int> customDefaults;
-        for (const auto& pd : desc->parameters)
-            if (pd.paramClass == "custom")
-                customDefaults.push_back(pd.defaultValue);
+        std::vector<int> values;
+        for (const auto& p : m->getParameters())
+            if (p.getDescriptor()->paramClass == "custom")
+                values.push_back(p.getValue());
 
-        if (customDefaults.empty()) continue;
+        if (values.empty()) continue;
 
-        int idx = m->getContainerIndex();
-        auto it = existingMap.find(idx);
-        if (it != existingMap.end() && it->second->values.size() == customDefaults.size())
-            entries.push_back({ idx, it->second->values });
-        else
-            entries.push_back({ idx, customDefaults });
+        entries.push_back({ m->getContainerIndex(), values });
     }
 
     bs.writeBits(static_cast<int>(entries.size()), 7);

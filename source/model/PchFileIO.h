@@ -4,6 +4,7 @@
 #include "ModuleDescriptions.h"
 #include <juce_core/juce_core.h>
 #include <memory>
+#include "ModuleVariants.h"
 
 class PchFileIO
 {
@@ -36,6 +37,8 @@ public:
     static juce::String patchNameFromFileName(const juce::File& file);
 
 private:
+    VariantChoices choices_;   // escape frames: the variants, on the second read (ModuleVariants.h)
+
     // Reader helpers
     void parseHeader(const juce::StringArray& lines, Patch& patch);
     void parseModuleDump(const juce::StringArray& lines, Patch& patch);

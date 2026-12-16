@@ -135,7 +135,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
       std::vector<std::pair<int, int>> byIndex;   // (index, width) of each real parameter
       for (const auto& pd : d.parameters)
         if (pd.paramClass == "parameter")
-          byIndex.push_back({pd.index, PatchSerializer::bitWidth(pd.maxValue)});
+          byIndex.push_back({pd.index, d.frame >= 0 ? 7 : PatchSerializer::bitWidth(pd.maxValue)});   // a variant's are its frame's
       std::sort(byIndex.begin(), byIndex.end());
       std::vector<int> widths;
       for (const auto& [index, width] : byIndex) widths.push_back(width);
@@ -1196,7 +1196,10 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   // Auto-connect after UI is set up (with delay to let ALSA enumerate devices)
   {
     juce::Component::SafePointer<MainComponent> safeThis(this);
-    juce::Timer::callAfterDelay(500, [safeThis]() { if (safeThis) safeThis->attemptAutoConnect(); });
+    // NME_SNAPSHOT_OFFLINE=1: the picture-taking run opens no MIDI port, so the patch it was given
+    // (NME_SNAPSHOT_PATCH) is what the pictures show, not what a connected synth has in its slot
+    if (juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_OFFLINE", {}).isEmpty())
+      juce::Timer::callAfterDelay(500, [safeThis]() { if (safeThis) safeThis->attemptAutoConnect(); });
 
     // Show beta warning dialog (after UI is ready)
     juce::Timer::callAfterDelay(800, [safeThis]() { if (safeThis) safeThis->showBetaWarning(); });
@@ -7237,6 +7240,26 @@ void MainComponent::initModulePresetLibrary()
     for (size_t i = 0; i < b.values.size(); ++i)
       preset.values["p" + juce::String(static_cast<int>(i) + 1)] = b.values[i];
     modulePresets.addBuiltIn(std::move(preset));
+  }
+
+  // And those the module data carries (<preset> in a module's entry: G1-Mods' Op4 has its sounds
+  // there). A preset's values are the plain parameters in index order, keyed by their component-ids.
+  for (const auto& desc : moduleDescs.getAllModules()) {
+    if (desc.presets.empty()) continue;
+    std::vector<const ParameterDescriptor*> plain;
+    for (const auto& pd : desc.parameters)
+      if (pd.paramClass == "parameter") plain.push_back(&pd);
+    std::sort(plain.begin(), plain.end(),
+              [](const ParameterDescriptor* a, const ParameterDescriptor* b) { return a->index < b->index; });
+    for (const auto& p : desc.presets) {
+      ModulePreset preset;
+      preset.name = p.name;
+      preset.moduleType = desc.name;
+      for (size_t i = 0; i < p.values.size() && i < plain.size(); ++i)
+        preset.values[plain[i]->componentId] =
+            juce::jlimit(plain[i]->minValue, plain[i]->maxValue, p.values[i]);
+      modulePresets.addBuiltIn(std::move(preset));
+    }
   }
 
   modulePresets.setFolder(presetsFolder());

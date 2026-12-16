@@ -501,6 +501,7 @@ void ConnectionManager::sendPatchRequest(int slot)
     patchSections.clear();
     sectionsReceived = 0;
     sectionSeen.fill(false);
+    totalSections = modsOs ? GetPatchMessage::MaxSections : GetPatchMessage::NumSections;
     fetchPatchId = -1;
     fetchSuperseded = false;
     sectionRetriesLeft = maxSectionRetries;
@@ -1624,7 +1625,7 @@ void ConnectionManager::onAckReceived(const AckMessage& msg)
         if (pendingPatchSlot == currentSlot)
             currentPatchId = msg.pid1;
         DBG("Patch ACK for slot " + juce::String(pendingPatchSlot)
-            + ", patchId=" + juce::String(msg.pid1) + ", sending GetPatch for all 13 sections");
+            + ", patchId=" + juce::String(msg.pid1) + ", sending GetPatch for all its sections");
         sendGetPatchMessages(msg.pid1, pendingPatchSlot);
         startPatchTimeout();
         return;
@@ -1976,7 +1977,7 @@ void ConnectionManager::onPatchListReceived(const AckMessage& msg)
 void ConnectionManager::sendGetPatchMessages(int patchId, int slot)
 {
     fetchPatchId = patchId;  // kept for per-section re-requests on a stalled fetch
-    auto msgs = GetPatchMessage::forAllSections(patchId);
+    auto msgs = GetPatchMessage::forAllSections(patchId, totalSections);
     for (auto& m : msgs)
     {
         auto payload = m.encode();
@@ -1985,7 +1986,8 @@ void ConnectionManager::sendGetPatchMessages(int patchId, int slot)
         // expectsreply=true: each section request must wait for its reply,
         // otherwise the burst overruns the synth and sections are dropped.
         const bool skippable = m.section == GetPatchMessage::CommonParameter
-                            || m.section == GetPatchMessage::CommonNameDump;
+                            || m.section == GetPatchMessage::CommonNameDump
+                            || m.section == GetPatchMessage::CommonCustom;
         protocol.sendMessage(NmCmd::PatchHandling, slot, payload,
                              /*expectsReply=*/true, /*addChecksum=*/true,
                              skippable ? getPatchCommonTag : getPatchTag);
@@ -2557,7 +2559,19 @@ void ConnectionManager::onPatchPacketReceived(const PatchPacketMessage& msg)
         // A re-requested section can arrive twice when the original reply was
         // merely slow rather than lost — parsing the duplicate would double
         // every cable and parameter in the model, so drop it.
-        const int sectionKind = classifyGetPatchReply(sectionAccumulator);
+        int sectionKind = classifyGetPatchReply(sectionAccumulator);
+        // A CustomDump after the names have come is the answer to the custom request (a synth with
+        // G1-Mods is asked for its custom values); in front of a NameDump it is the names' reply.
+        if (totalSections > GetPatchMessage::NumSections
+            && (sectionKind == GetPatchMessage::PolyNameDump || sectionKind == GetPatchMessage::CommonNameDump)
+            && sectionSeen[static_cast<size_t>(sectionKind)])
+        {
+            Midi7BitReader head(sectionAccumulator);
+            int type = -1;
+            if (head.readBits(8, type) && type == 91)
+                sectionKind = sectionKind == GetPatchMessage::PolyNameDump ? GetPatchMessage::PolyCustom
+                                                                           : GetPatchMessage::CommonCustom;
+        }
         if (sectionKind >= 0)
         {
             if (sectionSeen[static_cast<size_t>(sectionKind)])
@@ -2900,9 +2914,9 @@ void ConnectionManager::skipEmptyCommonSections()
 {
     protocol.discardQueued(getPatchCommonTag);
 
-    for (auto section : { GetPatchMessage::CommonParameter, GetPatchMessage::CommonNameDump })
+    for (auto section : { GetPatchMessage::CommonParameter, GetPatchMessage::CommonNameDump, GetPatchMessage::CommonCustom })
     {
-        if (sectionSeen[static_cast<size_t>(section)])
+        if (static_cast<int>(section) >= totalSections || sectionSeen[static_cast<size_t>(section)])
             continue;
         sectionSeen[static_cast<size_t>(section)] = true;
         ++sectionsReceived;

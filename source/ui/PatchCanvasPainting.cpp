@@ -1379,6 +1379,38 @@ static void drawButtonIcon(juce::Graphics& g, const juce::String& iconName,
         p.lineTo(x1,               my);
         g.strokePath(p, juce::PathStrokeType(1.0f));
     }
+    else if (iconName == "wf_steps")
+    {
+        // A wave held in steps (a sample table of a few bits: the Game Boy's wave channel), one period
+        // of a sine in eight levels
+        constexpr int nSteps = 8;
+        for (int i = 0; i < nSteps; ++i)
+        {
+            float t  = (static_cast<float>(i) + 0.5f) / static_cast<float>(nSteps);
+            float py = my - ph * 0.5f * std::sin(t * juce::MathConstants<float>::twoPi);
+            float xa = x0 + pw * static_cast<float>(i) / static_cast<float>(nSteps);
+            float xb = x0 + pw * static_cast<float>(i + 1) / static_cast<float>(nSteps);
+            if (i == 0) p.startNewSubPath(xa, py);
+            else        p.lineTo(xa, py);
+            p.lineTo(xb, py);
+        }
+        g.strokePath(p, juce::PathStrokeType(1.0f));
+    }
+    else if (iconName == "wf_pulse_saw" || iconName == "wf_pulse_tri")
+    {
+        // The SID's combined waves: the saw (or the triangle) while the pulse is high, low after it
+        p.startNewSubPath(x0, y1);
+        if (iconName == "wf_pulse_saw")
+            p.lineTo(mx, y0);
+        else
+        {
+            p.lineTo(x0 + pw * 0.25f, y0);
+            p.lineTo(mx, y1);
+        }
+        p.lineTo(mx, y1);
+        p.lineTo(x1, y1);
+        g.strokePath(p, juce::PathStrokeType(1.0f));
+    }
     else if (iconName == "wf_percosc")
     {
         // Exponentially decaying oscillation (percussion hit)
@@ -3632,6 +3664,76 @@ void PatchCanvas::paintCustomDisplays(juce::Graphics& g, const Module& m, juce::
                 g.strokePath(wave, juce::PathStrokeType(1.0f));
             }
 
+            g.restoreState();
+            continue;
+        }
+
+        // --- Fold display (G1-Mods' Fold and StrikeFold) ---
+        // One period of a sine through the module as its DSP code does it: driven by 1 + 15 Fold, Symm / 2
+        // added, then folded into -1..1 with rounded tips (Mode 0) or wrapped, what passes the top coming
+        // back from the bottom (Mode 1); the DC the DC blocker takes out is taken out here too. The sine
+        // that goes in is drawn faintly behind what comes out.
+        if (type == "fold-display")
+        {
+            auto normP = [](const Parameter* p, float def) -> float {
+                if (!p) return def;
+                auto* pd = p->getDescriptor();
+                int range = pd->maxValue - pd->minValue;
+                return range > 0 ? (float)(p->getValue() - pd->minValue) / (float)range : def;
+            };
+            const float fold = normP(findParameter(m, cd.foldComponentId), 0.3f);
+            const float symm = normP(findParameter(m, cd.symmetryComponentId), 0.0f);
+            const auto* pMode = findParameter(m, cd.modeComponentId);
+            const bool  wrap  = pMode != nullptr && pMode->getValue() != 0;
+
+            // (v + 1) mod 2 - 1: what the accumulator's low 24 bits keep
+            auto mod2 = [](float v) { return v - 2.0f * std::floor((v + 1.0f) * 0.5f); };
+            constexpr int n = 192;
+            std::array<float, n> out {};
+            float mean = 0.0f;
+            for (int i = 0; i < n; ++i)
+            {
+                float x = std::sin((float)i / (float)n * juce::MathConstants<float>::twoPi);
+                float y = x * (1.0f + 15.0f * fold) + 0.5f * symm;
+                float v;
+                if (wrap)
+                    v = mod2(y);
+                else
+                {
+                    v = 2.0f * std::abs(mod2((y + 1.0f) * 0.5f)) - 1.0f;
+                    v = 1.5f * v - 0.5f * v * v * v;
+                }
+                out[(size_t)i] = v;
+                mean += v / (float)n;
+            }
+            float peak = 1.0f;
+            for (auto& v : out) { v -= mean; peak = std::max(peak, std::abs(v)); }
+
+            g.saveState();
+            g.reduceClipRegion(juce::Rectangle<int>(dx, dy, dw, dh));
+            const float x0 = (float)dx + 2.0f, w = (float)dw - 4.0f;
+            const float cy = (float)dy + dh * 0.5f, half = dh * 0.5f - 2.5f;
+
+            g.setColour(activeScheme_.displayGrid);
+            g.drawLine(x0, cy, x0 + w, cy, 0.5f);
+            juce::Path in;
+            for (int i = 0; i <= n; ++i)
+            {
+                float px = x0 + w * (float)i / (float)n;
+                float py = cy - half * std::sin((float)i / (float)n * juce::MathConstants<float>::twoPi);
+                if (i == 0) in.startNewSubPath(px, py); else in.lineTo(px, py);
+            }
+            g.strokePath(in, juce::PathStrokeType(0.6f));
+
+            juce::Path wave;
+            for (int i = 0; i <= n; ++i)
+            {
+                float px = x0 + w * (float)i / (float)n;
+                float py = cy - half * out[(size_t)(i % n)] / peak;
+                if (i == 0) wave.startNewSubPath(px, py); else wave.lineTo(px, py);
+            }
+            g.setColour(activeScheme_.displayCurveWarm);
+            g.strokePath(wave, juce::PathStrokeType(1.1f));
             g.restoreState();
             continue;
         }

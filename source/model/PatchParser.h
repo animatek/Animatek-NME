@@ -5,6 +5,7 @@
 #include "ModuleDescriptions.h"
 #include <memory>
 #include <vector>
+#include "ModuleVariants.h"
 
 class PatchParser
 {
@@ -17,6 +18,8 @@ public:
     std::unique_ptr<Patch> parse(const std::vector<std::vector<uint8_t>>& sections);
 
 private:
+    VariantChoices choices_;   // escape frames: the variants, on the second parse (ModuleVariants.h)
+
     void parseSection(BitStream& bs, Patch& patch);
     void parsePatchName(BitStream& bs, Patch& patch);
     void parsePatchName2(BitStream& bs, Patch& patch);

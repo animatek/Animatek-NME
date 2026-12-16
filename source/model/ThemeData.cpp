@@ -200,6 +200,10 @@ void ThemeData::parseModule(const juce::XmlElement& moduleElem)
                     cd.symmetryComponentId = sub->getStringAttribute("component-id");
                 else if (subTag == "wavewrap")
                     cd.wavewrapComponentId = sub->getStringAttribute("component-id");
+                else if (subTag == "fold")
+                    cd.foldComponentId = sub->getStringAttribute("component-id");
+                else if (subTag == "mode")
+                    cd.modeComponentId = sub->getStringAttribute("component-id");
                 else if (subTag == "threshold")
                     cd.thresholdComponentId = sub->getStringAttribute("component-id");
                 else if (subTag == "ratio")

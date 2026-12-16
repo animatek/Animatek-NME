@@ -167,7 +167,12 @@ struct GetPatchMessage
         MorphMap, KnobMap, ControlMap,
         PolyNameDump, CommonNameDump,
         Note,
-        NumSections
+        NumSections,              // the 13 an editor asks for
+        // The custom values, poly and common ($4F, which the OS answers with a CustomDump). No editor
+        // asked for them: they were the editor's own. With G1-Mods' escape frames a module's custom
+        // value 0 says which module it is, so a synth with G1-Mods is asked for them too.
+        PolyCustom = NumSections, CommonCustom,
+        MaxSections
     };
 
     int pid = 0;         // patch ID from ACK
@@ -175,8 +180,8 @@ struct GetPatchMessage
 
     std::vector<uint8_t> encode() const;
 
-    // Generate all 13 GetPatch messages for a given pid
-    static std::vector<GetPatchMessage> forAllSections(int pid);
+    // The GetPatch messages for a given pid: the 13, or with the two custom requests after them
+    static std::vector<GetPatchMessage> forAllSections(int pid, int count = NumSections);
 };
 
 // PatchPacket (cc=0x1c-0x1f): patch data stream from synth

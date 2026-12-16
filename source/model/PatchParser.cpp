@@ -28,6 +28,10 @@ static int parameterBitWidth(const ModuleDescriptor& desc, const ParameterDescri
     if (desc.index == 97 && pd.index == 2 && pd.paramClass == "parameter")
         return 7;
 
+    // Escape frames: a variant's parameters are its frame's in a dump, 7 bits each.
+    if (desc.frame >= 0 && pd.paramClass == "parameter")
+        return 7;
+
     return pdlBitWidth(pd.maxValue);
 }
 
@@ -75,6 +79,16 @@ std::unique_ptr<Patch> PatchParser::parse(const std::vector<std::vector<uint8_t>
             + juce::String(dropped.morphs) + " morph, "
             + juce::String(dropped.knobs.size()) + " knob, "
             + juce::String(dropped.ctrls.size()) + " MIDI CC)");
+
+    // Escape frames: with the subtypes known, parse again with the variants in place.
+    if (choices_.empty())
+        if (auto choices = variantChoices(*patch, descs); !choices.empty())
+        {
+            choices_ = std::move(choices);
+            auto again = parse(sections);
+            choices_.clear();
+            return again;
+        }
 
     DBG("PatchParser: done. Patch name: \"" + patch->getName() + "\"");
     DBG("  Poly modules: " + juce::String(patch->getPolyVoiceArea().getModules().size())
@@ -218,6 +232,8 @@ void PatchParser::parseModuleDump(BitStream& bs, Patch& patch)
             DBG("    Module type " + juce::String(type) + " not found in descriptions, skipping");
             continue;
         }
+        if (auto it = choices_.find({ section, index }); it != choices_.end())
+            desc = it->second;   // a frame's instance: the variant its subtype names
 
         auto module = Module::createFromDescriptor(*desc);
         module->setContainerIndex(index);

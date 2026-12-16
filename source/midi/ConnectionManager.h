@@ -518,13 +518,14 @@ private:
     std::vector<uint8_t> sectionAccumulator;              // current section being assembled
     std::vector<std::vector<uint8_t>> patchSections;      // completed sections
     int sectionsReceived = 0;
-    static constexpr int totalSections = 13;
+    // 13, or 15 from a synth with G1-Mods: its custom values too (GetPatchMessage::PolyCustom)
+    int totalSections = GetPatchMessage::NumSections;
     // Which of the 13 GetPatch requests have been answered, keyed by
     // GetPatchMessage::Section. Lets a stalled fetch re-request only the
     // missing sections, and drops the duplicate when a retried request
     // races its slow original reply (parsing a section twice would
     // duplicate cables/parameters in the model).
-    std::array<bool, 13> sectionSeen {};
+    std::array<bool, GetPatchMessage::MaxSections> sectionSeen {};
     int fetchPatchId = -1;         // pid the in-flight GetPatch burst was sent with
     // NmProtocol tag on the GetPatch requests, so a fetch that has gone stale
     // can take the ones still queued back out.

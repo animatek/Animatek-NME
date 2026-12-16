@@ -18,7 +18,7 @@
     <parameter component-id="p1" index="0" name="type" class="parameter" maxValue="1" extension="m1" />
     <parameter component-id="m1" index="0" name="morph:type" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.8" />
+    <attribute name="cycles" type="double" value="2.2" />
     <attribute name="x-mem" type="double" value="0.25" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.75" />
@@ -61,7 +61,7 @@
     <parameter component-id="m12" index="11" name="morph:level" class="morph" role="morph"  minValue="-100" maxValue="100" />
     <light component-id="ledStep1-8" type="led-array" name="Step 1-8" minValue="0" maxValue="8" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.8" />
+    <attribute name="cycles" type="double" value="2.8" />
     <attribute name="x-mem" type="double" value="0.5" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.2" />
@@ -95,7 +95,7 @@
     <parameter component-id="m4" index="3" name="morph:scale" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <light component-id="ledBits" type="led-array" name="Bits 1-8" minValue="0" maxValue="255" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.9" />
+    <attribute name="cycles" type="double" value="3.9" />
     <attribute name="x-mem" type="double" value="0.35" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="2.0" />
@@ -118,7 +118,7 @@
     <parameter component-id="m2" index="1" name="morph:scale" class="morph" role="morph"  minValue="-15" maxValue="15" />
     <parameter component-id="m3" index="2" name="morph:octave" class="morph" role="morph"  minValue="-8" maxValue="8" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.35" />
+    <attribute name="cycles" type="double" value="1.5" />
     <attribute name="x-mem" type="double" value="0.5" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="0.75" />
@@ -143,7 +143,7 @@
     <connector component-id="c10" index="7" name="out 8" type="output" signal="logic" />
     <light component-id="ledStep1-8" type="led-array" name="Step 1-8" minValue="0" maxValue="8" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.6" />
+    <attribute name="cycles" type="double" value="2.9" />
     <attribute name="x-mem" type="double" value="0.2" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.5" />
@@ -171,7 +171,7 @@
     <parameter component-id="m1" index="0" name="morph:sel" class="morph" role="morph"  minValue="-7" maxValue="7" />
     <light component-id="ledSel1-8" type="led-array" name="Sel 1-8" minValue="0" maxValue="8" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.5" />
+    <attribute name="cycles" type="double" value="1.5" />
     <attribute name="x-mem" type="double" value="0.1" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.0" />
@@ -204,7 +204,7 @@
     <parameter component-id="m6" index="5" name="morph:length" class="morph" role="morph"  minValue="-16" maxValue="16" />
     <parameter component-id="m7" index="6" name="morph:unipolar" class="morph" role="morph"  minValue="-1" maxValue="1" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="1.0" />
+    <attribute name="cycles" type="double" value="6.2" />
     <attribute name="x-mem" type="double" value="0.5" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="2.5" />
@@ -242,7 +242,7 @@
     <parameter component-id="m1" index="0" name="morph:mode" class="morph" role="morph"  minValue="-2" maxValue="2" />
     <light component-id="ledBits" type="led-array" name="Bits 1-8" minValue="0" maxValue="255" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.9" />
+    <attribute name="cycles" type="double" value="5.1" />
     <attribute name="x-mem" type="double" value="0.3" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="2.0" />
@@ -269,7 +269,7 @@
     <parameter component-id="m3" index="2" name="morph:lo" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m4" index="3" name="morph:hi" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.4" />
+    <attribute name="cycles" type="double" value="1.7" />
     <attribute name="x-mem" type="double" value="0.3" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.0" />
@@ -301,7 +301,7 @@
     <parameter component-id="m6" index="5" name="morph:sustain" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m7" index="6" name="morph:release" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.6" />
+    <attribute name="cycles" type="double" value="3.8" />
     <attribute name="x-mem" type="double" value="0.6" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.75" />
@@ -326,7 +326,7 @@
     <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m3" index="2" name="morph:damp" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="16.0" />
+    <attribute name="cycles" type="double" value="34.0" />
     <attribute name="x-mem" type="double" value="73.0" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="4.5" />
@@ -350,7 +350,7 @@
     <parameter component-id="m2" index="1" name="morph:vel" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <parameter component-id="m3" index="2" name="morph:mute" class="morph" role="morph"  minValue="-127" maxValue="127" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.9" />
+    <attribute name="cycles" type="double" value="2.3" />
     <attribute name="x-mem" type="double" value="0.35" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.5" />
@@ -398,7 +398,7 @@
     <parameter component-id="m3" index="2" name="morph:chan" class="morph" role="morph"  minValue="-15" maxValue="15" />
     <parameter component-id="m4" index="3" name="morph:level" class="morph" role="morph"  minValue="-100" maxValue="100" />
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="0.9" />
+    <attribute name="cycles" type="double" value="2.0" />
     <attribute name="x-mem" type="double" value="0.45" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="1.5" />
@@ -406,6 +406,1626 @@
     <attribute name="zero-page" type="double" value="1.125" />
     <attribute name="height" type="integer" value="4" />
     <attribute name="background" value="#9fc3e0" />
+  </module>
+  <module component-id="m109" index="109" name="Frame8" fullname="Escape frame, 8 parameters (G1-Mods)" category="Audio (mods)" role="frame">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in 1" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="in 2" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="in 3" type="input" signal="audio" />
+    <connector component-id="c4" index="3" name="in 4" type="input" signal="audio" />
+    <connector component-id="c5" index="4" name="in 5" type="input" signal="audio" />
+    <connector component-id="c6" index="5" name="in 6" type="input" signal="audio" />
+    <connector component-id="c7" index="6" name="in 7" type="input" signal="audio" />
+    <connector component-id="c8" index="7" name="in 8" type="input" signal="audio" />
+    <connector component-id="c9" index="8" name="in 9" type="input" signal="audio" />
+    <connector component-id="c10" index="9" name="in 10" type="input" signal="audio" />
+    <connector component-id="c11" index="10" name="in 11" type="input" signal="audio" />
+    <connector component-id="c12" index="11" name="in 12" type="input" signal="audio" />
+    <connector component-id="c13" index="0" name="out 1" type="output" signal="audio" />
+    <connector component-id="c14" index="1" name="out 2" type="output" signal="audio" />
+    <connector component-id="c15" index="2" name="out 3" type="output" signal="audio" />
+    <connector component-id="c16" index="3" name="out 4" type="output" signal="audio" />
+    <connector component-id="c17" index="4" name="out 5" type="output" signal="audio" />
+    <connector component-id="c18" index="5" name="out 6" type="output" signal="audio" />
+    <connector component-id="c19" index="6" name="out 7" type="output" signal="audio" />
+    <connector component-id="c20" index="7" name="out 8" type="output" signal="audio" />
+    <connector component-id="c21" index="8" name="out 9" type="output" signal="audio" />
+    <connector component-id="c22" index="9" name="out 10" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" maxValue="255">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="p1" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="p2" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="p3" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="p4" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="p5" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="p6" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="p7" class="parameter" defaultValue="0" extension="m7" />
+    <parameter component-id="p8" index="7" name="p8" class="parameter" defaultValue="0" extension="m8" />
+    <parameter component-id="m1" index="0" name="morph:p1" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:p2" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:p3" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:p4" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:p5" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m6" index="5" name="morph:p6" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m7" index="6" name="morph:p7" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m8" index="7" name="morph:p8" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="0.8" />
+    <attribute name="x-mem" type="double" value="0.07" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.1" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c9b8d9" />
+  </module>
+  <module component-id="m116" index="116" name="Frame16" fullname="Escape frame, 16 parameters (G1-Mods)" category="Audio (mods)" role="frame">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in 1" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="in 2" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="in 3" type="input" signal="audio" />
+    <connector component-id="c4" index="3" name="in 4" type="input" signal="audio" />
+    <connector component-id="c5" index="4" name="in 5" type="input" signal="audio" />
+    <connector component-id="c6" index="5" name="in 6" type="input" signal="audio" />
+    <connector component-id="c7" index="6" name="in 7" type="input" signal="audio" />
+    <connector component-id="c8" index="7" name="in 8" type="input" signal="audio" />
+    <connector component-id="c9" index="8" name="in 9" type="input" signal="audio" />
+    <connector component-id="c10" index="9" name="in 10" type="input" signal="audio" />
+    <connector component-id="c11" index="10" name="in 11" type="input" signal="audio" />
+    <connector component-id="c12" index="11" name="in 12" type="input" signal="audio" />
+    <connector component-id="c13" index="0" name="out 1" type="output" signal="audio" />
+    <connector component-id="c14" index="1" name="out 2" type="output" signal="audio" />
+    <connector component-id="c15" index="2" name="out 3" type="output" signal="audio" />
+    <connector component-id="c16" index="3" name="out 4" type="output" signal="audio" />
+    <connector component-id="c17" index="4" name="out 5" type="output" signal="audio" />
+    <connector component-id="c18" index="5" name="out 6" type="output" signal="audio" />
+    <connector component-id="c19" index="6" name="out 7" type="output" signal="audio" />
+    <connector component-id="c20" index="7" name="out 8" type="output" signal="audio" />
+    <connector component-id="c21" index="8" name="out 9" type="output" signal="audio" />
+    <connector component-id="c22" index="9" name="out 10" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" maxValue="255">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="p1" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="p2" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="p3" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="p4" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="p5" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="p6" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="p7" class="parameter" defaultValue="0" extension="m7" />
+    <parameter component-id="p8" index="7" name="p8" class="parameter" defaultValue="0" extension="m8" />
+    <parameter component-id="p9" index="8" name="p9" class="parameter" defaultValue="0" extension="m9" />
+    <parameter component-id="p10" index="9" name="p10" class="parameter" defaultValue="0" extension="m10" />
+    <parameter component-id="p11" index="10" name="p11" class="parameter" defaultValue="0" extension="m11" />
+    <parameter component-id="p12" index="11" name="p12" class="parameter" defaultValue="0" extension="m12" />
+    <parameter component-id="p13" index="12" name="p13" class="parameter" defaultValue="0" extension="m13" />
+    <parameter component-id="p14" index="13" name="p14" class="parameter" defaultValue="0" extension="m14" />
+    <parameter component-id="p15" index="14" name="p15" class="parameter" defaultValue="0" extension="m15" />
+    <parameter component-id="p16" index="15" name="p16" class="parameter" defaultValue="0" extension="m16" />
+    <parameter component-id="m1" index="0" name="morph:p1" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:p2" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:p3" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:p4" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:p5" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m6" index="5" name="morph:p6" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m7" index="6" name="morph:p7" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m8" index="7" name="morph:p8" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m9" index="8" name="morph:p9" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m10" index="9" name="morph:p10" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m11" index="10" name="morph:p11" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m12" index="11" name="morph:p12" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m13" index="12" name="morph:p13" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m14" index="13" name="morph:p14" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m15" index="14" name="morph:p15" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m16" index="15" name="morph:p16" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="0.8" />
+    <attribute name="x-mem" type="double" value="0.07" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.1" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c9b8d9" />
+  </module>
+  <module component-id="m119" index="119" name="Frame40" fullname="Escape frame, 40 parameters (G1-Mods)" category="Audio (mods)" role="frame">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in 1" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="in 2" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="in 3" type="input" signal="audio" />
+    <connector component-id="c4" index="3" name="in 4" type="input" signal="audio" />
+    <connector component-id="c5" index="4" name="in 5" type="input" signal="audio" />
+    <connector component-id="c6" index="5" name="in 6" type="input" signal="audio" />
+    <connector component-id="c7" index="6" name="in 7" type="input" signal="audio" />
+    <connector component-id="c8" index="7" name="in 8" type="input" signal="audio" />
+    <connector component-id="c9" index="8" name="in 9" type="input" signal="audio" />
+    <connector component-id="c10" index="9" name="in 10" type="input" signal="audio" />
+    <connector component-id="c11" index="10" name="in 11" type="input" signal="audio" />
+    <connector component-id="c12" index="11" name="in 12" type="input" signal="audio" />
+    <connector component-id="c13" index="0" name="out 1" type="output" signal="audio" />
+    <connector component-id="c14" index="1" name="out 2" type="output" signal="audio" />
+    <connector component-id="c15" index="2" name="out 3" type="output" signal="audio" />
+    <connector component-id="c16" index="3" name="out 4" type="output" signal="audio" />
+    <connector component-id="c17" index="4" name="out 5" type="output" signal="audio" />
+    <connector component-id="c18" index="5" name="out 6" type="output" signal="audio" />
+    <connector component-id="c19" index="6" name="out 7" type="output" signal="audio" />
+    <connector component-id="c20" index="7" name="out 8" type="output" signal="audio" />
+    <connector component-id="c21" index="8" name="out 9" type="output" signal="audio" />
+    <connector component-id="c22" index="9" name="out 10" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" maxValue="255">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="p1" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="p2" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="p3" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="p4" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="p5" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="p6" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="p7" class="parameter" defaultValue="0" extension="m7" />
+    <parameter component-id="p8" index="7" name="p8" class="parameter" defaultValue="0" extension="m8" />
+    <parameter component-id="p9" index="8" name="p9" class="parameter" defaultValue="0" extension="m9" />
+    <parameter component-id="p10" index="9" name="p10" class="parameter" defaultValue="0" extension="m10" />
+    <parameter component-id="p11" index="10" name="p11" class="parameter" defaultValue="0" extension="m11" />
+    <parameter component-id="p12" index="11" name="p12" class="parameter" defaultValue="0" extension="m12" />
+    <parameter component-id="p13" index="12" name="p13" class="parameter" defaultValue="0" extension="m13" />
+    <parameter component-id="p14" index="13" name="p14" class="parameter" defaultValue="0" extension="m14" />
+    <parameter component-id="p15" index="14" name="p15" class="parameter" defaultValue="0" extension="m15" />
+    <parameter component-id="p16" index="15" name="p16" class="parameter" defaultValue="0" extension="m16" />
+    <parameter component-id="p17" index="16" name="p17" class="parameter" defaultValue="0" extension="m17" />
+    <parameter component-id="p18" index="17" name="p18" class="parameter" defaultValue="0" extension="m18" />
+    <parameter component-id="p19" index="18" name="p19" class="parameter" defaultValue="0" extension="m19" />
+    <parameter component-id="p20" index="19" name="p20" class="parameter" defaultValue="0" extension="m20" />
+    <parameter component-id="p21" index="20" name="p21" class="parameter" defaultValue="0" extension="m21" />
+    <parameter component-id="p22" index="21" name="p22" class="parameter" defaultValue="0" extension="m22" />
+    <parameter component-id="p23" index="22" name="p23" class="parameter" defaultValue="0" extension="m23" />
+    <parameter component-id="p24" index="23" name="p24" class="parameter" defaultValue="0" extension="m24" />
+    <parameter component-id="p25" index="24" name="p25" class="parameter" defaultValue="0" extension="m25" />
+    <parameter component-id="p26" index="25" name="p26" class="parameter" defaultValue="0" extension="m26" />
+    <parameter component-id="p27" index="26" name="p27" class="parameter" defaultValue="0" extension="m27" />
+    <parameter component-id="p28" index="27" name="p28" class="parameter" defaultValue="0" extension="m28" />
+    <parameter component-id="p29" index="28" name="p29" class="parameter" defaultValue="0" extension="m29" />
+    <parameter component-id="p30" index="29" name="p30" class="parameter" defaultValue="0" extension="m30" />
+    <parameter component-id="p31" index="30" name="p31" class="parameter" defaultValue="0" extension="m31" />
+    <parameter component-id="p32" index="31" name="p32" class="parameter" defaultValue="0" extension="m32" />
+    <parameter component-id="p33" index="32" name="p33" class="parameter" defaultValue="0" extension="m33" />
+    <parameter component-id="p34" index="33" name="p34" class="parameter" defaultValue="0" extension="m34" />
+    <parameter component-id="p35" index="34" name="p35" class="parameter" defaultValue="0" extension="m35" />
+    <parameter component-id="p36" index="35" name="p36" class="parameter" defaultValue="0" extension="m36" />
+    <parameter component-id="p37" index="36" name="p37" class="parameter" defaultValue="0" extension="m37" />
+    <parameter component-id="p38" index="37" name="p38" class="parameter" defaultValue="0" extension="m38" />
+    <parameter component-id="p39" index="38" name="p39" class="parameter" defaultValue="0" extension="m39" />
+    <parameter component-id="p40" index="39" name="p40" class="parameter" defaultValue="0" extension="m40" />
+    <parameter component-id="m1" index="0" name="morph:p1" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:p2" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:p3" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:p4" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:p5" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m6" index="5" name="morph:p6" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m7" index="6" name="morph:p7" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m8" index="7" name="morph:p8" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m9" index="8" name="morph:p9" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m10" index="9" name="morph:p10" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m11" index="10" name="morph:p11" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m12" index="11" name="morph:p12" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m13" index="12" name="morph:p13" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m14" index="13" name="morph:p14" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m15" index="14" name="morph:p15" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m16" index="15" name="morph:p16" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m17" index="16" name="morph:p17" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m18" index="17" name="morph:p18" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m19" index="18" name="morph:p19" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m20" index="19" name="morph:p20" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m21" index="20" name="morph:p21" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m22" index="21" name="morph:p22" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m23" index="22" name="morph:p23" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m24" index="23" name="morph:p24" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m25" index="24" name="morph:p25" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m26" index="25" name="morph:p26" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m27" index="26" name="morph:p27" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m28" index="27" name="morph:p28" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m29" index="28" name="morph:p29" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m30" index="29" name="morph:p30" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m31" index="30" name="morph:p31" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m32" index="31" name="morph:p32" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m33" index="32" name="morph:p33" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m34" index="33" name="morph:p34" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m35" index="34" name="morph:p35" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m36" index="35" name="morph:p36" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m37" index="36" name="morph:p37" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m38" index="37" name="morph:p38" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m39" index="38" name="morph:p39" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m40" index="39" name="morph:p40" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="0.8" />
+    <attribute name="x-mem" type="double" value="0.07" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.1" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c9b8d9" />
+  </module>
+  <module component-id="m109001" index="109001" frame="109" subtype="1" name="Fold" fullname="Wavefolder (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="cv" type="input" signal="control" />
+    <connector component-id="c2" index="1" name="in" type="input" signal="audio" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="1" minValue="1" maxValue="1">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="fold" class="parameter" defaultValue="40" extension="m1" />
+    <parameter component-id="p2" index="1" name="symm" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="cv amount" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="out" class="parameter" defaultValue="110" extension="m4" />
+    <parameter component-id="p5" index="4" name="mode" class="parameter" maxValue="1" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:fold" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:symm" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:out" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:mode" class="morph" role="morph"  minValue="-1" maxValue="1" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="13.2" />
+    <attribute name="x-mem" type="double" value="0.7" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="1.7" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="3" />
+    <attribute name="background" value="#c9b8d9" />
+  </module>
+  <module component-id="m109002" index="109002" frame="109" subtype="2" name="TZFM" fullname="Through-zero FM oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="fm" type="input" signal="audio" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="2" minValue="2" maxValue="2">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="index" class="parameter" defaultValue="24" extension="m3" />
+    <parameter component-id="p4" index="3" name="cv amount" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="feedback" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:index" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:feedback" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="11.1" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109003" index="109003" frame="109" subtype="3" name="StrikeFold" fullname="Wavefolder with a VCA and Strike (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="cv" type="input" signal="control" />
+    <connector component-id="c2" index="1" name="in" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="strike" type="input" signal="logic" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="3" minValue="3" maxValue="3">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="fold" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="symm" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="cv amount" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="out" class="parameter" defaultValue="110" extension="m4" />
+    <parameter component-id="p5" index="4" name="decay" class="parameter" defaultValue="96" extension="m5" />
+    <parameter component-id="p6" index="5" name="mode" class="parameter" maxValue="1" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:fold" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:symm" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:out" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m6" index="5" name="morph:mode" class="morph" role="morph"  minValue="-1" maxValue="1" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="20.5" />
+    <attribute name="x-mem" type="double" value="1.2" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="2.2" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c9b8d9" />
+  </module>
+  <module component-id="m109004" index="109004" frame="109" subtype="4" name="LPG" fullname="Low pass gate (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="ping" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="cv" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Ping" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="4" minValue="4" maxValue="4">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="decay" class="parameter" defaultValue="80" extension="m1" />
+    <parameter component-id="p2" index="1" name="level" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="vca" class="parameter" defaultValue="127" extension="m3" />
+    <parameter component-id="p4" index="3" name="ring" class="parameter" defaultValue="48" extension="m4" />
+    <parameter component-id="p5" index="4" name="ping" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:vca" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m4" index="3" name="morph:ring" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m5" index="4" name="morph:ping" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="14.2" />
+    <attribute name="x-mem" type="double" value="2.0" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="5.1" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="1.75" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#d9c8a8" />
+  </module>
+  <module component-id="m109016" index="109016" frame="109" subtype="16" name="CSaw" fullname="Notched saw oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="width cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="notch cv" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="16" minValue="16" maxValue="16">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="width" class="parameter" defaultValue="30" extension="m3" />
+    <parameter component-id="p4" index="3" name="notch" class="parameter" defaultValue="64" extension="m4" />
+    <parameter component-id="p5" index="4" name="level" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="clean" class="parameter" defaultValue="127" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:width" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:notch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:clean" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="19.4" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109017" index="109017" frame="109" subtype="17" name="Swarm" fullname="Saw swarm oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="detune cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="hp cv" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="17" minValue="17" maxValue="17">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="detune" class="parameter" defaultValue="40" extension="m3" />
+    <parameter component-id="p4" index="3" name="hp" class="parameter" defaultValue="20" extension="m4" />
+    <parameter component-id="p5" index="4" name="drive" class="parameter" defaultValue="30" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="clean" class="parameter" maxValue="1" defaultValue="1" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:detune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:hp" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:drive" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:clean" class="morph" role="morph"  minValue="-1" maxValue="1" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="19.9" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109018" index="109018" frame="109" subtype="18" name="Byte" fullname="Bytebeat (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="cv" type="input" signal="control" />
+    <connector component-id="c2" index="1" name="reset" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="master" type="input" signal="master-slave" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="18" minValue="18" maxValue="18">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="formula" class="parameter" maxValue="15" defaultValue="1" extension="m1" />
+    <parameter component-id="p2" index="1" name="rate" class="parameter" maxValue="7" defaultValue="4" extension="m2" />
+    <parameter component-id="p3" index="2" name="a" class="parameter" defaultValue="42" extension="m3" />
+    <parameter component-id="p4" index="3" name="b" class="parameter" maxValue="15" defaultValue="10" extension="m4" />
+    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:formula" class="morph" role="morph"  minValue="-15" maxValue="15" />
+    <parameter component-id="m2" index="1" name="morph:rate" class="morph" role="morph"  minValue="-7" maxValue="7" />
+    <parameter component-id="m3" index="2" name="morph:a" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:b" class="morph" role="morph"  minValue="-15" maxValue="15" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="23.9" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109019" index="109019" frame="109" subtype="19" name="Acid" fullname="Acid filter (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="cv" type="input" signal="control" />
+    <connector component-id="c2" index="1" name="in" type="input" signal="audio" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="19" minValue="19" maxValue="19">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="cutoff" class="parameter" defaultValue="64" extension="m1" />
+    <parameter component-id="p2" index="1" name="reso" class="parameter" defaultValue="40" extension="m2" />
+    <parameter component-id="p3" index="2" name="kbt" class="parameter" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="drive" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:cutoff" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:reso" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:kbt" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:drive" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="22.5" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c8d8a0" />
+  </module>
+  <module component-id="m109020" index="109020" frame="109" subtype="20" name="CZ" fullname="Phase distortion oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="92" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="dcw cv" type="input" signal="control" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="20" minValue="20" maxValue="20">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="wave a" class="parameter" maxValue="6" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="wave b" class="parameter" maxValue="7" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="window" class="parameter" maxValue="5" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="dcw" class="parameter" defaultValue="64" extension="m6" />
+    <parameter component-id="p7" index="6" name="level" class="parameter" defaultValue="100" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:wave a" class="morph" role="morph"  minValue="-6" maxValue="6" />
+    <parameter component-id="m4" index="3" name="morph:wave b" class="morph" role="morph"  minValue="-7" maxValue="7" />
+    <parameter component-id="m5" index="4" name="morph:window" class="morph" role="morph"  minValue="-5" maxValue="5" />
+    <parameter component-id="m6" index="5" name="morph:dcw" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="21.1" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="6" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109021" index="109021" frame="109" subtype="21" name="Triple" fullname="Triple oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="int2 cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="int3 cv" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="21" minValue="21" maxValue="21">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="shape" class="parameter" maxValue="3" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="int2" class="parameter" defaultValue="66" formatter="fmtTripleInterval" extension="m4" />
+    <parameter component-id="p5" index="4" name="int3" class="parameter" defaultValue="62" formatter="fmtTripleInterval" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="clean" class="parameter" maxValue="1" defaultValue="1" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:shape" class="morph" role="morph"  minValue="-3" maxValue="3" />
+    <parameter component-id="m4" index="3" name="morph:int2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:int3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:clean" class="morph" role="morph"  minValue="-1" maxValue="1" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="25.8" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109022" index="109022" frame="109" subtype="22" name="Chip" fullname="Chip tune oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="shape cv" type="input" signal="control" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="22" minValue="22" maxValue="22">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="mode" class="parameter" maxValue="7" defaultValue="0" extension="m3" />
+    <parameter component-id="p4" index="3" name="shape" class="parameter" defaultValue="64" extension="m4" />
+    <parameter component-id="p5" index="4" name="level" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:mode" class="morph" role="morph"  minValue="-7" maxValue="7" />
+    <parameter component-id="m4" index="3" name="morph:shape" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="15.3" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109023" index="109023" frame="109" subtype="23" name="Circles" fullname="Modal resonator (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="struct cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="bright cv" type="input" signal="control" />
+    <connector component-id="c4" index="3" name="damp cv" type="input" signal="control" />
+    <connector component-id="c5" index="4" name="in" type="input" signal="audio" />
+    <connector component-id="c6" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="23" minValue="23" maxValue="23">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="structure" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="brightness" class="parameter" defaultValue="100" extension="m3" />
+    <parameter component-id="p4" index="3" name="damping" class="parameter" defaultValue="90" extension="m4" />
+    <parameter component-id="p5" index="4" name="position" class="parameter" defaultValue="30" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:structure" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:brightness" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:damping" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:position" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="28.1" />
+    <attribute name="x-mem" type="double" value="0.09375" />
+    <attribute name="y-mem" type="double" value="0.15625" />
+    <attribute name="prog-mem" type="double" value="0.375" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#c8d8a0" />
+  </module>
+  <module component-id="m109024" index="109024" frame="109" subtype="24" name="Kick8" fullname="Bass drum, 808 kind (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="24" minValue="24" maxValue="24">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="36" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="80" extension="m2" />
+    <parameter component-id="p3" index="2" name="tone" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="punch" class="parameter" defaultValue="64" extension="m4" />
+    <parameter component-id="p5" index="4" name="bend" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="accent" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="level" class="parameter" defaultValue="100" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:tone" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:punch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:bend" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="16.2" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109025" index="109025" frame="109" subtype="25" name="Snare8" fullname="Snare drum, 808 kind (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="25" minValue="25" maxValue="25">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="75" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p3" index="2" name="tone" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="snappy" class="parameter" defaultValue="64" extension="m4" />
+    <parameter component-id="p5" index="4" name="accent" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:tone" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:snappy" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="16.5" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109026" index="109026" frame="109" subtype="26" name="Hat8" fullname="Hi-hat, 808 kind (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="open" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="26" minValue="26" maxValue="26">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="104" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="50" extension="m2" />
+    <parameter component-id="p3" index="2" name="tone" class="parameter" defaultValue="80" extension="m3" />
+    <parameter component-id="p4" index="3" name="noise" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="accent" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:tone" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:noise" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="12.9" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109027" index="109027" frame="109" subtype="27" name="Kick9" fullname="Bass drum, 909 kind (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="27" minValue="27" maxValue="27">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="36" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p3" index="2" name="tone" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="punch" class="parameter" defaultValue="76" extension="m4" />
+    <parameter component-id="p5" index="4" name="bend" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="dirt" class="parameter" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="accent" class="parameter" defaultValue="100" extension="m7" />
+    <parameter component-id="p8" index="7" name="level" class="parameter" defaultValue="100" extension="m8" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:tone" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:punch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:bend" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:dirt" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m8" index="7" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="15.2" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109028" index="109028" frame="109" subtype="28" name="Snare9" fullname="Snare drum, 909 kind (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="pitch" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="28" minValue="28" maxValue="28">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="75" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p3" index="2" name="snappy" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="punch" class="parameter" defaultValue="64" extension="m4" />
+    <parameter component-id="p5" index="4" name="accent" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:snappy" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:punch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="17.0" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109029" index="109029" frame="109" subtype="29" name="Hat9" fullname="Hi-hat, sampled (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="accent" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="open" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="29" minValue="29" maxValue="29">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="tune" class="parameter" defaultValue="86" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="127" extension="m2" />
+    <parameter component-id="p3" index="2" name="open" class="parameter" defaultValue="127" extension="m3" />
+    <parameter component-id="p4" index="3" name="bright" class="parameter" defaultValue="20" extension="m4" />
+    <parameter component-id="p5" index="4" name="accent" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:tune" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:open" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:bright" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:accent" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="14.3" />
+    <attribute name="x-mem" type="double" value="3.2" />
+    <attribute name="y-mem" type="double" value="86.6" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m116002" index="116002" frame="116" subtype="2" name="Organ" fullname="Tonewheel organ (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="107" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="gate" type="input" signal="logic" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledGateIn" name="LED Gate" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="2" minValue="2" maxValue="2">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="drawbar 16'" class="parameter" defaultValue="8" maxValue="8" extension="m1" />
+    <parameter component-id="p2" index="1" name="drawbar 5 1/3'" class="parameter" defaultValue="8" maxValue="8" extension="m2" />
+    <parameter component-id="p3" index="2" name="drawbar 8'" class="parameter" defaultValue="8" maxValue="8" extension="m3" />
+    <parameter component-id="p4" index="3" name="drawbar 4'" class="parameter" defaultValue="0" maxValue="8" extension="m4" />
+    <parameter component-id="p5" index="4" name="drawbar 2 2/3'" class="parameter" defaultValue="0" maxValue="8" extension="m5" />
+    <parameter component-id="p6" index="5" name="drawbar 2'" class="parameter" defaultValue="0" maxValue="8" extension="m6" />
+    <parameter component-id="p7" index="6" name="drawbar 1 3/5'" class="parameter" defaultValue="0" maxValue="8" extension="m7" />
+    <parameter component-id="p8" index="7" name="drawbar 1 1/3'" class="parameter" defaultValue="0" maxValue="8" extension="m8" />
+    <parameter component-id="p9" index="8" name="drawbar 1'" class="parameter" defaultValue="0" maxValue="8" extension="m9" />
+    <parameter component-id="p10" index="9" name="perc" class="parameter" defaultValue="1" maxValue="6" extension="m10" />
+    <parameter component-id="p11" index="10" name="click" class="parameter" defaultValue="40" extension="m11" />
+    <parameter component-id="p12" index="11" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m12" />
+    <parameter component-id="p13" index="12" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m13" />
+    <parameter component-id="p14" index="13" name="level" class="parameter" defaultValue="100" extension="m14" />
+    <parameter component-id="p15" index="14" name="unused 15" class="parameter" defaultValue="0" />
+    <parameter component-id="p16" index="15" name="unused 16" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:drawbar 16'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m2" index="1" name="morph:drawbar 5 1/3'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m3" index="2" name="morph:drawbar 8'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m4" index="3" name="morph:drawbar 4'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m5" index="4" name="morph:drawbar 2 2/3'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m6" index="5" name="morph:drawbar 2'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m7" index="6" name="morph:drawbar 1 3/5'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m8" index="7" name="morph:drawbar 1 1/3'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m9" index="8" name="morph:drawbar 1'" class="morph" role="morph"  minValue="-8" maxValue="8"/>
+    <parameter component-id="m10" index="9" name="morph:perc" class="morph" role="morph"  minValue="-6" maxValue="6"/>
+    <parameter component-id="m11" index="10" name="morph:click" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m12" index="11" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m13" index="12" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m14" index="13" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="12.0" />
+    <attribute name="x-mem" type="double" value="0.5" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="1.0" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="7" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109030" index="109030" frame="109" subtype="30" name="Trio" fullname="Three chip oscillators (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="pw" type="input" signal="control" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="30" minValue="30" maxValue="30">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="wave" class="parameter" defaultValue="0" maxValue="15" extension="m1" />
+    <parameter component-id="p2" index="1" name="interval 2" class="parameter" defaultValue="24" maxValue="48" extension="m2" />
+    <parameter component-id="p3" index="2" name="interval 3" class="parameter" defaultValue="12" maxValue="48" extension="m3" />
+    <parameter component-id="p4" index="3" name="detune" class="parameter" defaultValue="6" maxValue="50" extension="m4" />
+    <parameter component-id="p5" index="4" name="pulse width" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m6" />
+    <parameter component-id="p7" index="6" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m7" />
+    <parameter component-id="p8" index="7" name="level" class="parameter" defaultValue="100" extension="m8" />
+    <parameter component-id="m1" index="0" name="morph:wave" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <parameter component-id="m2" index="1" name="morph:interval 2" class="morph" role="morph"  minValue="-48" maxValue="48"/>
+    <parameter component-id="m3" index="2" name="morph:interval 3" class="morph" role="morph"  minValue="-48" maxValue="48"/>
+    <parameter component-id="m4" index="3" name="morph:detune" class="morph" role="morph"  minValue="-50" maxValue="50"/>
+    <parameter component-id="m5" index="4" name="morph:pulse width" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m8" index="7" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="22.9" />
+    <attribute name="x-mem" type="double" value="0.25" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.75" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109031" index="109031" frame="109" subtype="31" name="Rotary" fullname="Rotary speaker (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="fast" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="in" type="input" signal="audio" />
+    <connector component-id="c3" index="0" name="left" type="output" signal="audio" />
+    <connector component-id="c4" index="1" name="right" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="31" minValue="31" maxValue="31">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="speed" class="parameter" defaultValue="1" maxValue="2" extension="m1" />
+    <parameter component-id="p2" index="1" name="rate" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p3" index="2" name="accel" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="doppler" class="parameter" defaultValue="50" extension="m4" />
+    <parameter component-id="p5" index="4" name="tremolo" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="horn" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="drum" class="parameter" defaultValue="100" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:speed" class="morph" role="morph"  minValue="-2" maxValue="2"/>
+    <parameter component-id="m2" index="1" name="morph:rate" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:accel" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:doppler" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:tremolo" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:horn" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:drum" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="23.8" />
+    <attribute name="x-mem" type="double" value="2.0" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.75" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109032" index="109032" frame="109" subtype="32" name="Monk" fullname="Singing voice (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="vowel" type="input" signal="control" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="32" minValue="32" maxValue="32">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="vowel" class="parameter" defaultValue="64" extension="m1" />
+    <parameter component-id="p2" index="1" name="vowel cv" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="head" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="breath" class="parameter" defaultValue="64" extension="m4" />
+    <parameter component-id="p5" index="4" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m5" />
+    <parameter component-id="p6" index="5" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m6" />
+    <parameter component-id="p7" index="6" name="level" class="parameter" defaultValue="100" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:vowel" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:vowel cv" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:head" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:breath" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="19.8" />
+    <attribute name="x-mem" type="double" value="1.0" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.75" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109033" index="109033" frame="109" subtype="33" name="ChipArp" fullname="Chip arpeggio (G1-Mods)" category="Sequencer (mods)">
+    <image type="screenshot" src="img/modules/module-91.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-91.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-91.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="clock" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="reset" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="note 2 cv" type="input" signal="control" />
+    <connector component-id="c4" index="3" name="note 3 cv" type="input" signal="control" />
+    <connector component-id="c5" index="0" name="pitch" type="output" signal="control" />
+    <connector component-id="c6" index="1" name="trig" type="output" signal="logic" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="33" minValue="33" maxValue="33">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="rate" class="parameter" defaultValue="50" extension="m1" />
+    <parameter component-id="p2" index="1" name="steps" class="parameter" maxValue="2" defaultValue="1" formatter="value+2" extension="m2" />
+    <parameter component-id="p3" index="2" name="note 1" class="parameter" maxValue="88" defaultValue="64" formatter="value-64" extension="m3" />
+    <parameter component-id="p4" index="3" name="note 2" class="parameter" maxValue="88" defaultValue="68" formatter="value-64" extension="m4" />
+    <parameter component-id="p5" index="4" name="note 3" class="parameter" maxValue="88" defaultValue="71" formatter="value-64" extension="m5" />
+    <parameter component-id="p6" index="5" name="note 4" class="parameter" maxValue="88" defaultValue="76" formatter="value-64" extension="m6" />
+    <parameter component-id="p7" index="6" name="oct" class="parameter" maxValue="2" defaultValue="0" formatter="value+1" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:rate" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:steps" class="morph" role="morph"  minValue="-2" maxValue="2"/>
+    <parameter component-id="m3" index="2" name="morph:note 1" class="morph" role="morph"  minValue="-88" maxValue="88"/>
+    <parameter component-id="m4" index="3" name="morph:note 2" class="morph" role="morph"  minValue="-88" maxValue="88"/>
+    <parameter component-id="m5" index="4" name="morph:note 3" class="morph" role="morph"  minValue="-88" maxValue="88"/>
+    <parameter component-id="m6" index="5" name="morph:note 4" class="morph" role="morph"  minValue="-88" maxValue="88"/>
+    <parameter component-id="m7" index="6" name="morph:oct" class="morph" role="morph"  minValue="-2" maxValue="2"/>
+    <light component-id="ledBits" type="led-array" name="Note 1-4" minValue="0" maxValue="15" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="8.5" />
+    <attribute name="x-mem" type="double" value="0.5" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="2.0" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#e5babf" />
+  </module>
+  <module component-id="m109034" index="109034" frame="109" subtype="34" name="Source" fullname="Source of patterns (G1-Mods)" category="Sequencer (mods)">
+    <image type="screenshot" src="img/modules/module-91.png" width="256" height="105" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-91.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-91.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="clock" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="reset" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="data" type="input" signal="logic" />
+    <connector component-id="c4" index="3" name="prob cv" type="input" signal="control" />
+    <connector component-id="c5" index="4" name="bias cv" type="input" signal="control" />
+    <connector component-id="c6" index="0" name="x1" type="output" signal="control" />
+    <connector component-id="c7" index="1" name="x2" type="output" signal="control" />
+    <connector component-id="c8" index="2" name="smooth" type="output" signal="control" />
+    <connector component-id="c9" index="3" name="gate" type="output" signal="logic" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="34" minValue="34" maxValue="34">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="prob" class="parameter" defaultValue="64" extension="m1" />
+    <parameter component-id="p2" index="1" name="length" class="parameter" maxValue="15" defaultValue="7" formatter="value+1" extension="m2" />
+    <parameter component-id="p3" index="2" name="spread" class="parameter" defaultValue="64" formatter="value-64" extension="m3" />
+    <parameter component-id="p4" index="3" name="bias" class="parameter" defaultValue="64" formatter="value-64" extension="m4" />
+    <parameter component-id="p5" index="4" name="slew" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="mode" class="parameter" maxValue="2" defaultValue="0" extension="m6" />
+    <parameter component-id="p7" index="6" name="bits" class="parameter" maxValue="5" defaultValue="5" formatter="value+3" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:prob" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:length" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <parameter component-id="m3" index="2" name="morph:spread" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:bias" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:slew" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:mode" class="morph" role="morph"  minValue="-2" maxValue="2"/>
+    <parameter component-id="m7" index="6" name="morph:bits" class="morph" role="morph"  minValue="-5" maxValue="5"/>
+    <light component-id="ledBits" type="led-array" name="Bits 1-8" minValue="0" maxValue="255" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="12.9" />
+    <attribute name="x-mem" type="double" value="0.5" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="2.0" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="7" />
+    <attribute name="background" value="#e5babf" />
+  </module>
+  <module component-id="m119001" index="119001" frame="119" subtype="1" name="Divider" fullname="Rotating clock divider (G1-Mods)" category="Sequencer (mods)">
+    <image type="screenshot" src="img/modules/module-91.png" width="256" height="90" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-91.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-91.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="clock" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="reset" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="rot A cv" type="input" signal="control" />
+    <connector component-id="c4" index="3" name="rot B cv" type="input" signal="control" />
+    <connector component-id="c5" index="0" name="A" type="output" signal="logic" />
+    <connector component-id="c6" index="1" name="B" type="output" signal="logic" />
+    <connector component-id="c7" index="2" name="logic" type="output" signal="logic" />
+    <connector component-id="c8" index="3" name="val" type="output" signal="control" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="1" minValue="1" maxValue="1">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="A 1" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m1" />
+    <parameter component-id="p2" index="1" name="A 2" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m2" />
+    <parameter component-id="p3" index="2" name="A 3" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m3" />
+    <parameter component-id="p4" index="3" name="A 4" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m4" />
+    <parameter component-id="p5" index="4" name="A 5" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m5" />
+    <parameter component-id="p6" index="5" name="A 6" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m6" />
+    <parameter component-id="p7" index="6" name="A 7" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m7" />
+    <parameter component-id="p8" index="7" name="A 8" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m8" />
+    <parameter component-id="p9" index="8" name="A 9" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m9" />
+    <parameter component-id="p10" index="9" name="A 10" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m10" />
+    <parameter component-id="p11" index="10" name="A 11" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m11" />
+    <parameter component-id="p12" index="11" name="A 12" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m12" />
+    <parameter component-id="p13" index="12" name="A 13" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m13" />
+    <parameter component-id="p14" index="13" name="A 14" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m14" />
+    <parameter component-id="p15" index="14" name="A 15" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m15" />
+    <parameter component-id="p16" index="15" name="A 16" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m16" />
+    <parameter component-id="p17" index="16" name="B 1" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m17" />
+    <parameter component-id="p18" index="17" name="B 2" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m18" />
+    <parameter component-id="p19" index="18" name="B 3" class="parameter" maxValue="1" defaultValue="1" formatter="fmtOffOn" extension="m19" />
+    <parameter component-id="p20" index="19" name="B 4" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m20" />
+    <parameter component-id="p21" index="20" name="B 5" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m21" />
+    <parameter component-id="p22" index="21" name="B 6" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m22" />
+    <parameter component-id="p23" index="22" name="B 7" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m23" />
+    <parameter component-id="p24" index="23" name="B 8" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m24" />
+    <parameter component-id="p25" index="24" name="B 9" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m25" />
+    <parameter component-id="p26" index="25" name="B 10" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m26" />
+    <parameter component-id="p27" index="26" name="B 11" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m27" />
+    <parameter component-id="p28" index="27" name="B 12" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m28" />
+    <parameter component-id="p29" index="28" name="B 13" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m29" />
+    <parameter component-id="p30" index="29" name="B 14" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m30" />
+    <parameter component-id="p31" index="30" name="B 15" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m31" />
+    <parameter component-id="p32" index="31" name="B 16" class="parameter" maxValue="1" defaultValue="0" formatter="fmtOffOn" extension="m32" />
+    <parameter component-id="p33" index="32" name="rot A" class="parameter" maxValue="15" defaultValue="0" extension="m33" />
+    <parameter component-id="p34" index="33" name="rot B" class="parameter" maxValue="15" defaultValue="0" extension="m34" />
+    <parameter component-id="p35" index="34" name="logic" class="parameter" maxValue="5" defaultValue="0" extension="m35" />
+    <parameter component-id="p36" index="35" name="span" class="parameter" maxValue="15" defaultValue="15" formatter="value+1" extension="m36" />
+    <parameter component-id="p37" index="36" name="unused 37" class="parameter" defaultValue="0" />
+    <parameter component-id="p38" index="37" name="unused 38" class="parameter" defaultValue="0" />
+    <parameter component-id="p39" index="38" name="unused 39" class="parameter" defaultValue="0" />
+    <parameter component-id="p40" index="39" name="unused 40" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:A 1" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m2" index="1" name="morph:A 2" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m3" index="2" name="morph:A 3" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m4" index="3" name="morph:A 4" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m5" index="4" name="morph:A 5" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m6" index="5" name="morph:A 6" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m7" index="6" name="morph:A 7" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m8" index="7" name="morph:A 8" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m9" index="8" name="morph:A 9" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m10" index="9" name="morph:A 10" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m11" index="10" name="morph:A 11" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m12" index="11" name="morph:A 12" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m13" index="12" name="morph:A 13" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m14" index="13" name="morph:A 14" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m15" index="14" name="morph:A 15" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m16" index="15" name="morph:A 16" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m17" index="16" name="morph:B 1" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m18" index="17" name="morph:B 2" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m19" index="18" name="morph:B 3" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m20" index="19" name="morph:B 4" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m21" index="20" name="morph:B 5" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m22" index="21" name="morph:B 6" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m23" index="22" name="morph:B 7" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m24" index="23" name="morph:B 8" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m25" index="24" name="morph:B 9" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m26" index="25" name="morph:B 10" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m27" index="26" name="morph:B 11" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m28" index="27" name="morph:B 12" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m29" index="28" name="morph:B 13" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m30" index="29" name="morph:B 14" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m31" index="30" name="morph:B 15" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m32" index="31" name="morph:B 16" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m33" index="32" name="morph:rot A" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <parameter component-id="m34" index="33" name="morph:rot B" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <parameter component-id="m35" index="34" name="morph:logic" class="morph" role="morph"  minValue="-5" maxValue="5"/>
+    <parameter component-id="m36" index="35" name="morph:span" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <light component-id="ledBits" type="led-array" name="A B Logic" minValue="0" maxValue="7" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="9.7" />
+    <attribute name="x-mem" type="double" value="1.0" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="4.0" />
+    <attribute name="dyn-mem" type="double" value="0.5" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="6" />
+    <attribute name="background" value="#e5babf" />
+  </module>
+  <module component-id="m109035" index="109035" frame="109" subtype="35" name="Reverb" fullname="Reverb (G1-Mods)" category="Audio (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in l" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="in r" type="input" signal="audio" />
+    <connector component-id="c3" index="2" name="mod 1" type="input" signal="control" />
+    <connector component-id="c4" index="3" name="mod 2" type="input" signal="control" />
+    <connector component-id="c5" index="0" name="left" type="output" signal="audio" />
+    <connector component-id="c6" index="1" name="right" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="35" minValue="35" maxValue="35">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="size" class="parameter" defaultValue="32" extension="m1" />
+    <parameter component-id="p2" index="1" name="decay" class="parameter" defaultValue="90" extension="m2" />
+    <parameter component-id="p3" index="2" name="bright" class="parameter" defaultValue="90" extension="m3" />
+    <parameter component-id="p4" index="3" name="diff" class="parameter" defaultValue="80" extension="m4" />
+    <parameter component-id="p5" index="4" name="mix" class="parameter" defaultValue="64" extension="m5" />
+    <parameter component-id="p6" index="5" name="mod" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:size" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:decay" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:bright" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:diff" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:mix" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:mod" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="23.8" />
+    <attribute name="x-mem" type="double" value="62.0" />
+    <attribute name="y-mem" type="double" value="90.0" />
+    <attribute name="prog-mem" type="double" value="1.25" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109036" index="109036" frame="109" subtype="36" name="Wave" fullname="Wavetable oscillator (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="77" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="position cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="wave cv" type="input" signal="control" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="36" minValue="36" maxValue="36">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="pitch" class="parameter" defaultValue="64" formatter="value-64" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine" class="parameter" defaultValue="64" formatter="value-64" extension="m2" />
+    <parameter component-id="p3" index="2" name="wave" class="parameter" defaultValue="0" maxValue="7" extension="m3" />
+    <parameter component-id="p4" index="3" name="position" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="cv amount" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="level" class="parameter" defaultValue="100" extension="m6" />
+    <parameter component-id="p7" index="6" name="bank" class="parameter" defaultValue="0" maxValue="15" extension="m7" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:fine" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:wave" class="morph" role="morph"  minValue="-7" maxValue="7"/>
+    <parameter component-id="m4" index="3" name="morph:position" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:bank" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="22.8" />
+    <attribute name="x-mem" type="double" value="49.6" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="3.0" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="5" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m109037" index="109037" frame="109" subtype="37" name="Speak" fullname="LPC speech (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="trig" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="pitch cv" type="input" signal="control" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="audio" />
+    <light component-id="ledTriggerIn" name="LED Trig" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="37" minValue="37" maxValue="37">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="phrase" class="parameter" defaultValue="0" maxValue="15" extension="m1" />
+    <parameter component-id="p2" index="1" name="speed" class="parameter" defaultValue="64" extension="m2" />
+    <parameter component-id="p3" index="2" name="pitch" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="loop" class="parameter" defaultValue="0" maxValue="1" extension="m4" />
+    <parameter component-id="p5" index="4" name="level" class="parameter" defaultValue="100" extension="m5" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:phrase" class="morph" role="morph"  minValue="-15" maxValue="15"/>
+    <parameter component-id="m2" index="1" name="morph:speed" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:pitch" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:loop" class="morph" role="morph"  minValue="-1" maxValue="1"/>
+    <parameter component-id="m5" index="4" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="21.0" />
+    <attribute name="x-mem" type="double" value="42.7" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="11.0" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m119002" index="119002" frame="119" subtype="2" name="Op4" fullname="Four-operator FM voice (G1-Mods)" category="Oscillator (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="90" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="master" type="input" signal="master-slave" />
+    <connector component-id="c2" index="1" name="gate" type="input" signal="logic" />
+    <connector component-id="c3" index="2" name="vel" type="input" signal="control" />
+    <connector component-id="c4" index="3" name="bright" type="input" signal="control" />
+    <connector component-id="c5" index="4" name="in 1" type="input" signal="audio" />
+    <connector component-id="c6" index="5" name="in 2" type="input" signal="audio" />
+    <connector component-id="c7" index="6" name="in 3" type="input" signal="audio" />
+    <connector component-id="c8" index="7" name="in 4" type="input" signal="audio" />
+    <connector component-id="c9" index="0" name="out" type="output" signal="audio" />
+    <connector component-id="c10" index="1" name="out 3" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="2" minValue="2" maxValue="2">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="ratio 1" class="parameter" defaultValue="1" maxValue="31" extension="m1" />
+    <parameter component-id="p2" index="1" name="fine 1" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="detune 1" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="level 1" class="parameter" defaultValue="120" extension="m4" />
+    <parameter component-id="p5" index="4" name="attack 1" class="parameter" defaultValue="0" extension="m5" />
+    <parameter component-id="p6" index="5" name="decay 1" class="parameter" defaultValue="92" extension="m6" />
+    <parameter component-id="p7" index="6" name="sustain 1" class="parameter" defaultValue="0" extension="m7" />
+    <parameter component-id="p8" index="7" name="release 1" class="parameter" defaultValue="45" extension="m8" />
+    <parameter component-id="p9" index="8" name="velocity 1" class="parameter" defaultValue="0" extension="m9" />
+    <parameter component-id="p10" index="9" name="ratio 2" class="parameter" defaultValue="14" maxValue="31" extension="m10" />
+    <parameter component-id="p11" index="10" name="fine 2" class="parameter" defaultValue="0" extension="m11" />
+    <parameter component-id="p12" index="11" name="detune 2" class="parameter" defaultValue="64" extension="m12" />
+    <parameter component-id="p13" index="12" name="level 2" class="parameter" defaultValue="82" extension="m13" />
+    <parameter component-id="p14" index="13" name="attack 2" class="parameter" defaultValue="0" extension="m14" />
+    <parameter component-id="p15" index="14" name="decay 2" class="parameter" defaultValue="60" extension="m15" />
+    <parameter component-id="p16" index="15" name="sustain 2" class="parameter" defaultValue="0" extension="m16" />
+    <parameter component-id="p17" index="16" name="release 2" class="parameter" defaultValue="45" extension="m17" />
+    <parameter component-id="p18" index="17" name="velocity 2" class="parameter" defaultValue="0" extension="m18" />
+    <parameter component-id="p19" index="18" name="ratio 3" class="parameter" defaultValue="1" maxValue="31" extension="m19" />
+    <parameter component-id="p20" index="19" name="fine 3" class="parameter" defaultValue="0" extension="m20" />
+    <parameter component-id="p21" index="20" name="detune 3" class="parameter" defaultValue="67" extension="m21" />
+    <parameter component-id="p22" index="21" name="level 3" class="parameter" defaultValue="120" extension="m22" />
+    <parameter component-id="p23" index="22" name="attack 3" class="parameter" defaultValue="0" extension="m23" />
+    <parameter component-id="p24" index="23" name="decay 3" class="parameter" defaultValue="92" extension="m24" />
+    <parameter component-id="p25" index="24" name="sustain 3" class="parameter" defaultValue="0" extension="m25" />
+    <parameter component-id="p26" index="25" name="release 3" class="parameter" defaultValue="45" extension="m26" />
+    <parameter component-id="p27" index="26" name="velocity 3" class="parameter" defaultValue="0" extension="m27" />
+    <parameter component-id="p28" index="27" name="ratio 4" class="parameter" defaultValue="1" maxValue="31" extension="m28" />
+    <parameter component-id="p29" index="28" name="fine 4" class="parameter" defaultValue="0" extension="m29" />
+    <parameter component-id="p30" index="29" name="detune 4" class="parameter" defaultValue="64" extension="m30" />
+    <parameter component-id="p31" index="30" name="level 4" class="parameter" defaultValue="98" extension="m31" />
+    <parameter component-id="p32" index="31" name="attack 4" class="parameter" defaultValue="0" extension="m32" />
+    <parameter component-id="p33" index="32" name="decay 4" class="parameter" defaultValue="80" extension="m33" />
+    <parameter component-id="p34" index="33" name="sustain 4" class="parameter" defaultValue="0" extension="m34" />
+    <parameter component-id="p35" index="34" name="release 4" class="parameter" defaultValue="45" extension="m35" />
+    <parameter component-id="p36" index="35" name="velocity 4" class="parameter" defaultValue="0" extension="m36" />
+    <parameter component-id="p37" index="36" name="algorithm" class="parameter" defaultValue="4" maxValue="7" formatter="value+1" extension="m37" />
+    <parameter component-id="p38" index="37" name="feedback" class="parameter" defaultValue="0" extension="m38" />
+    <parameter component-id="p39" index="38" name="bright" class="parameter" defaultValue="127" extension="m39" />
+    <parameter component-id="p40" index="39" name="level" class="parameter" defaultValue="100" extension="m40" />
+    <parameter component-id="m1" index="0" name="morph:ratio 1" class="morph" role="morph"  minValue="-31" maxValue="31"/>
+    <parameter component-id="m2" index="1" name="morph:fine 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:detune 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:level 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:attack 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m6" index="5" name="morph:decay 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m7" index="6" name="morph:sustain 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m8" index="7" name="morph:release 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m9" index="8" name="morph:velocity 1" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m10" index="9" name="morph:ratio 2" class="morph" role="morph"  minValue="-31" maxValue="31"/>
+    <parameter component-id="m11" index="10" name="morph:fine 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m12" index="11" name="morph:detune 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m13" index="12" name="morph:level 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m14" index="13" name="morph:attack 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m15" index="14" name="morph:decay 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m16" index="15" name="morph:sustain 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m17" index="16" name="morph:release 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m18" index="17" name="morph:velocity 2" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m19" index="18" name="morph:ratio 3" class="morph" role="morph"  minValue="-31" maxValue="31"/>
+    <parameter component-id="m20" index="19" name="morph:fine 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m21" index="20" name="morph:detune 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m22" index="21" name="morph:level 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m23" index="22" name="morph:attack 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m24" index="23" name="morph:decay 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m25" index="24" name="morph:sustain 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m26" index="25" name="morph:release 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m27" index="26" name="morph:velocity 3" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m28" index="27" name="morph:ratio 4" class="morph" role="morph"  minValue="-31" maxValue="31"/>
+    <parameter component-id="m29" index="28" name="morph:fine 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m30" index="29" name="morph:detune 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m31" index="30" name="morph:level 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m32" index="31" name="morph:attack 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m33" index="32" name="morph:decay 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m34" index="33" name="morph:sustain 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m35" index="34" name="morph:release 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m36" index="35" name="morph:velocity 4" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m37" index="36" name="morph:algorithm" class="morph" role="morph"  minValue="-7" maxValue="7"/>
+    <parameter component-id="m38" index="37" name="morph:feedback" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m39" index="38" name="morph:bright" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m40" index="39" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- preset(s), from the module's patches (module.json, "presets") -->
+    <preset name="E.Piano" values="1 0 64 127 0 92 0 45 40 14 0 64 95 0 60 0 45 100 1 0 67 127 0 92 0 45 40 1 0 64 110 0 80 0 45 90 4 0 127 100" />
+    <preset name="Brass" values="1 0 64 127 20 60 115 40 30 1 0 64 100 28 70 100 40 50 1 0 64 85 30 70 90 40 50 1 0 64 75 30 60 80 40 60 0 45 127 100" />
+    <preset name="Bell" values="1 0 64 127 0 112 0 95 20 3 64 64 96 0 100 0 90 60 2 0 66 110 0 105 0 90 20 7 20 64 80 0 70 0 70 60 4 0 127 100" />
+    <preset name="Bass" values="0 0 64 127 0 75 95 25 20 1 0 64 108 0 45 30 25 70 1 0 64 95 0 75 95 25 20 2 0 64 95 0 35 0 25 70 4 35 127 110" />
+    <preset name="Drawbars" values="1 0 64 127 0 0 127 12 0 2 0 64 110 0 0 127 12 0 3 0 64 100 0 0 127 12 0 4 0 64 92 0 0 127 12 0 7 0 127 90" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="19.6" />
+    <attribute name="x-mem" type="double" value="0.5" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="1.0" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="10" />
+    <attribute name="background" value="#eda0a4" />
+  </module>
+  <module component-id="m116003" index="116003" frame="116" subtype="3" name="Lucy" fullname="Lucy's Gym: a clocked lane (G1-Mods)" category="Sequencer (mods)">
+    <image type="screenshot" src="img/modules/module-9.png" width="256" height="92" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-9.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-9.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="clk" type="input" signal="logic" />
+    <connector component-id="c2" index="1" name="rst" type="input" signal="logic" />
+    <connector component-id="c3" index="0" name="out" type="output" signal="control" />
+    <light component-id="ledControlOut" name="LED Out" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="3" minValue="3" maxValue="3">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="rate" class="parameter" defaultValue="8" maxValue="19" extension="m1" />
+    <parameter component-id="p2" index="1" name="wave" class="parameter" defaultValue="0" maxValue="7" extension="m2" />
+    <parameter component-id="p3" index="2" name="width" class="parameter" defaultValue="64" extension="m3" />
+    <parameter component-id="p4" index="3" name="phase" class="parameter" defaultValue="0" extension="m4" />
+    <parameter component-id="p5" index="4" name="swing" class="parameter" defaultValue="0" maxValue="63" extension="m5" />
+    <parameter component-id="p6" index="5" name="steps" class="parameter" defaultValue="15" maxValue="31" formatter="value+1" extension="m6" />
+    <parameter component-id="p7" index="6" name="fill" class="parameter" defaultValue="16" maxValue="32" extension="m7" />
+    <parameter component-id="p8" index="7" name="rot" class="parameter" defaultValue="0" maxValue="31" extension="m8" />
+    <parameter component-id="p9" index="8" name="prob" class="parameter" defaultValue="127" extension="m9" />
+    <parameter component-id="p10" index="9" name="loop" class="parameter" defaultValue="0" extension="m10" />
+    <parameter component-id="p11" index="10" name="unused 11" class="parameter" defaultValue="0" />
+    <parameter component-id="p12" index="11" name="unused 12" class="parameter" defaultValue="0" />
+    <parameter component-id="p13" index="12" name="unused 13" class="parameter" defaultValue="0" />
+    <parameter component-id="p14" index="13" name="unused 14" class="parameter" defaultValue="0" />
+    <parameter component-id="p15" index="14" name="unused 15" class="parameter" defaultValue="0" />
+    <parameter component-id="p16" index="15" name="unused 16" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:rate" class="morph" role="morph"  minValue="-19" maxValue="19"/>
+    <parameter component-id="m2" index="1" name="morph:wave" class="morph" role="morph"  minValue="-7" maxValue="7"/>
+    <parameter component-id="m3" index="2" name="morph:width" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:phase" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m5" index="4" name="morph:swing" class="morph" role="morph"  minValue="-63" maxValue="63"/>
+    <parameter component-id="m6" index="5" name="morph:steps" class="morph" role="morph"  minValue="-31" maxValue="31"/>
+    <parameter component-id="m7" index="6" name="morph:fill" class="morph" role="morph"  minValue="-32" maxValue="32"/>
+    <parameter component-id="m8" index="7" name="morph:rot" class="morph" role="morph"  minValue="-31" maxValue="31"/>
+    <parameter component-id="m9" index="8" name="morph:prob" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m10" index="9" name="morph:loop" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="3.3" />
+    <attribute name="x-mem" type="double" value="0.5" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="1.0" />
+    <attribute name="dyn-mem" type="double" value="0.375" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="6" />
+    <attribute name="background" value="#e5babf" />
+  </module>
+  <module component-id="m109038" index="109038" frame="109" subtype="38" name="KnobCV" fullname="A CV that turns a knob (G1-Mods)" category="Control (mods)">
+    <image type="screenshot" src="img/modules/module-43.png" width="256" height="30" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-43.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-43.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in" type="input" signal="control" />
+    <connector component-id="c2" index="0" name="thru" type="output" signal="control" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="38" minValue="38" maxValue="38">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="knob" class="parameter" maxValue="17" defaultValue="0" formatter="value+1" extension="m1" />
+    <parameter component-id="p2" index="1" name="amount" class="parameter" defaultValue="0" extension="m2" />
+    <parameter component-id="p3" index="2" name="unused 3" class="parameter" defaultValue="0" />
+    <parameter component-id="p4" index="3" name="unused 4" class="parameter" defaultValue="0" />
+    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:knob" class="morph" role="morph"  minValue="-17" maxValue="17"/>
+    <parameter component-id="m2" index="1" name="morph:amount" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="1.2" />
+    <attribute name="x-mem" type="double" value="0.1" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.2" />
+    <attribute name="dyn-mem" type="double" value="0.1" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="3" />
+    <attribute name="background" value="#e5babf" />
+  </module>
+  <module component-id="m109039" index="109039" frame="109" subtype="39" name="Lorenz" fullname="Lorenz attractor (G1-Mods)" category="LFO (mods)">
+    <image type="screenshot" src="img/modules/module-24.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-24.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-24.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in" type="input" signal="audio" />
+    <connector component-id="c2" index="0" name="x" type="output" signal="audio" />
+    <connector component-id="c3" index="1" name="y" type="output" signal="audio" />
+    <connector component-id="c4" index="2" name="z" type="output" signal="audio" />
+    <light component-id="ledX" name="x" index="0" type="led" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="39" minValue="39" maxValue="39">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="rate" class="parameter" defaultValue="48" extension="m1" />
+    <parameter component-id="p2" index="1" name="rho" class="parameter" defaultValue="56" extension="m2" />
+    <parameter component-id="p3" index="2" name="sigma" class="parameter" defaultValue="80" extension="m3" />
+    <parameter component-id="p4" index="3" name="level" class="parameter" defaultValue="100" extension="m4" />
+    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:rate" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m2" index="1" name="morph:rho" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m3" index="2" name="morph:sigma" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <parameter component-id="m4" index="3" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="11.5" />
+    <attribute name="x-mem" type="double" value="0.1" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.2" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="4" />
+    <attribute name="background" value="#c9b8d9" />
   </module>
 </body>
 </ModuleDescriptions>

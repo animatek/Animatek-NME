@@ -13,8 +13,8 @@ class Module;
 // names come from ParameterDescriptor::formatter (parsed from modules.xml).
 //
 // Special non-function expressions from modules.xml are also recognized:
-//   "value+1"   → value + 1
-//   "value-64"  → value - 64
+//   "value+N"   → value + N   (any N: "value+1", "value+2")
+//   "value-N"   → value - N   ("value-64")
 //
 // "fmtSeqInterval" is ours rather than the original's: it is the note reading of
 // a NoteSeqA step, offered alongside the number the original shows.

@@ -13,6 +13,209 @@
   selección de slot pendiente. `NmProtocol::holdQueue`: mientras hay una subida en marcha
   (`waitingForUploadAck`) la cola espera, y el latido la vacía al acabar. Test nuevo en
   `test_midi_lifecycle.cpp`, que falla sin el arreglo; `nme_tests` pasa entero.
+- **Capa: los ciclos del Monk de R6** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 60c7b58): Breath vuelve a sus dos resonadores agudos, sin ruido; los ciclos vuelven a los de antes de R5.
+- **Capa: ciclos y memoria de R5** (2026-12-14, zombieFredrik con Claude; G1-Mods `next` 26c46c6): Fold 14.1 → 13.2,
+  StrikeFold 23.9 → 20.5, Monk 19.8 → 19.2 y Hat9 14.5 → 14.3 ciclos; el banco del Hat9 pasa de X a Y
+  (X 3.2 %, Y 86.6 %; antes la capa decía X 0.25 %, un error). Escrito con `make_nme_data.py --layer`.
+- **Presets de fábrica desde los datos del módulo** (2026-12-14, zombieFredrik con Claude; G1-Mods `r5-panel`):
+  la entrada de un módulo en los datos puede llevar `<preset name="..." values="..."/>` (un valor por
+  parámetro, en el orden de sus índices); `ModuleDescriptions` los lee y el editor los registra como presets
+  de fábrica del tipo, en el Inspector, junto a los del DrumSynth. El Op4 de G1-Mods (40 parámetros) trae cinco
+  (E.Piano, Brass, Bell, Bass, Drawbars), escritos por G1-Mods desde sus propios patches. Comprobado: los
+  tests nuevos en `test_mods_categories.cpp` y, en el modo de capturas, un Op4 con Brass recuperado lleva sus
+  40 valores.
+- **`fmtTripleInterval`: los intervalos del Triple** (2026-12-14, zombieFredrik con Claude): Int2 e Int3 del
+  Triple de G1-Mods se leen en semitonos con el nombre del intervalo cuando es un semitono entero ("+7 5th",
+  "-12 Oct", "0 Uni"), y como número cuando no ("+0.03"), con una copia de la tabla de 65 intervalos del módulo
+  (G1-Mods comprueba que es la misma). La capa trae un display junto a cada perilla, y la etiqueta PosMod en
+  el Wave.
+
+- **Capa: el Rho de Lorenz se desliza** (2026-12-14, zombieFredrik con Claude; G1-Mods `next`): en el Key el
+  Rho hacía ruido de cremallera; ahora el DSP lo lleva a su valor en 5 ms. La capa sólo cambia los ciclos
+  de Lorenz, 10.5 -> 11.5.
+- **Capa: Lorenz, un módulo nuevo de G1-Mods** (2026-12-12, zombieFredrik con Claude; G1-Mods rama
+  `lorenz`): el atractor de Lorenz, tres salidas caóticas (X, Y, Z), Rate, Rho, Sigma, Level y un LED en
+  el ala de X. Panel con las mismas reglas que los demás.
+
+- **Capa: nuestros paneles de G1-Mods como los de Clavia, y doce LEDs** (2026-12-12, zombieFredrik con
+  Claude). Todos los nuestros menos Level, Bits, 8Counter, Divider y Op4 (G1-Mods `room` 2c917bf); los
+  módulos de Animatek no cambian aquí (la misma propuesta para ellos va aparte, rama `animatek-panels`).
+  Osciladores como CSaw y Chip, cuentas con display y ◀▶, modos como filas de botones (iconos de Clavia
+  donde caben), sin texto descriptivo; alturas nuevas para CZ, Organ, ChipArp, Lucy y otros. LEDs nuevos
+  en Lucy, Organ, las seis baterías, Speak, StrikeFold y LPG (`ledControlOut`, `ledGateIn`,
+  `ledTriggerIn`), comprobados en G1-Emu por `tests/check_leds.py` de G1-Mods. Mirado en el modo de
+  capturas de NME junto a los paneles de Clavia.
+
+- **`fold-display`, la curva del Fold** (2026-12-12, zombieFredrik con Claude). Un nuevo display para el Fold y
+  el StrikeFold de G1-Mods (`room` 43a9755): un periodo de un seno a través del módulo tal como lo hace su
+  código DSP (la ganancia 1 + 15 Fold, Symm / 2, el plegado con las puntas redondeadas o, con Mode 1, el
+  wrap, y sin la continua que quita su bloqueador de DC), con el seno de entrada detrás, tenue. Sus
+  subelementos `<fold>`, `<symmetry>` y `<mode>` (dos nuevos en `ThemeData`). Comprobado en el modo de
+  capturas de NME con ambos modos junto al WaveWrap de Clavia; la capa lleva los paneles nuevos de los dos.
+
+- **Tres iconos de onda nuevos** (2026-12-12, zombieFredrik con Claude). `wf_steps` (una onda en escalones, el
+  canal de onda de la Game Boy), `wf_pulse_saw` y `wf_pulse_tri` (las ondas combinadas del SID: la sierra o el
+  triángulo mientras el pulso está alto, abajo después), dibujados como los demás en `drawButtonIcon`: el mismo
+  rectángulo y un trazo de 1 px. Los usa la fila de ondas de Chip en la capa (G1-Mods `room` 07c6453). Comprobado
+  en el modo de capturas de NME, junto a los iconos de Clavia.
+
+- **La capa: Chip, CSaw y Fold con paneles como los de Clavia** (2026-12-12, zombieFredrik con Claude). Chip y
+  CSaw como los osciladores esclavos (OscSlvA, OscA): Mst a la izquierda, el valor de Pitch en un display junto a
+  un mando grande, Fine con su punto de reinicio, cada entrada CV junto al mando que mueve, Out en el borde
+  derecho; las ocho ondas de Chip son una fila de botones (NES · GB y SID) donde eran un mando. Fold como
+  WaveWrap: la CV y su cantidad, el mando grande, Symm y Level, In -> Out. Pitch y Fine muestran -64..63
+  (value-64). Alturas: Chip 5 filas, CSaw 5, Fold 3. También la carga de CSaw tras su corrección (132 ciclos).
+  Escrita desde la rama `room` de G1-Mods (14ee2a2). `tests/check_nme_data.py` de G1-Mods: OK.
+
+- **La capa: Lucy es una pista por módulo** (2026-12-11, zombieFredrik con Claude). Lucy pasa del frame40
+  (subtipo 3, retirado) al frame16 (subtipo 3): una pista con Clk y Rst, una salida y diez mandos (Rate, Wave,
+  Width, Phase, Swing, Steps, Fill, Rot, Prob, Loop); se ponen tantas como se quiera en un reloj. Wave es una fila
+  de ocho botones (Gate, Down, Up, Tri, Sine, Rnd, Chs, Gld). Su carga, 3,3 % de un DSP (6 % antes de repartir su trabajo en ocho turnos). Escrita desde la rama
+  `room` de G1-Mods: `data/mods-modules.xml`, `data/mods-theme.xml`. `tests/check_nme_data.py` de G1-Mods: OK.
+
+- **La capa: las cargas de ocho módulos tras reescribirlos** (2026-12-11, zombieFredrik con Claude). Ocho
+  módulos de G1-Mods se reescribieron para que su muestra más cara cueste menos ciclos; aquí solo cambia la
+  cifra de carga de cada uno (% de un DSP): Acid 45,9 a 22,5; Triple 78,4 a 25,8; Circles 74,7 a 28,1; CZ
+  40,2 a 21,1; LPG 37,0 a 14,2; Swarm 36,1 a 19,9; CSaw 31,7 a 19,3; Chip 32,4 a 15,3. Escrita desde la rama `room` de G1-Mods: `data/mods-modules.xml`. `tests/check_nme_data.py` de G1-Mods vuelve a dar OK. Local.
+
+- **La capa: Lucy sigue un reloj** (2026-12-11, zombieFredrik con Claude). Lucy ya no tiene tempo propio:
+  una entrada Clk (la primera) junto a Rst, y el mando Pulses en lugar de Tempo (cuántos pulsos del reloj
+  son un tiempo: 1 a 96; 24 para la primera salida del ClkGen y un reloj MIDI). Su carga, 11 % de un DSP.
+  KnobCV: solo su cifra de carga. Escrita desde la rama `room` de G1-Mods: `data/mods-modules.xml` y
+  `data/mods-theme.xml`. Local.
+
+- **La capa: KnobCV** (2026-12-11, zombieFredrik con Claude). Un módulo nuevo de G1-Mods, un prototipo
+  (la variante 38 de frame8): un CV que gira un mando. El parámetro al que está asignado el mando del
+  panel elegido en Knob sigue a In alrededor del valor que tiene, en la proporción Amount. Escrita desde
+  la rama `room` de G1-Mods: `data/mods-modules.xml` y `data/mods-theme.xml`. Local.
+
+- **La capa: la carga de Lucy, 9,1 %** (2026-12-11, zombieFredrik con Claude). Rnd tiene su propia tirada
+  (antes compartía la de Prob y perdía la parte alta de su rango) y mantiene su valor en los pasos que no
+  suenan: 247 ciclos en el tick más caro. Solo el atributo `cycles` de Lucy en `data/mods-modules.xml`.
+  Local.
+
+- **La capa: la carga de Lucy, 8,8 %** (2026-12-11, zombieFredrik con Claude). Chaos y Glide mantienen
+  su valor en los pasos que no suenan (el caos avanza solo cuando el paso suena): 239 ciclos en el tick
+  más caro. Solo el atributo `cycles` de Lucy en `data/mods-modules.xml`. Local.
+
+- **La capa: Lucy con caos** (2026-12-11, zombieFredrik con Claude). Lucy tiene dos formas más, Chaos
+  y Glide (un mapa logístico por canal, un paso en cada paso; Width es cuánto caos), así que Wave llega
+  a 7 en sus cuatro canales, y su carga es 8,7 % de un DSP (236 ciclos en el tick más caro). Solo
+  `data/mods-modules.xml`, escrita desde la rama `room` de G1-Mods. Local.
+
+- **La capa: la carga de Lucy, 8 % de un DSP** (2026-12-11, zombieFredrik con Claude). Lucy pasó de 416
+  a 220 ciclos por tick (un canal por tick; la forma elegida con un salto por registro), y la capa lleva
+  su cifra nueva. Solo el atributo `cycles` de Lucy en `data/mods-modules.xml`. Local.
+
+- **La capa: Lucy con Loop, Sine y las salidas a la derecha** (2026-12-11, zombieFredrik con Claude).
+  Escrita otra vez desde la rama `room` de G1-Mods: Lucy tiene un mando nuevo, Loop (las tiradas de
+  dados se repiten en cada vuelta del patrón), la forma Sine en lugar de Hump, y sus cuatro salidas a
+  la derecha de cada fila (petición de Fredrik: las salidas abajo o a la derecha, no a la izquierda).
+  Solo `data/mods-modules.xml` y `data/mods-theme.xml`. El panel, visto en la pasada de fotos. Local.
+
+- **La capa: Lucy, cuatro canales de reloj** (2026-12-11, zombieFredrik con Claude). Escrita otra vez con
+  `make_nme_data.py --layer` desde la rama `room` de G1-Mods, que tiene otro módulo nuevo, un prototipo:
+  Lucy (variante 3 de frame40, «Lucy's Gym»), cuatro canales sobre un tempo, cada uno con Rate, Wave,
+  Width, Phase, Swing, un patrón euclidiano (Steps, Fill, Rot) y Prob; Tempo y Run; entrada Rst y cuatro
+  salidas. Solo `data/mods-modules.xml` y `data/mods-theme.xml`. El panel, visto en la pasada de fotos.
+  Local.
+
+- **La capa: Op4, una voz de cuatro operadores** (2026-12-11, zombieFredrik con Claude). Escrita otra
+  vez con `make_nme_data.py --layer` desde la rama `room` de G1-Mods, que tiene un módulo nuevo:
+  Op4 (variante 2 de frame40), síntesis FM de cuatro operadores con ocho algoritmos, una fila de
+  nueve mandos por operador (Ratio, Fine, Detune, Level, Attack, Decay, Sustain, Release,
+  Velocity), Algorithm, Feedback, Bright y Level; entradas Master, Gate, Vel, Bright y una por
+  operador, salidas Out y Out 3. Solo `data/mods-modules.xml` y `data/mods-theme.xml`. El panel,
+  visto en la pasada de fotos (`NME_SNAPSHOT_OFFLINE=1`). Local.
+
+- **La capa: la carga de cada módulo con el margen de ciclos** (2026-12-10, zombieFredrik con
+  Claude). Escrita otra vez con `make_nme_data.py --layer` desde la rama `room` de G1-Mods, que
+  ahora declara al OS los ciclos de cada módulo con un 15 % de margen (y la Reverb pasa de 150 a
+  161): 44 líneas de `data/mods-modules.xml`, solo el atributo `cycles`. Las cifras son las que
+  lleva la imagen 10 de la rama. Local, sin reconstruir la app todavía.
+
+- **`NME_SNAPSHOT_OFFLINE=1`: las fotos sin abrir ningún puerto MIDI** (2026-12-10, zombieFredrik con
+  Claude). La pasada de fotos (`NME_SNAPSHOT_DIR`) se conectaba sola al sinte recordado, y el patch de
+  su slot sustituía al de `NME_SNAPSHOT_PATCH`: las fotos enseñaban el sinte, no el patch pedido. Con
+  la variable no se llama a `attemptAutoConnect`. Y **la capa escrita otra vez** desde la rama `room`
+  de G1-Mods: las filas de arriba de doce paneles de zombieFredrik ya no pisan el nombre del módulo
+  (solo `data/mods-theme.xml`). Visto en las fotos, antes y después. Local.
+
+- **La capa: los nombres largos de los módulos de zombieFredrik terminan en «(G1M-zF)»**
+  (2026-12-10, zombieFredrik con Claude). Escrita otra vez con `make_nme_data.py --layer` desde la
+  rama `room` de G1-Mods: 31 líneas de `data/mods-modules.xml`, solo nombres largos. Local.
+
+- **El formateador «value+N» / «value-N» vale para cualquier N** (2026-12-10, zombieFredrik con
+  Claude). `ValueFormatters::format` solo reconocía dos textos, «value+1» y «value-64»; cualquier
+  otro caía al valor en crudo. Los módulos de la capa dicen «value+2» (Steps de ChipArp: 0..2 son
+  2..4 notas) y «value+3», y el editor mostraba 0-2. Ahora se lee el signo y el número. Probado:
+  seis comprobaciones nuevas en `tests/test_seq_note_names.cpp`; `nme_tests` 252 de 254 (los dos
+  que fallan son de antes y de macOS: un puerto MIDI que el sistema no da y «Ctrl» frente a «Cmd»).
+
+- **Una subida completa lleva los valores custom de cada módulo, no los del que tuvo su índice**
+  (2026-12-09, zombieFredrik con Claude). `PatchSerializer::serializeCustomDump` tomaba, para cada
+  módulo, la entrada con la que se leyó el patch (`polyCustomDump`/`commonCustomDump`) si había una
+  con su índice, y solo si no, los valores por defecto. Esas entradas van por índice de módulo y un
+  índice se reutiliza: se borra un módulo, se añade otro y el nuevo ocupa el hueco. La siguiente
+  subida completa (la que sigue a un borrado, por ejemplo) enviaba el módulo nuevo con los valores
+  del antiguo, y un valor custom cambiado en el editor salía como se había cargado. En un módulo de
+  fábrica es la unidad de frecuencia de OscA; en un marco de escape es qué módulo es: un Monk
+  (109 / 32) borrado y un Organ (116 / 2) añadido en su índice, y la subida mandó el Organ como
+  subtipo 32 de su marco, que no existe, así que el patch quedó mudo. Ahora salen los parámetros
+  custom del propio módulo, como en el `.pch` y en el NewModule (al leer un patch esas entradas ya
+  se aplican a los parámetros). Comprobado: caso nuevo en `tests/test_escape_frames.cpp`, que falla
+  con el código anterior; la sesión grabada (el `pcport-in.bin` de G1-Emu) reproducida en
+  `g1patchtest` deja el patch mudo con el subtipo 32 y suena con el 2.
+- **Marcos de escape: los parámetros de una variante viajan con el ancho de su marco** (2026-12-08,
+  zombieFredrik con Claude). Una variante puede dar a un parámetro un máximo propio (un selector 0-7:
+  el Mode de Chip, las ondas de CZ, la forma de Triple, la fórmula de Byte), pero en un volcado sus
+  parámetros son los del marco, de 7 bits cada uno. `PatchSerializer` y `PatchParser` tomaban el ancho
+  del máximo de la variante (3 bits para 0-7): el volcado quedaba desalineado y el sinte rechazaba el
+  patch con «stream execute error» (Chip, CZ, Triple, Swarm), o lo aceptaba con los valores cambiados
+  (Byte). Ahora una variante usa 7 bits, también en los anchos que `MainComponent` da a
+  `ParameterEncoder`. No se había visto porque el banco de pruebas de G1-Mods estaba compilado contra
+  un árbol de NME sin variantes, que enviaba el marco tal cual. Comprobado: caso nuevo en
+  `tests/test_escape_frames.cpp` (el volcado de Chip es el de otra variante del mismo marco con los
+  mismos valores, y vuelve con su Mode); `g1patchtest` compilado contra este árbol, donde cinco
+  pruebas de módulos de G1-Mods fallaban y ahora pasan; y con NME y G1-Emu, `chip.pch` subido desde
+  el editor.
+- **Marcos de escape de G1-Mods: más módulos que los 128 números de tipo** (2026-12-07, zombieFredrik
+  con Claude). Un marco es un número de tipo que contiene muchos módulos; cuál es cada instancia lo
+  dice su valor custom 0, el subtipo (G1-Mods, NOTES.md, «More than 128 types»). Aquí cada uno es un
+  módulo propio, una variante: con su índice (marco × 1000 + subtipo, que ningún patch lleva), su
+  panel y su nombre, y el tipo del marco allí donde un tipo sale del editor. `ModuleDescriptor`:
+  `frame`, `subtype` y `wireType()`; `ModuleDescriptions::getVariant`; `role="frame"` deja el marco
+  fuera de la barra de módulos. Hacia el sinte y al `.pch` va el tipo del marco (`PatchSerializer`,
+  `PchFileIO`, `PatchSynchronizer`: el NewModule ya llevaba los valores custom, así que el subtipo
+  viaja en el mismo paquete). Al leer, del sinte o de un fichero, se lee una vez para conocer los
+  subtipos y otra con las variantes en su sitio (`ModuleVariants.h`): el volcado de módulos llega
+  antes que los valores custom. La descripción de una variante trae los parámetros del marco (los
+  suyos primero, el resto sin usar) y un parámetro custom, el subtipo, de modo que sus volcados son
+  los del marco tal cual. `data/mods-modules.xml` y `mods-theme.xml`: el marco 109 (Frame8) con las
+  variantes Fold y TZFM, escritos por `make_nme_data.py` de G1-Mods. Verificado: `nme_tests`
+  (`test_escape_frames.cpp`: el marco y sus variantes; una variante va al sinte como su marco y
+  vuelve como ella misma, con parámetros y cables; en un `.pch` es el tipo del marco y el subtipo;
+  un subtipo desconocido deja el marco), 250 de 252 casos (los dos que fallan en macOS fallan
+  igual sin el cambio: `test_midi_lifecycle`, `test_shortcut_table`); la aplicación compila; y con
+  el banco de G1-Emu (`g1patchtest`) enlazado contra este árbol y un OS de G1-Mods con el marco:
+  `frame8/both.pch` leído, enviado y sonando (−43,4 y −54,1 dBFS), y una variante añadida en vivo
+  por su índice deja el código de TZFM en el DSP, mientras que el marco solo no. Sin probar:
+  morphs y mandos sobre una variante, un G1 real.
+
+- **A un sinte con G1-Mods se le piden también sus valores custom** (2026-12-07, zombieFredrik con
+  Claude). Las 13 peticiones GetPatch de un editor no los incluyen: eran cosa del editor. Con los
+  marcos de escape el valor custom 0 de un módulo dice qué módulo es, y al leer un patch del sinte
+  las variantes volvían como el marco vacío. El OS responde a `$4F` (con el byte de área, como los
+  nombres) con un CustomDump: `GetPatchMessage::PolyCustom` y `CommonCustom`, pedidos después de
+  las 13 solo si el sinte dice 3.09 (`totalSections` 13 o 15). Un CustomDump que llega cuando los
+  nombres ya han llegado es la respuesta a esa petición; delante de un NameDump sigue siendo la de
+  los nombres. Verificado en la aplicación contra G1-Emu con un OS de G1-Mods, por el puente MCP:
+  un patch hecho en el editor con OscA, Fold, MasterOsc, TZFM y 2Output, cableado y con mandos
+  movidos; antes del cambio, al leerlo del sinte, Fold y TZFM volvían como Frame8 con custom 0;
+  después, cerrando y abriendo NME, vuelven como Fold (109001, custom 1) y TZFM (109002, custom 2)
+  con sus parámetros y sus 5 cables. `nme_tests`: 250 de 252, como antes. La ventana no se ha
+  visto (sin permiso de captura de pantalla en esta máquina): lo que se ha comprobado es el modelo
+  que la aplicación tiene, por el puente.
 
 ## 0.29.0 — 2026-12-04
 

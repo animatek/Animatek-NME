@@ -271,7 +271,7 @@ void PatchSynchronizer::onModuleAdded(int section, Module* module)
     }
 
     int pid = connMgr_.getPatchId(slot_);
-    int typeId = descriptor->index;
+    int typeId = descriptor->wireType();   // a variant goes as its frame; its subtype is among the custom values
     int moduleIndex = module->getContainerIndex();
     auto pos = module->getPosition();
     juce::String name = module->getTitle();

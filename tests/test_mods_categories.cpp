@@ -1,5 +1,6 @@
 #include <doctest.h>
 #include "model/ModuleDescriptions.h"
+#include "format/ValueFormatters.h"
 #include "protocol/ParameterEncoder.h"
 #include "midi/ConnectionManager.h"
 #include <set>
@@ -30,6 +31,7 @@ static ModuleDescriptions withLayer(bool shown)
 
 // The types the G1's OS leaves free, the only ones G1-Mods can use (its table has 128 and a patch
 // keeps a type in 7 bits; G1-Mods' tools/g1rom.py, FREE_TYPES).
+// (a frame's variant is asked by its frame's type: ModuleDescriptor::wireType)
 static bool isFreeType(int index)
 {
     static const std::set<int> free { 6, 41, 42, 55, 56, 60, 93, 101, 109, 116,
@@ -53,7 +55,7 @@ TEST_CASE("the layer adds modules of free types only, and replaces none of Clavi
         if (before.getModuleByIndex(d.index) == nullptr)
         {
             INFO(d.name << " (" << d.index << ")");
-            CHECK(isFreeType(d.index));
+            CHECK(isFreeType(d.wireType()));   // (a frame's variant: its frame's type)
             CHECK(ModuleDescriptions::isModsCategory(d.category));
         }
 }
@@ -102,7 +104,7 @@ TEST_CASE("on, a (mods) category holds only modules that are not Clavia's")
         for (const auto* d : descs.getModulesInCategory(cat))
         {
             INFO(cat << ": " << d->name << " (" << d->index << ")");
-            CHECK(ModuleDescriptions::isModsCategory(cat) == isFreeType(d->index));
+            CHECK(ModuleDescriptions::isModsCategory(cat) == isFreeType(d->wireType()));
         }
 }
 
@@ -146,4 +148,56 @@ TEST_CASE("a G1-Mods OS is told apart by its IAm: version 3.09, not Clavia's 3.0
     CHECK_FALSE(ConnectionManager::isModsVersion(2, 9));
     ConnectionManager fresh;
     CHECK_FALSE(fresh.hasModsOs());   // until a synth says so
+}
+
+TEST_CASE("a module's data can carry factory presets: Op4's five sounds, one value a parameter")
+{
+    const auto descs = withLayer(true);
+    const auto* op4 = descs.getModuleByName("Op4");
+    REQUIRE(op4 != nullptr);
+    REQUIRE(op4->presets.size() == 5);
+    CHECK(op4->presets[0].name == "E.Piano");
+    std::vector<const ParameterDescriptor*> plain;
+    for (const auto& pd : op4->parameters)
+        if (pd.paramClass == "parameter" && !pd.name.startsWith("unused"))
+            plain.push_back(&pd);
+    for (const auto& p : op4->presets)
+    {
+        INFO(p.name);
+        REQUIRE(p.values.size() == plain.size());   // Op4's own 40, not the frame's unused ones
+        for (size_t i = 0; i < plain.size(); ++i)
+        {
+            INFO(plain[i]->name);
+            CHECK(p.values[i] >= plain[i]->minValue);
+            CHECK(p.values[i] <= plain[i]->maxValue);
+        }
+    }
+    // the drawbars: algorithm 8 (value 7), every operator held at full level
+    CHECK(op4->presets[4].name == "Drawbars");
+    CHECK(op4->presets[4].values[36] == 7);
+    // Clavia's modules carry none
+    CHECK(descs.getModuleByName("OscA")->presets.empty());
+}
+
+TEST_CASE("Triple's interval knobs name a whole semitone's interval, a bare number otherwise")
+{
+    CHECK(ValueFormatters::format("fmtTripleInterval", 64) == "0 Uni");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 84) == "+7 5th");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 96) == "+12 Oct");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 76) == "+3 m3");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 44) == "-7 5th");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 0) == "-24 Oct");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 127) == "+24 Oct");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 114) == "+19 5th");
+    // the detunes around unison, a detuned fifth and a quarter tone: no name
+    CHECK(ValueFormatters::format("fmtTripleInterval", 66) == "+0.03");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 62) == "-0.03");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 86) == "+7.03");
+    CHECK(ValueFormatters::format("fmtTripleInterval", 73) == "+1.5");
+    const auto descs = withLayer(true);
+    const auto* triple = descs.getModuleByName("Triple");
+    REQUIRE(triple != nullptr);
+    for (const auto& pd : triple->parameters)
+        if (pd.name == "int2" || pd.name == "int3")
+            CHECK(pd.formatter == "fmtTripleInterval");
 }

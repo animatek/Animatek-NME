@@ -30,6 +30,13 @@ static const ParameterDescriptor& paramOf(const juce::String& moduleName, const 
 
 TEST_CASE("NoteSeqB steps name absolute pitches around 60 = C4")
 {
+    // "value+N" / "value-N" for any N: the layer's modules say "value+2" and "value+3"
+    CHECK(ValueFormatters::format("value+1", 0) == "1");
+    CHECK(ValueFormatters::format("value+2", 0) == "2");
+    CHECK(ValueFormatters::format("value+2", 2) == "4");
+    CHECK(ValueFormatters::format("value+3", 5) == "8");
+    CHECK(ValueFormatters::format("value-64", 64) == "0");
+    CHECK(ValueFormatters::format("value-64", 0) == "-64");
     CHECK(ValueFormatters::format("fmtSeqNote", 60) == "C4");
     CHECK(ValueFormatters::format("fmtSeqNote", 61) == "C#4");
     CHECK(ValueFormatters::format("fmtSeqNote", 62) == "D4");

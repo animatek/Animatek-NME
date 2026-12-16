@@ -246,7 +246,7 @@ std::vector<uint8_t> GetPatchMessage::encode() const
 {
     // SC codes and optional payload bytes per section (from Java GetPatchMessage.java)
     struct SectionDef { uint8_t sc; int payload; }; // payload=-1 means none
-    static const SectionDef defs[NumSections] = {
+    static const SectionDef defs[MaxSections] = {
         { 0x20, 0x28 },  // Header
         { 0x4b, 0x01 },  // PolyModule
         { 0x4b, 0x00 },  // CommonModule
@@ -260,6 +260,8 @@ std::vector<uint8_t> GetPatchMessage::encode() const
         { 0x4e, 0x01 },  // PolyNameDump
         { 0x4e, 0x00 },  // CommonNameDump
         { 0x68, -1   },  // Note
+        { 0x4f, 0x01 },  // PolyCustom
+        { 0x4f, 0x00 },  // CommonCustom
     };
 
     auto& def = defs[section];
@@ -271,11 +273,11 @@ std::vector<uint8_t> GetPatchMessage::encode() const
     return data;
 }
 
-std::vector<GetPatchMessage> GetPatchMessage::forAllSections(int pid)
+std::vector<GetPatchMessage> GetPatchMessage::forAllSections(int pid, int count)
 {
     std::vector<GetPatchMessage> msgs;
-    msgs.reserve(NumSections);
-    for (int i = 0; i < NumSections; ++i)
+    msgs.reserve(static_cast<size_t>(count));
+    for (int i = 0; i < count; ++i)
     {
         GetPatchMessage m;
         m.pid = pid;

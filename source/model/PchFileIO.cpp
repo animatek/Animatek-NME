@@ -435,6 +435,16 @@ std::unique_ptr<Patch> PchFileIO::readFile(const juce::File& file)
         DBG("PchFileIO: dropped " + juce::String(dropped.total())
             + " assignment(s) naming a module the patch does not have");
 
+    // Escape frames: with the subtypes known, read again with the variants in place.
+    if (choices_.empty())
+        if (auto choices = variantChoices(*patch, descs); !choices.empty())
+        {
+            choices_ = std::move(choices);
+            auto again = readFile(file);
+            choices_.clear();
+            return again;
+        }
+
     // Derive patch name from filename if not set from notes
     if (patch->getName() == "Init Patch")
         patch->setName(patchNameFromFileName(file));
@@ -679,6 +689,8 @@ void PchFileIO::parseModuleDump(const juce::StringArray& lines, Patch& patch)
             DBG("PchFileIO: ModuleDump unknown module type " + juce::String(type));
             continue;
         }
+        if (auto it = choices_.find({ voiceAreaId == 1 ? 1 : 0, index }); it != choices_.end())
+            desc = it->second;   // a frame's instance: the variant its subtype names
 
         auto module = Module::createFromDescriptor(*desc);
         module->setContainerIndex(index);
@@ -1010,7 +1022,7 @@ void PchFileIO::writeModuleDump(juce::String& out, const ModuleContainer& contai
     for (auto& m : container.getModules())
     {
         out += juce::String(m->getContainerIndex()) + " "
-            + juce::String(m->getDescriptor()->index) + " "
+            + juce::String(m->getDescriptor()->wireType()) + " "
             + juce::String(m->getPosition().x) + " "
             + juce::String(m->getPosition().y) + " \n";
     }
@@ -1090,7 +1102,7 @@ void PchFileIO::writeParameterDump(juce::String& out, const ModuleContainer& con
         if (paramCount == 0) continue;
 
         out += juce::String(m->getContainerIndex()) + " "
-            + juce::String(desc->index) + " "
+            + juce::String(desc->wireType()) + " "
             + juce::String(paramCount);
 
         for (auto& pd : desc->parameters)

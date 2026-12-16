@@ -69,9 +69,25 @@ struct ModuleDescriptor
     bool instantiable = true;
     juce::Colour background { 0xff888888 };
 
+    // Escape frames (G1-Mods, NOTES.md "More than 128 types"): a frame is a type number that
+    // holds many modules, and which one an instance is, its custom value 0 (the subtype) says.
+    // Each of them is a module of its own here, a variant, with an index no patch carries
+    // (frame * 1000 + subtype) and `frame` = the type that goes to the synth and into a file.
+    // A variant's description has the frame's parameters (its own first, the rest unused) and
+    // one custom parameter, the subtype, so its dumps are the frame's as they stand.
+    int frame = -1;           // the frame's type; -1 for an ordinary module
+    int subtype = 0;
+    int wireType() const { return frame >= 0 ? frame : index; }
+
     std::vector<ParameterDescriptor> parameters;
     std::vector<ConnectorDescriptor> connectors;
     std::vector<LightDescriptor> lights;
+
+    // Factory presets the module's data carries (<preset name="..." values="..."/>, G1-Mods writes
+    // them from a module's own patches): one value a plain parameter, in the order of their indices.
+    // The editor registers them as the type's built-in presets (ModulePresetLibrary).
+    struct Preset { juce::String name; std::vector<int> values; };
+    std::vector<Preset> presets;
 };
 
 // A module's `cycles` is its share of the G1's DSP budget, in percent. The
