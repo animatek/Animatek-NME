@@ -56,6 +56,11 @@ struct EditorOptions
     // original editor shows (issue #76). Off by default, so a patch reads the
     // way the original does until it is asked not to.
     bool        seqNoteNames   = false;
+    // A plain drag on a connector that has a cable pulls that cable off: dropped
+    // on another connector it moves there, on the bare canvas it is removed, and
+    // Shift+drag starts a new cable. Off by default: NME's own gesture (a drag
+    // starts a new cable, Ctrl/Cmd/Alt+drag moves one) is unchanged until asked.
+    bool        cableDragOff   = false;
     // Community themes (#91): look at animatek/nme-themes at most once a day on startup.
     bool        checkCommunityThemes = true;
     juce::int64 communityThemesChecked = 0;   // ms since 1970 of the last look that answered
@@ -214,6 +219,8 @@ private:
     OptionRow communityThemesToggle { "Look for new community themes", "Once a day, reads the list in animatek/nme-themes on GitHub. Nothing is sent but the request." };
     OptionRow newVersionToggle { "Tell me when a new version of NME is out", "Checks GitHub once a day. It never downloads anything." };
     OptionRow seqNoteNamesToggle { "Read sequencer steps as note names", "NoteSeqB in pitches, NoteSeqA in intervals." };
+    OptionRow cableDragOffToggle { "Drag a cable off its connector",
+                                   "Drop it on another connector to move it, on the empty canvas to remove it. Shift+drag starts a new cable." };
     juce::Label    sendRateLabel     { {}, "Send speed" };
     juce::ComboBox sendRateSelector;
 

@@ -124,6 +124,17 @@ with the patch when you share it.
   legal target: the cable simply comes back. If the connector has several cables
   the one drawn on top comes off first; repeat to take the ones under it. The
   move is a single undo step.
+- **Drag a cable off its connector** (an option, off by default: *Editor
+  Options > Cables*). With it on, a plain drag on a connector that has a cable
+  lifts that cable, the way the re-route above does without the modifier: drop
+  it on another connector and it moves there, drop it on the empty canvas and it
+  is removed, press `Esc` before letting go and it goes back. A drop on a
+  connector it cannot go to, or outside the slot's window, also puts it back.
+  `Shift`+drag is then how you start a new cable from a connector that already
+  has one (an output feeding several inputs). The move or the removal is one
+  undo step. Clavia's editor pulls a cable off the same way, but on a
+  double-click-hold or a `Ctrl` (PC) / `Alt` (Mac) drag, and a plain drag there
+  starts a new cable, which is why this is an option rather than the default.
 - **Delete**: right-click a connector to remove its cables.
 - Cable visibility filters, styles and the `S` shake help untangle big patches.
 

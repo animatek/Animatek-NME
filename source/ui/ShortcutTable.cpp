@@ -105,6 +105,11 @@ const std::vector<Entry>& entries()
         doc ("Canvas", "Middle-drag", "Pan canvas"),
         doc ("Canvas", NME_SC_REROUTE,
              "Re-route: lift the cable off that end and drop it on another connector (Alt works too)"),
+        doc ("Canvas", "Drag connector",
+             "With Editor Options > Cables > Drag a cable off its connector on: lift its cable; drop it on another "
+             "connector to move it, on the empty canvas to remove it, Esc to put it back"),
+        doc ("Canvas", "Shift+drag connector",
+             "With that option on: start a new cable from a connector that already has one"),
 
         // Slots
         { A::SlotA, E, "Slots", "Switch to slot A (opens it if closed)", { k ('1', cmd) } },

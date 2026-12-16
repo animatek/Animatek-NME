@@ -73,6 +73,8 @@ In **Help → Keyboard Shortcuts...**, click a key and press the new combination
 | `C` | Show or hide all cables at once. In the header, press on one cable colour and swipe over the others to set them all the same way |
 | Middle-drag | Pan the canvas |
 | `Ctrl`-drag a connector | Re-route: lift the cable off that end and drop it on another connector (`Cmd` or `Alt` also work). One undo step |
+| Drag a connector | Only with **Editor Options > Cables > Drag a cable off its connector** on (off by default): lift its cable; drop it on another connector to move it, on the empty canvas to remove it, `Esc` to put it back. One undo step |
+| `Shift`-drag a connector | With that option on: start a new cable from a connector that already has one |
 
 ## Slots
 
