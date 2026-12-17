@@ -1,10 +1,10 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+This file provides guidance to any coding agent (Claude Code, Codex, opencode) when working with code in this repository. `CLAUDE.md` only imports it: rules go here.
 
 ## Project
 
-Nomad2026 reimplements the Nomad editor for the Clavia Nord Modular G1 synthesizer, porting from Java (Swing/JPF) to JUCE/C++17. The original editor requires JDK 8 and is incompatible with Java 9+ due to JPF 1.5.1's classloader design.
+Animatek NME (Nord Modular Editor G1, formerly Nomad2026) reimplements the Nomad editor for the Clavia Nord Modular G1 synthesizer, porting from Java (Swing/JPF) to JUCE/C++17. The original editor requires JDK 8 and is incompatible with Java 9+ due to JPF 1.5.1's classloader design.
 
 ## Build Commands
 
@@ -13,16 +13,32 @@ Nomad2026 reimplements the Nomad editor for the Clavia Nord Modular G1 synthesiz
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 
 # Build
-cmake --build build -j$(nproc)
+cmake --build build   # 10 jobs via CMAKE_BUILD_PARALLEL_LEVEL in ~/.zshenv; -j$(nproc) fills the RAM
 
 # Run
-./build/Nomad2026_artefacts/Debug/Nomad2026
+./build/AnimatekNME_artefacts/Debug/AnimatekNME
 
 # Run original Java editor (for reference/comparison)
 cd nomad-0-3_2 && ../jdk8u482-b08/bin/java -jar nomad.jar
 ```
 
-No test framework is set up yet. No linter is configured.
+```bash
+# Run unit tests (pure layers: patch codec, SysEx, packetizer, placement)
+cmake --build build --target nme_tests && ctest --test-dir build --output-on-failure
+
+# Before pushing: the same tests under the sanitizers. The plain build says
+# nothing about undefined behaviour, and CI runs this job.
+cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+  -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+cmake --build build-asan --target nme_tests
+ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+  ctest --test-dir build-asan --output-on-failure
+```
+
+Tests live in `tests/` (doctest, vendored at `libs/doctest/`); CI runs them on
+every push (`.github/workflows/ci.yml`), plain and under ASan/UBSan. No linter
+is configured.
 
 ## Architecture
 
@@ -31,7 +47,26 @@ The JUCE app is minimal scaffolding so far:
 - `source/MainComponent.cpp` — Root UI component (currently just a splash)
 - `CMakeLists.txt` — JUCE is included as a subdirectory, app links against juce_core, juce_gui_basics, juce_gui_extra, juce_audio_basics, juce_audio_devices
 
-JUCE lives at `JUCE/` as a local copy (not a submodule).
+JUCE lives at `JUCE/` as a git submodule (juce-framework/JUCE, 8.x). CI checks it out
+with `submodules: recursive`; locally run `git submodule update --init` after a fresh clone.
+`.github/workflows/build-binaries.yml` (manual `workflow_dispatch`) builds Release
+binaries for Linux/Windows/macOS-universal as short-lived artifacts — binaries are
+distributed via Patreon and the Animatek store (SureCart, one-time 19 €, updates included:
+`https://animatek.net/products/animatek-nme/`, `VersionCheck::kStoreUrl`), never as public
+GitHub Releases. Release binaries are normally
+built locally (`VERSION=x.y.z bash packaging/build-appimage.sh`) and dropped into
+`#Ejecutables/<version>/`.
+
+## Documentation Layout
+
+- `manual/` — user manual (chapters + `07-shortcuts.md`, keep in sync with the in-app shortcuts dialog).
+  Every shortcut lives in `source/ui/ShortcutTable.cpp` (#110): the key handlers, the shortcuts dialog and
+  the menus all read it. A new shortcut is a row there, a stable name in its `names[]` (saved in the user
+  settings: never rename one) and a branch in the handler that runs it. People change keys in that dialog;
+  their keys sit on top of the table's (`keysOf`), so UI text that names a key uses `Shortcuts::keyText`.
+- `docs/` — project docs: STATUS, ROADMAP, MODULE_CHECKLIST, RELEASE_CHECKLIST, PLUGIN_ARCHITECTURE, RESEARCH, MDI_PLAN
+- `docs/releases/` — per-version release notes (`RELEASE_NOTES_x.y.z.md`)
+- Root keeps only README.md, CHANGELOG.md, CLAUDE.md/AGENTS.md, LICENSE
 
 ## Reference Material
 
