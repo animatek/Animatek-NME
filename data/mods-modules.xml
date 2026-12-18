@@ -2091,6 +2091,7 @@
     <image type="icon16x16" src="img/icons/16x16/module-id-24.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-24.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="in" type="input" signal="audio" />
+    <connector component-id="c5" index="1" name="rst" type="input" signal="logic" />
     <connector component-id="c2" index="0" name="x" type="output" signal="audio" />
     <connector component-id="c3" index="1" name="y" type="output" signal="audio" />
     <connector component-id="c4" index="2" name="z" type="output" signal="audio" />
@@ -2113,7 +2114,7 @@
     <parameter component-id="m3" index="2" name="morph:sigma" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m4" index="3" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="10.2" />
+    <attribute name="cycles" type="double" value="12.8" />
     <attribute name="x-mem" type="double" value="0.1" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="0.5" />

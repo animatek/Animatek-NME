@@ -2504,6 +2504,10 @@
 			<connector component-id="c1" alt="in" />
 		</connector>
 		<label x="18" y="45">In</label>
+		<connector x="3" y="27" size="13" class="cLOGIC">
+			<connector component-id="c5" alt="rst" />
+		</connector>
+		<label x="18" y="28">Rst</label>
 		<light component-id="ledX" type="led" x="241" y="4" width="7" height="7" />
 		<connector x="238" y="14" size="13" class="cAUDIO">
 			<connector component-id="c2" alt="x" />
