@@ -2,6 +2,54 @@
 
 ## Unreleased
 
+- **Abrir patches soltándolos en la ventana** (2026-12-16, zombieFredrik con Claude; propuesta, pedido por un beta
+  tester): arrastrar archivos `.pch` (o `.PCH`) a la ventana los abre por el mismo camino que File > Open
+  (`openPatchFileWithChooser`): con el selector de slot, uno por patch y en orden, cada selector cuando se ha
+  contestado el anterior; con el selector desactivado (o un Micro) solo el primero, porque los demás irían al mismo
+  slot. Un `.nmset` se abre como File > Open Slot Set (`loadSlotSet`), solo. Otros archivos se ignoran. Un marco fino
+  en el color de acento del tema mientras se arrastra encima. En macOS también al soltar en el icono del Dock, con
+  Abrir con de Finder y con doble clic (`DOCUMENT_EXTENSIONS pch nmset`, `anotherInstanceStarted`); en Windows/Linux
+  los archivos de la línea de comandos. Clasificación en `source/ui/FileDrop.*`, test nuevo `tests/test_file_drop.cpp`.
+- **Lienzo: "Cable drag" con tres modos en vez del interruptor** (2026-12-16, zombieFredrik con Claude; propuesta):
+  *Editor Options > Cables > Cable drag*: **NME** (por defecto, el comportamiento de siempre, sin cambios),
+  **Clavia** (como el manual 3.0, p. 26: arrastrar crea un cable; Ctrl/Cmd/Alt+arrastrar o doble clic mantenido
+  levanta uno; soltarlo en otro conector lo mueve, en el lienzo vacío lo borra; `Esc` lo devuelve) y **Drag off** (el
+  modo de la entrada anterior: arrastrar levanta, `Shift`+arrastrar crea). Clave nueva `cableDragMode`; un
+  `cableDragOff` = true guardado se lee como Drag off. Mismos caminos de deshacer y de mensajes al sinte; tests de los
+  tres modos en `tests/test_cable_lift.cpp`.
+- **Lienzo: arrastrar un cable fuera de su conector, como opción** (2026-12-16, zombieFredrik con Claude; propuesta,
+  pedido por un beta tester): nueva opción en *Editor Options > Cables*, "Drag a cable off its connector",
+  **desactivada por defecto**, así que nada cambia para quien no la active. Activada, arrastrar un conector que tiene
+  cable levanta ese cable: soltarlo en otro conector lo mueve, en el lienzo vacío lo borra, `Esc` lo devuelve (también
+  al soltarlo en un conector que no lo acepta o fuera de la ventana); `Shift`+arrastrar empieza un cable nuevo. Mover y
+  borrar son un solo paso de deshacer y mandan al sinte un CableDelete (y un CableInsert al mover), por los mismos
+  caminos que el borrado con clic derecho y el re-route con Ctrl. El editor de Clavia lo hace con doble clic mantenido
+  o Ctrl(PC)/Alt(Mac)+arrastrar (manual 3.0), por eso es opción y no el gesto por defecto. Lógica en
+  `source/ui/CableLift.*`; test nuevo `tests/test_cable_lift.cpp` (ambas posiciones de la opción, y los mensajes al
+  sinte por el sincronizador real con su undo).
+- [Acerca de] zombieFredrik, Claude: sección TRADEMARKS en los créditos: los nombres de productos (Based on) son marcas de sus dueños, sin afiliación ni respaldo.
+- **Capa: Strike y StrikeFold con ataque de 2 ms** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike-attack`): un
+  golpe abría el VCA y Env de 0 al máximo en una muestra, un clic en cada golpe; ahora la envolvente sube en 2 ms, como
+  un vactrol, y cae como antes. En la capa: ciclos de Strike 4.2 -> 5.0 (39 en el chip), de StrikeFold 11.0 -> 11.5
+  (90 con sus esperas). Escrito con `make_nme_data.py --layer`; `check_nme_data.py` de G1-Mods contra esta capa: ok.
+- [Lucy] zombieFredrik, Claude: los botones de Wave habían recibido por error los nombres nuevos de Rate; vuelven Gate .. Gld, y los primeros ocho de Rate dicen /64 .. /6.
+- **Inspector: quién hizo el módulo y en qué se basa; el nombre completo entero; sin parámetros "unused"**
+  (2026-12-16, zombieFredrik con Claude; G1-Mods `credits`): bajo el nombre, **By** (el autor) y **Based on** (de qué
+  viene: un instrumento, un artículo, otro módulo), de los atributos `author` y `based_on` que la capa trae ahora para
+  cada módulo de G1-Mods (de su `module.json`); un tipo de Clavia dice By Clavia, y Based on se oculta si está vacío.
+  El nombre completo del tipo se parte en dos o tres líneas en vez de cortarse ("Wavefolder with a VCA and Strike
+  (G1-Mods)"), y un valor largo (Based on) también. Los parámetros de relleno de una variante de frame ("unused N") ya
+  no se listan en Parameters; siguen en los datos y en el protocolo. Capa escrita con `make_nme_data.py --layer`;
+  `check_nme_data.py` y `check_web_bundle.py` de G1-Mods: ok; test nuevo en `test_mods_categories.cpp`; capturas del
+  Inspector con StrikeFold, Lucy, Level y OscA (modo foto, sin sinte).
+- [Lucy] zombieFredrik, Claude: **Rate cuenta en semicorcheas**: x1 es un paso por semicorchea, como en un secuenciador de pasos, y es el valor por defecto (antes un paso por pulsación); las mismas veinte velocidades con nombres cuatro veces menores (/64 .. x12): los patches guardados suenan igual.
+- **Capa: Strike (frame8, variante 45), un VCA golpeado por un disparo con una salida Env para el CV de un
+  modelador** (2026-12-16, zombieFredrik con Claude; G1-Mods `strike`): la ley de StrikeFold sin su plegador, como en
+  el DPO, donde Strike no es parte del plegador. Entradas In, Trig, CV y Decay CV; salidas Out (audio) y Env (control);
+  parámetros Decay, Level, CV amt y Decay amt; el LED de Trig. Env al CV de Fold (CV amt 127, Fold 0) da el empuje de
+  StrikeFold. Ciclos 4.2 (33 en el chip), x-mem 0.7, y-mem 0.1, prog-mem 1.2 (de sus 10 palabras de X, 2 de Y y 33 de código, como StrikeFold las cuenta). StrikeFold se queda: con un oscilador a
+  nivel completo Strike -> Fold suena distinto al principio de cada golpe. Escrito con `make_nme_data.py --layer`;
+  `check_nme_data.py` de G1-Mods contra esta capa: ok.
 - G1-Mods, Claude: **tests de los frames al día**: desde abd099c (2026-12-12) el parámetro 4 de Fold es un interruptor (0-1); dos casos de `test_escape_frames` aún esperaban 127 y escribían 90 en él (el valor se recorta, el volcado no cambia de anchura). Solo el test cambia.
 - **El EventSeq arranca con Loop encendido** (2026-12-11, Claude; lo vio zombieFredrik). Su botón Loop
   venía apagado y con el nombre heredado «active», el mismo fallo que el #76 arregló en NoteSeqA y

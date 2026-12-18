@@ -566,6 +566,13 @@ void PatchCanvas::mouseDoubleClick(const juce::MouseEvent& e)
     if (patch == nullptr || moduleDescs == nullptr || !e.mods.isLeftButtonDown())
         return;
 
+    // The second press of a double-click that then travelled was a drag, not a
+    // double-click: it must not open Quick Add where it was let go. Only in the
+    // cable-drag modes where a drop on the bare canvas is a gesture of its own
+    // (it removes the cable, and in Clavia's a double-click-hold lifts one).
+    if (CableLift::dropRemoves(cableDragMode) && e.mouseWasDraggedSinceMouseDown())
+        return;
+
     // Only on empty canvas — double-clicking a module must not open Quick Add.
     // On a module it answers what that module costs the DSP, as the original
     // editor does; on one of its controls it is already a reset to default, so
@@ -761,19 +768,26 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                         }
                         // Ctrl/Cmd/Alt+drag on a connector that already has a
                         // cable lifts that cable off and carries its far end to
-                        // wherever it is dropped, which is how the original
-                        // editor re-routes a connection (#67). Three modifiers
-                        // because the issue asked for whichever is easiest per
-                        // platform and none of them was doing anything here.
+                        // wherever it is dropped (#67); a drop that lands nowhere
+                        // legal puts it back. Three modifiers because the issue
+                        // asked for whichever is easiest per platform and none of
+                        // them was doing anything here.
+                        //
+                        // Editor Options > Cables > Cable drag picks the rule
+                        // (CableLift::Mode). NME, the default: as above. Clavia:
+                        // a double-click-hold lifts too, and a drop on the bare
+                        // canvas pulls the cable out. Drag off: a plain drag
+                        // lifts, Shift+drag starts a new cable.
                         //
                         // The unplug waits for the first mouse move (see
-                        // mouseDrag): a modifier+click that never travels should
-                        // leave the patch alone rather than unplug a cable and
-                        // plug it straight back in.
-                        const bool rerouteMods = e.mods.isCommandDown()
-                                              || e.mods.isCtrlDown()
-                                              || e.mods.isAltDown();
-                        if (rerouteMods && connectorHasCable(*area.container, conn))
+                        // mouseDrag): a click that never travels should leave the
+                        // patch alone rather than unplug a cable and plug it
+                        // straight back in.
+                        if (CableLift::liftsOnPress(cableDragMode,
+                                connectorHasCable(*area.container, conn),
+                                e.mods.isShiftDown(),
+                                e.mods.isCommandDown() || e.mods.isCtrlDown() || e.mods.isAltDown(),
+                                e.getNumberOfClicks() >= 2))
                         {
                             dragState.type = DragState::CableReroute;
                             dragState.module = &m;
@@ -2552,11 +2566,13 @@ void PatchCanvas::mouseUp(const juce::MouseEvent& e)
             auto* outMod = (outConn != nullptr) ? findOwner(outConn) : nullptr;
             auto* inMod  = (inConn  != nullptr) ? findOwner(inConn)  : nullptr;
 
+            const bool sameAsLifted = dragState.rerouting && outMod != nullptr && inMod != nullptr
+                && sameAsLiftedCable(outMod->getContainerIndex(), outConn,
+                                     inMod->getContainerIndex(), inConn);
+
             // Dropped straight back where it came from: nothing to move, and
             // nothing goes to the synth or onto the undo stack for it.
-            if (dragState.rerouting && outMod != nullptr && inMod != nullptr
-                && sameAsLiftedCable(outMod->getContainerIndex(), outConn,
-                                     inMod->getContainerIndex(), inConn))
+            if (sameAsLifted)
                 outConn = inConn = nullptr;
 
             if (outConn && inConn)
@@ -2579,10 +2595,29 @@ void PatchCanvas::mouseUp(const juce::MouseEvent& e)
                         inMod->getContainerIndex(), inConn->getDescriptor()->index, inConn->getDescriptor()->isOutput);
             }
         }
+        else if (dragState.rerouting && liftedCable.isValid() && patch != nullptr)
+        {
+            // Not on a connector this cable can go to. In the Clavia and Drag off
+            // modes a drop on the canvas away from every connector pulls the
+            // cable out, as in Clavia's editor; outside this canvas (another
+            // slot, another window) nothing happens, so a drag that wandered off
+            // ends harmlessly. In NME's mode nothing is ever removed here. The part of the canvas on screen is its viewport, not its
+            // own (larger) bounds.
+            const juce::Component* frame = findParentComponentOfClass<juce::Viewport>();
+            if (frame == nullptr) frame = this;
+            const bool overCanvas = frame->getScreenBounds().contains(e.getScreenPosition());
+            if (CableLift::decide(cableDragMode, overCanvas, hit.connector != nullptr, false, false)
+                    == CableLift::Drop::Remove)
+            {
+                if (undoManager)
+                    undoManager->beginNewTransaction("Delete Cable");
+                commitLiftedCableRemove(patch->getContainer(dragState.section));
+            }
+        }
 
-        // A re-route that found nowhere legal to land simply never happened:
-        // the cable is still in the patch, and dropping the note puts it back on
-        // screen. Nothing was sent, so there is nothing to take back.
+        // A re-route that landed on a connector it cannot go to simply never
+        // happened: the cable is still in the patch, and dropping the note puts
+        // it back on screen. Nothing was sent, so there is nothing to take back.
         liftedCable = {};
 
         repaint();
@@ -2642,6 +2677,17 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
     // + / - steps are fixed and tested for here, as they depend on what is going on.
     using Shortcuts::Action;
     const auto action = Shortcuts::match(key, Shortcuts::Scope::Editor);
+
+    // Escape lets go of a cable being dragged without doing anything: a new one
+    // is not made, a lifted one goes back where it was (Clavia's editor: "Esc
+    // aborts ... connecting/rerouting cables"). Before anything else, since the
+    // mouse is still down.
+    if (key == juce::KeyPress::escapeKey && CableLift::dropRemoves(cableDragMode)
+        && (dragState.type == DragState::CableCreate || dragState.type == DragState::CableReroute))
+    {
+        cancelCableDrag();
+        return true;
+    }
 
     // Escape drops whatever is hanging off the pointer before it means
     // anything else

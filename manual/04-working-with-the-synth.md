@@ -103,6 +103,15 @@ If you always work in one slot, the question gets in the way. Turn **Ask which
 slot when opening a patch** off in Editor Options (`Ctrl+,`) and every open goes
 straight into the slot on screen and uploads, with no dialog at all.
 
+**Dropping files.** Drag `.pch` files from Finder or Explorer onto the editor
+window (a thin frame shows it will take them) and each opens exactly as File →
+Open would: with the chooser, one question per patch, the next coming up once
+the one before is answered. With the chooser off only the first patch opens,
+since the rest would all land in the same slot. A dropped `.nmset` opens as
+File → Open Slot Set does, on its own. Other files are left out. On macOS the
+same works for a drop on NME's Dock icon, Finder's **Open With**, or a
+double-click on a `.pch` or `.nmset` once NME is the app for them.
+
 ## The synth patch browser
 
 The right-side browser (`Ctrl+B`) lists the synth's 9 internal banks. You can:

@@ -2376,26 +2376,26 @@
 		<label x="225" y="3">Rate</label>
 		<button x="224" y="14" width="26" height="26" cyclic="false" landscape="false" mode="increment">
 			<parameter component-id="p1" alt="rate" />
-			<btn index="0">/16</btn>
-			<btn index="1">/12</btn>
-			<btn index="2">/8</btn>
-			<btn index="3">/6</btn>
-			<btn index="4">/4</btn>
-			<btn index="5">/3</btn>
-			<btn index="6">/2</btn>
-			<btn index="7">2:3</btn>
-			<btn index="8">x1</btn>
-			<btn index="9">3:2</btn>
-			<btn index="10">x2</btn>
-			<btn index="11">x3</btn>
-			<btn index="12">x4</btn>
-			<btn index="13">x6</btn>
-			<btn index="14">x8</btn>
-			<btn index="15">x12</btn>
-			<btn index="16">x16</btn>
-			<btn index="17">x24</btn>
-			<btn index="18">x32</btn>
-			<btn index="19">x48</btn>
+			<btn index="0">/64</btn>
+			<btn index="1">/48</btn>
+			<btn index="2">/32</btn>
+			<btn index="3">/24</btn>
+			<btn index="4">/16</btn>
+			<btn index="5">/12</btn>
+			<btn index="6">/8</btn>
+			<btn index="7">/6</btn>
+			<btn index="8">/4</btn>
+			<btn index="9">3:8</btn>
+			<btn index="10">/2</btn>
+			<btn index="11">3:4</btn>
+			<btn index="12">x1</btn>
+			<btn index="13">3:2</btn>
+			<btn index="14">x2</btn>
+			<btn index="15">x3</btn>
+			<btn index="16">x4</btn>
+			<btn index="17">x6</btn>
+			<btn index="18">x8</btn>
+			<btn index="19">x12</btn>
 		</button>
 		<label x="5" y="16">Clk</label>
 		<connector x="6" y="28" size="13" class="cLOGIC">
@@ -2848,6 +2848,47 @@
 		<image x="209" y="58" width="25" height="11" xlink:href="./images/single/decoration-6.png" />
 		<connector x="236" y="57" size="13" class="cAUDIO">
 			<connector component-id="c3" alt="out" />
+		</connector>
+	</module>
+	<module component-id="m109045" width="255" height="60">
+		<name>Strike</name>
+		<connector x="4" y="27" size="13" class="cLOGIC">
+			<connector component-id="c2" alt="trig" />
+		</connector>
+		<label x="19" y="29">Trig</label>
+		<light component-id="ledTriggerIn" type="led" x="40" y="30" width="7" height="7" />
+		<label x="60" y="6">Decay</label>
+		<knob x="60" y="18" size="21">
+			<parameter component-id="p1" alt="decay" />
+		</knob>
+		<label x="90" y="6">Level</label>
+		<knob x="90" y="18" size="21">
+			<parameter component-id="p2" alt="level" />
+		</knob>
+		<label x="124" y="6">CV</label>
+		<connector x="120" y="40" size="13" class="cCONTROL">
+			<connector component-id="c3" alt="cv" />
+		</connector>
+		<knob x="136" y="36" size="21">
+			<parameter component-id="p3" alt="cv amount" />
+		</knob>
+		<label x="166" y="6">Decay CV</label>
+		<connector x="162" y="40" size="13" class="cCONTROL">
+			<connector component-id="c4" alt="decay cv" />
+		</connector>
+		<knob x="178" y="36" size="21">
+			<parameter component-id="p4" alt="decay amount" />
+		</knob>
+		<connector x="4" y="44" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="19" y="46">In</label>
+		<label x="214" y="6">Env</label>
+		<connector x="236" y="4" size="13" class="cCONTROL">
+			<connector component-id="c6" alt="env" />
+		</connector>
+		<connector x="236" y="44" size="13" class="cAUDIO">
+			<connector component-id="c5" alt="out" />
 		</connector>
 	</module>
 </modules>

@@ -124,6 +124,22 @@ with the patch when you share it.
   legal target: the cable simply comes back. If the connector has several cables
   the one drawn on top comes off first; repeat to take the ones under it. The
   move is a single undo step.
+- **Cable drag** (*Editor Options > Cables*): how a cable comes off a connector.
+  - **NME** (the default): as described above. A drag starts a new cable,
+    `Ctrl`/`Cmd`/`Alt`+drag re-routes, and a drop that is not a legal target puts
+    the cable back.
+  - **Clavia**, as the original editor (Nord Modular manual 3.0, p. 26): a drag
+    starts a new cable; `Ctrl` (PC) / `Alt` (Mac) + drag (`Cmd` works too) or a
+    double-click-hold on a connector lifts its cable. Drop it on another
+    connector and it moves there, drop it on the empty canvas and it is removed,
+    press `Esc` before letting go and it goes back.
+  - **Drag off**: a plain drag on a connector that has a cable lifts it, and the
+    drop works as in Clavia. `Shift`+drag is then how you start a new cable from
+    a connector that already has one (an output feeding several inputs).
+
+  In Clavia and Drag off, a drop on a connector the cable cannot go to, or
+  outside the slot's window, also puts it back. The move or the removal is one
+  undo step.
 - **Delete**: right-click a connector to remove its cables.
 - Cable visibility filters, styles and the `S` shake help untangle big patches.
 

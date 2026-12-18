@@ -105,6 +105,13 @@ const std::vector<Entry>& entries()
         doc ("Canvas", "Middle-drag", "Pan canvas"),
         doc ("Canvas", NME_SC_REROUTE,
              "Re-route: lift the cable off that end and drop it on another connector (Alt works too)"),
+        doc ("Canvas", "Double-click-hold connector",
+             "With Editor Options > Cables > Cable drag set to Clavia: lift its cable, like the re-route. In Clavia "
+             "and Drag off a drop on the empty canvas removes it and Esc puts it back"),
+        doc ("Canvas", "Drag connector",
+             "With Cable drag set to Drag off: lift its cable (NME and Clavia: start a new cable)"),
+        doc ("Canvas", "Shift+drag connector",
+             "With Cable drag set to Drag off: start a new cable from a connector that already has one"),
 
         // Slots
         { A::SlotA, E, "Slots", "Switch to slot A (opens it if closed)", { k ('1', cmd) } },

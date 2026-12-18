@@ -100,6 +100,7 @@ set(NME_SHARED_SOURCES
     # PatchCanvas, split by what each part does. One class, six files: it had
     # grown past nine thousand lines in one.
     source/ui/PatchCanvasComponent.cpp
+    source/ui/CableLift.cpp
     source/ui/PatchCanvasPainting.cpp
     source/ui/PatchCanvasMouse.cpp
     source/ui/PatchCanvasComments.cpp
@@ -137,6 +138,7 @@ set(NME_SHARED_SOURCES
     source/ui/KnobFloaterWindow.cpp
     source/ui/KeyboardFloaterWindow.cpp
     source/ui/CapsLock.cpp
+    source/ui/FileDrop.cpp
     source/ui/PatchNotesFloaterWindow.cpp
     source/ui/MutatorWindow.cpp
     source/ui/SysexMonitorWindow.cpp
@@ -216,6 +218,9 @@ juce_add_gui_app(AnimatekNME
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/data/images/app-icon.png"
     ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/data/images/app-icon.png"
     VERSION "${PROJECT_VERSION}"
+    # Lets Finder offer NME for patches and slot sets (Open With, a drop on the Dock icon);
+    # they arrive through NmeApplication::anotherInstanceStarted.
+    DOCUMENT_EXTENSIONS pch nmset
     PLIST_TO_MERGE
         "<plist><dict><key>LSMinimumSystemVersion</key><string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string></dict></plist>"
 )

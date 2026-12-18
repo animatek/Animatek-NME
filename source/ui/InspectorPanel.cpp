@@ -1393,6 +1393,11 @@ private:
                 continue;
             if (pd->maxValue <= pd->minValue)
                 continue;
+            // A frame's variant fills the frame's parameter count with placeholders G1-Mods
+            // names "unused N" (make_nme_data.py): kept in the data and the dumps, not a knob
+            if (m->getDescriptor() != nullptr && m->getDescriptor()->frame >= 0
+                && pd->name.startsWith("unused"))
+                continue;
 
             ParamRow row;
             row.param = &p;
@@ -1931,40 +1936,98 @@ void InspectorPanel::paint(juce::Graphics& g)
 
         g.setColour(theme.textMuted);
         g.setFont(AppTheme::uiFont(11.0f).withStyle("Bold"));
+        const int headingH = moduleHeadingHeight();
         g.drawText("MODULE", margin + 2, moduleTopY, w / 2, moduleHeaderH, juce::Justification::centredLeft, false);
 
         auto* module = currentModule();
-        int y = moduleTopY + moduleHeaderH;
+        int y = moduleTopY + headingH;
         if (module == nullptr)
             return;
 
         // The module's type, as Clavia calls it and not editable, in the accent. The name is the
-        // title below, and says itself once. A long type narrows to fit before it is cut.
-        g.setColour(theme.accentActive);
-        g.setFont(AppTheme::uiFont(11.0f).withStyle("Bold"));
-        g.drawFittedText(titleLabel.getText(), margin + 70, moduleTopY, w - margin * 2 - 70, moduleHeaderH,
-                         juce::Justification::centredRight, 1, 0.7f);
+        // title below, and says itself once. A long type wraps onto a second line, never cut.
+        {
+            const int typeW = w - margin * 2 - 70;
+            auto layout = wrapped(titleLabel.getText(), AppTheme::uiFont(11.0f).withStyle("Bold"),
+                                  theme.accentActive, juce::Justification::right, typeW);
+            const float top = static_cast<float>(moduleTopY) + (static_cast<float>(headingH) - layout.getHeight()) * 0.5f;
+            layout.draw(g, { static_cast<float>(margin + 70), top, static_cast<float>(typeW), layout.getHeight() });
+        }
 
         // (the title line is the name editor, laid over this spot)
         y += moduleInfoRowH + 6;
 
-        auto fact = [&](const juce::String& label, const juce::String& value, bool monospaced)
+        for (const auto& f : moduleFacts())
         {
             g.setColour(theme.textSecondary);
             g.setFont(AppTheme::uiFont(13.0f));
-            g.drawText(label, margin + 6, y, 60, moduleInfoRowH, juce::Justification::centredLeft);
-            g.setColour(theme.textPrimary);
-            g.setFont(monospaced ? juce::Font(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(),
-                                                                12.0f * AppTheme::uiFontScale(), juce::Font::plain))
-                                 : juce::Font(AppTheme::uiFont(13.0f)));
-            g.drawText(value, margin + 66, y, w - margin * 2 - 64, moduleInfoRowH,
-                       juce::Justification::centredRight, true);
-            y += moduleInfoRowH;
-        };
-        fact("Area", currentSection() == 1 ? "Poly" : "Common", false);
-        auto* desc = module->getDescriptor();
-        fact("DSP cost", desc != nullptr ? formatDspCost(desc->cycles) : juce::String("--"), true);
+            g.drawText(f.label, margin + 6, y, 60, moduleInfoRowH, juce::Justification::centredLeft);
+            const auto font = f.monospaced ? juce::Font(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(),
+                                                                          12.0f * AppTheme::uiFontScale(), juce::Font::plain))
+                                           : juce::Font(AppTheme::uiFont(13.0f));
+            const int valueW = w - margin * 2 - 64;
+            auto layout = wrapped(f.value, font, theme.textPrimary, juce::Justification::right, valueW);
+            // one line sits in the middle of its row, as the label does; more start at the label's line
+            const float top = f.height == moduleInfoRowH
+                ? static_cast<float>(y) + (static_cast<float>(moduleInfoRowH) - layout.getHeight()) * 0.5f
+                : static_cast<float>(y) + 6.0f;
+            layout.draw(g, { static_cast<float>(margin + 66), top, static_cast<float>(valueW), layout.getHeight() });
+            y += f.height;
+        }
     }
+}
+
+juce::TextLayout InspectorPanel::wrapped(const juce::String& text, const juce::Font& font, juce::Colour colour,
+                                         juce::Justification justification, int width) const
+{
+    juce::AttributedString s;
+    s.setJustification(justification);
+    s.setWordWrap(juce::AttributedString::byWord);
+    s.append(text, font, colour);
+    juce::TextLayout layout;
+    layout.createLayout(s, static_cast<float>(juce::jmax(1, width)));
+    return layout;
+}
+
+int InspectorPanel::moduleHeadingHeight() const
+{
+    const int typeW = getWidth() - margin * 2 - 70;
+    const auto h = wrapped(titleLabel.getText(), AppTheme::uiFont(11.0f).withStyle("Bold"),
+                           juce::Colours::black, juce::Justification::right, typeW).getHeight();
+    return juce::jmax(moduleHeaderH, static_cast<int>(std::ceil(h)) + 16);
+}
+
+std::vector<InspectorPanel::ModuleFact> InspectorPanel::moduleFacts() const
+{
+    std::vector<ModuleFact> facts;
+    auto* module = currentModule();
+    if (module == nullptr)
+        return facts;
+    auto* desc = module->getDescriptor();
+
+    const int valueW = getWidth() - margin * 2 - 64;
+    auto add = [&](const juce::String& label, const juce::String& value, bool monospaced)
+    {
+        ModuleFact f { label, value, monospaced, moduleInfoRowH };
+        const auto font = monospaced ? juce::Font(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(),
+                                                                    12.0f * AppTheme::uiFontScale(), juce::Font::plain))
+                                     : juce::Font(AppTheme::uiFont(13.0f));
+        auto layout = wrapped(value, font, juce::Colours::black, juce::Justification::right, valueW);
+        if (layout.getNumLines() > 1)
+            f.height = static_cast<int>(std::ceil(layout.getHeight())) + 12;
+        facts.push_back(std::move(f));
+    };
+
+    // Who made it and what it comes from: the G1-Mods layer says both; Clavia's own types are Clavia's
+    if (desc != nullptr)
+    {
+        if (desc->author.isNotEmpty())  add("By", desc->author, false);
+        else if (!desc->layer)          add("By", "Clavia", false);
+        if (desc->basedOn.isNotEmpty()) add("Based on", desc->basedOn, false);
+    }
+    add("Area", currentSection() == 1 ? "Poly" : "Common", false);
+    add("DSP cost", desc != nullptr ? formatDspCost(desc->cycles) : juce::String("--"), true);
+    return facts;
 }
 
 void InspectorPanel::paintOverChildren(juce::Graphics& g)
@@ -1998,11 +2061,13 @@ void InspectorPanel::resized()
     moduleShown = currentModule() != nullptr;
     if (moduleShown)
     {
-        y += moduleHeaderH;
+        y += moduleHeadingHeight();
         // The module's name is the title: the same text is what gets edited
         nameEditor.setBounds(x, y + 1, juce::jmax(0, w), moduleInfoRowH + 4);
         y += moduleInfoRowH + 6;
-        y += moduleInfoRowH * 2 + 8;             // Area, DSP cost
+        for (const auto& f : moduleFacts())      // By, Based on, Area, DSP cost
+            y += f.height;
+        y += 8;
     }
     moduleBottomY = y;
 

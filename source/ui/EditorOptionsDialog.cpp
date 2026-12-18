@@ -90,6 +90,9 @@ EditorOptions EditorOptions::load(juce::PropertiesFile* props)
     o.restoreAllWindows = props->getBoolValue ("restoreAllWindows", false);
     o.synthDisplayCaptions = props->getBoolValue ("synthDisplayCaptions", false);
     o.seqNoteNames   = props->getBoolValue  ("seqNoteNames",   false);
+    o.cableDragMode  = props->containsKey ("cableDragMode")
+                     ? juce::jlimit (0, 2, props->getIntValue ("cableDragMode", 0))
+                     : (props->getBoolValue ("cableDragOff", false) ? 2 : 0);
     o.checkCommunityThemes   = props->getBoolValue ("checkCommunityThemes", true);
     o.communityThemesChecked = props->getValue ("communityThemesChecked", "0").getLargeIntValue();
     o.communityThemesSeen    = props->getValue ("communityThemesSeen");
@@ -135,6 +138,7 @@ void EditorOptions::save(juce::PropertiesFile* props) const
     props->setValue ("restoreAllWindows", restoreAllWindows);
     props->setValue ("synthDisplayCaptions", synthDisplayCaptions);
     props->setValue ("seqNoteNames",    seqNoteNames);
+    props->setValue ("cableDragMode",   cableDragMode);
     props->setValue ("checkCommunityThemes",   checkCommunityThemes);
     props->setValue ("communityThemesChecked", juce::String (communityThemesChecked));
     props->setValue ("communityThemesSeen",    communityThemesSeen);
@@ -364,6 +368,22 @@ EditorOptionsDialog::EditorOptionsDialog(const EditorOptions& current,
     addAndMakeVisible (askSlotToggle);
     addAndMakeVisible (seqNoteNamesToggle);
 
+    // Cable drag: three ways to take a cable off a connector (CableLift::Mode)
+    cableDragSelector.addItem ("NME (default)", 1);
+    cableDragSelector.addItem ("Clavia",        2);
+    cableDragSelector.addItem ("Drag off",      3);
+    cableDragSelector.setSelectedId (juce::jlimit (0, 2, options.cableDragMode) + 1, juce::dontSendNotification);
+    cableDragSelector.setColour (juce::ComboBox::backgroundColourId, juce::Colours::transparentBlack);
+    cableDragSelector.setColour (juce::ComboBox::outlineColourId,    p().borderColor);
+    cableDragSelector.setColour (juce::ComboBox::textColourId,       p().textPrimary);
+    cableDragSelector.setColour (juce::ComboBox::arrowColourId,      p().textSecondary);
+    cableDragSelector.setTooltip ("NME: a drag starts a new cable, Ctrl/Cmd/Alt+drag moves one, a missed drop puts it back.\n"
+                                  "Clavia (as its editor, manual 3.0): a drag starts a new cable; Ctrl/Cmd/Alt+drag or a "
+                                  "double-click-hold lifts one; drop it on another connector to move it, on the empty "
+                                  "canvas to remove it; Esc puts it back.\n"
+                                  "Drag off: a plain drag lifts the cable, dropped as in Clavia; Shift+drag starts a new cable.");
+    addAndMakeVisible (cableDragSelector);
+
     // Send speed selector — synth parameter throughput (Mutator/Random)
     styleLabel (sendRateLabel);
     const auto& rates = EditorOptions::sendRates();
@@ -548,7 +568,7 @@ void EditorOptionsDialog::showPage (int newPage)
             c->setVisible (page == forPage);
     };
     only ({ &themeSelector, &uiScaleSelector, &hardwareLookToggle, &knobStyleSelector, &flatKnobsToggle, &wireframeToggle }, 0);
-    only ({ &cableCurvedThick, &cableStraightThick, &cableCurvedThin, &cableStraightThin, &cableOpacitySlider }, 1);
+    only ({ &cableCurvedThick, &cableStraightThick, &cableCurvedThin, &cableStraightThin, &cableOpacitySlider, &cableDragSelector }, 1);
     only ({ &knobHorizontal, &knobCircular, &knobVertical }, 2);
     only ({ &askSlotToggle, &animateTilingToggle, &restoreWindowsToggle, &seqNoteNamesToggle }, 3);
     only ({ &autoUploadToggle, &synthCaptionToggle, &sendRateSelector }, 4);
@@ -604,6 +624,8 @@ int EditorOptionsDialog::layoutComponents (bool apply)
         y = option (*b, y, rowS);
     y = info (1, "Opacity", "How solid the cables are. The canvas follows the slider; Cancel puts it back.", y + 10, rowD,
               cableOpacitySlider, 280, 28);
+    y = info (1, "Cable drag", "How a cable comes off a connector: NME's way, Clavia's (Ctrl/Alt or double-click-hold), "
+                               "or a plain drag. Hover for details.", y, rowD, cableDragSelector, 200, 34);
 
     y = top;       // Knobs
     for (auto* b : { &knobHorizontal, &knobCircular, &knobVertical })
@@ -765,6 +787,7 @@ void EditorOptionsDialog::applyNow()
     options.askSlotOnOpen  = askSlotToggle.getToggleState();
     options.synthDisplayCaptions = synthCaptionToggle.getToggleState();
     options.seqNoteNames   = seqNoteNamesToggle.getToggleState();
+    options.cableDragMode  = juce::jmax (0, cableDragSelector.getSelectedId() - 1);
     options.checkCommunityThemes = communityThemesToggle.getToggleState();
     options.checkNewVersion = newVersionToggle.getToggleState();
     options.sendRateIndex  = sendRateSelector.getSelectedId() - 1;

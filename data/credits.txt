@@ -43,3 +43,11 @@ LICENSE
 
   GNU General Public License v3. The source is at
   github.com/animatek/Animatek-NME
+
+
+TRADEMARKS
+
+  Product names (Clavia, Nord Modular, Make Noise, Roland, Buchla,
+  Mutable Instruments and others) are trademarks of their owners,
+  used only to say what a module is modelled after. No affiliation
+  or endorsement is implied.

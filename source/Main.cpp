@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "ui/FileDrop.h"
 #include "BinaryData.h"
 #include "ui/AppTheme.h"
 #include "ui/PatchCanvasComponent.h"
@@ -21,7 +22,7 @@ public:
         return juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_DIR", {}).isNotEmpty();
     }
 
-    void initialise(const juce::String&) override
+    void initialise(const juce::String& commandLine) override
     {
         AppLog::start("Animatek NME " + getApplicationVersion());
 
@@ -57,6 +58,38 @@ public:
         const auto savedOptions = EditorOptions::load(appProperties.getUserSettings());
         AppTheme::setPalette(ThemeRegistry::get(savedOptions.uiThemeIndex).app);
         mainWindow = std::make_unique<MainWindow>("Animatek NME - Nord Modular Editor G1", appProperties);
+
+        // Started with patch files (Windows/Linux "Open with", a launcher): open them once the
+        // window has settled. Anything that is not an existing .pch/.nmset is passed over.
+        juce::MessageManager::callAsync([this, commandLine] { openFiles(commandLine); });
+    }
+
+    // Files handed to the editor that is already running: on macOS a drop on the Dock icon,
+    // Finder's Open With and a double-click on a .pch or .nmset (JUCE turns the system's
+    // open-file events into this call); elsewhere a second start with files, which hands them
+    // over to this one before quitting.
+    void anotherInstanceStarted(const juce::String& commandLine) override
+    {
+        openFiles(commandLine);
+    }
+
+    void openFiles(const juce::String& commandLine)
+    {
+        if (mainWindow == nullptr) return;
+        if (auto* main = dynamic_cast<MainComponent*>(mainWindow->getContentComponent()))
+        {
+            // Only what looks like a patch or a set: a launch can carry other arguments
+            // (-psn_..., a debugger's), which are not files the user asked to open.
+            juce::StringArray paths;
+            for (const auto& p : FileDrop::pathsFromCommandLine(commandLine))
+                if (FileDrop::kindOf(p) != FileDrop::Kind::Other)
+                    paths.add(p);
+            if (!paths.isEmpty())
+            {
+                main->openFiles(paths);
+                mainWindow->toFront(true);
+            }
+        }
     }
 
     void shutdown() override

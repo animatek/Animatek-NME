@@ -73,6 +73,9 @@ In **Help → Keyboard Shortcuts...**, click a key and press the new combination
 | `C` | Show or hide all cables at once. In the header, press on one cable colour and swipe over the others to set them all the same way |
 | Middle-drag | Pan the canvas |
 | `Ctrl`-drag a connector | Re-route: lift the cable off that end and drop it on another connector (`Cmd` or `Alt` also work). One undo step |
+| Double-click-hold a connector, then drag | With **Editor Options > Cables > Cable drag** set to **Clavia**: lift its cable, like `Ctrl`-drag. In Clavia and Drag off, a drop on the empty canvas removes the cable and `Esc` puts it back. One undo step |
+| Drag a connector | With **Cable drag** set to **Drag off**: lift its cable (default NME and Clavia: start a new cable) |
+| `Shift`-drag a connector | With **Cable drag** set to **Drag off**: start a new cable from a connector that already has one |
 
 ## Slots
 

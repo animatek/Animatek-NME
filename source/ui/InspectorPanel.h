@@ -105,6 +105,16 @@ private:
     juce::Viewport morphViewport;
     std::unique_ptr<AssignmentsListComponent> assignmentsList;
 
+    // The Module block's lines below the name: label, value, and the height the value takes when
+    // it wraps (By and Based on, for a G1-Mods module, then Area and DSP cost). paint() draws them
+    // and resized() makes room for them, from this one list.
+    struct ModuleFact { juce::String label, value; bool monospaced = false; int height = 0; };
+    std::vector<ModuleFact> moduleFacts() const;
+    // The heading's height: the module's type wraps onto more lines rather than being cut
+    int moduleHeadingHeight() const;
+    juce::TextLayout wrapped(const juce::String& text, const juce::Font& font, juce::Colour colour,
+                             juce::Justification justification, int width) const;
+
     static constexpr int margin = 8;
     static constexpr int rowH   = 24;
     static constexpr int moduleHeaderH = 32;   // the "MODULE" heading
