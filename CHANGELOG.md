@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **ChainVCA** (2026-12-17, zombieFredrik con Claude; propuesta): la capa de G1-Mods (`data/mods-modules.xml`,
+  `data/mods-theme.xml`) tiene el nuevo módulo ChainVCA (frame8 46, categoría Mixer), un VCA como eslabón de una
+  cadena de mezcladores. Generada con `tools/make_nme_data.py --layer` de G1-Mods (rama `chainvca`). Comprobado:
+  check_nme_data de G1-Mods contra esta capa.
 - **Lorenz con Rst** (2026-12-17, zombieFredrik con Claude; propuesta): la capa de G1-Mods (`data/mods-modules.xml`,
   `data/mods-theme.xml`) tiene la nueva entrada lógica Rst del Lorenz (entrada 1), generada con
   `tools/make_nme_data.py --layer` de G1-Mods (rama `lorenz-reset`). Comprobado: check_nme_data de G1-Mods contra
