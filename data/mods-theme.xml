@@ -2891,4 +2891,35 @@
 			<connector component-id="c5" alt="out" />
 		</connector>
 	</module>
+	<module component-id="m109046" width="255" height="45">
+		<name>ChainVCA</name>
+		<connector x="4" y="27" size="13" class="cAUDIO">
+			<connector component-id="c1" alt="in" />
+		</connector>
+		<label x="19" y="29">In</label>
+		<connector x="40" y="27" size="13" class="cCONTROL">
+			<connector component-id="c2" alt="cv" />
+		</connector>
+		<label x="55" y="29">CV</label>
+		<label x="80" y="4">Offset</label>
+		<knob x="82" y="16" size="21">
+			<parameter component-id="p1" alt="offset" />
+		</knob>
+		<label x="112" y="4">CV amt</label>
+		<knob x="116" y="16" size="21">
+			<parameter component-id="p2" alt="cv amount" />
+		</knob>
+		<label x="150" y="4">Slew</label>
+		<knob x="150" y="16" size="21">
+			<parameter component-id="p3" alt="slew" />
+		</knob>
+		<connector x="190" y="27" size="13" class="cAUDIO">
+			<connector component-id="c3" alt="chain" />
+		</connector>
+		<label x="184" y="14">Chain</label>
+		<connector x="236" y="27" size="13" class="cAUDIO">
+			<connector component-id="c4" alt="out" />
+		</connector>
+		<label x="232" y="14">Out</label>
+	</module>
 </modules>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **ChainVCA** (2026-12-17, zombieFredrik con Claude; propuesta): la capa de G1-Mods (`data/mods-modules.xml`,
+  `data/mods-theme.xml`) tiene el nuevo módulo ChainVCA (frame8 46, categoría Mixer), un VCA como eslabón de una
+  cadena de mezcladores. Generada con `tools/make_nme_data.py --layer` de G1-Mods (rama `chainvca`). Comprobado:
+  check_nme_data de G1-Mods contra esta capa.
 - **Abrir patches soltándolos en la ventana** (2026-12-16, zombieFredrik con Claude; propuesta, pedido por un beta
   tester): arrastrar archivos `.pch` (o `.PCH`) a la ventana los abre por el mismo camino que File > Open
   (`openPatchFileWithChooser`): con el selector de slot, uno por patch y en orden, cada selector cuando se ha
