@@ -2091,6 +2091,7 @@
     <image type="icon16x16" src="img/icons/16x16/module-id-24.png" width="16" height="16" />
     <image type="icon32x32" src="img/icons/32x32/module-id-24.png" width="32" height="32" />
     <connector component-id="c1" index="0" name="in" type="input" signal="audio" />
+    <connector component-id="c5" index="1" name="rst" type="input" signal="logic" />
     <connector component-id="c2" index="0" name="x" type="output" signal="audio" />
     <connector component-id="c3" index="1" name="y" type="output" signal="audio" />
     <connector component-id="c4" index="2" name="z" type="output" signal="audio" />
@@ -2113,7 +2114,7 @@
     <parameter component-id="m3" index="2" name="morph:sigma" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <parameter component-id="m4" index="3" name="morph:level" class="morph" role="morph"  minValue="-127" maxValue="127"/>
     <!-- custom attributes -->
-    <attribute name="cycles" type="double" value="10.2" />
+    <attribute name="cycles" type="double" value="12.8" />
     <attribute name="x-mem" type="double" value="0.1" />
     <attribute name="y-mem" type="double" value="0.0" />
     <attribute name="prog-mem" type="double" value="0.5" />
@@ -2453,6 +2454,42 @@
     <attribute name="background" value="#c9b8d9" />
     <attribute name="author" type="string" value="zombieFredrik" />
     <attribute name="based_on" type="string" value="Make Noise DPO (Strike)" />
+  </module>
+  <module component-id="m109046" index="109046" frame="109" subtype="46" name="ChainVCA" fullname="Chain VCA (G1-Mods)" category="Mixer (mods)">
+    <image type="screenshot" src="img/modules/module-74.png" width="256" height="62" />
+    <image type="icon16x16" src="img/icons/16x16/module-id-74.png" width="16" height="16" />
+    <image type="icon32x32" src="img/icons/32x32/module-id-74.png" width="32" height="32" />
+    <connector component-id="c1" index="0" name="in" type="input" signal="audio" />
+    <connector component-id="c2" index="1" name="cv" type="input" signal="control" />
+    <connector component-id="c3" index="2" name="chain" type="input" signal="audio" />
+    <connector component-id="c4" index="0" name="out" type="output" signal="audio" />
+    <!-- custom parameter(s) -->
+    <parameter component-id="pc1" index="0" name="subtype" class="custom" role="ui" defaultValue="46" minValue="46" maxValue="46">
+      <attribute name="custom" type="boolean" value="yes" />
+    </parameter>
+    <!-- parameter(s) -->
+    <parameter component-id="p1" index="0" name="offset" class="parameter" defaultValue="0" extension="m1" />
+    <parameter component-id="p2" index="1" name="cv amount" class="parameter" defaultValue="127" extension="m2" />
+    <parameter component-id="p3" index="2" name="slew" class="parameter" defaultValue="40" extension="m3" />
+    <parameter component-id="p4" index="3" name="unused 4" class="parameter" defaultValue="0" />
+    <parameter component-id="p5" index="4" name="unused 5" class="parameter" defaultValue="0" />
+    <parameter component-id="p6" index="5" name="unused 6" class="parameter" defaultValue="0" />
+    <parameter component-id="p7" index="6" name="unused 7" class="parameter" defaultValue="0" />
+    <parameter component-id="p8" index="7" name="unused 8" class="parameter" defaultValue="0" />
+    <parameter component-id="m1" index="0" name="morph:offset" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m2" index="1" name="morph:cv amount" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <parameter component-id="m3" index="2" name="morph:slew" class="morph" role="morph"  minValue="-127" maxValue="127" />
+    <!-- custom attributes -->
+    <attribute name="cycles" type="double" value="2.2" />
+    <attribute name="x-mem" type="double" value="0.1" />
+    <attribute name="y-mem" type="double" value="0.0" />
+    <attribute name="prog-mem" type="double" value="0.5" />
+    <attribute name="dyn-mem" type="double" value="0.2" />
+    <attribute name="zero-page" type="double" value="0.875" />
+    <attribute name="height" type="integer" value="3" />
+    <attribute name="background" value="#c9b8d9" />
+    <attribute name="author" type="string" value="zombieFredrik" />
+    <attribute name="based_on" type="string" value="A wish in the Nord Modular Facebook group (2026-12-17): a sequential switch matrix (like WMD's SSM), a VCA matrix, a matrix mixer" />
   </module>
 </body>
 </ModuleDescriptions>
