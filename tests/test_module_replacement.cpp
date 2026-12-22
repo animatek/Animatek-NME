@@ -1,6 +1,7 @@
 #include <doctest.h>
 #include "model/ModuleReplacement.h"
 #include "undo/PatchActions.h"
+#include <algorithm>
 
 // Replacing a module for another of its family keeps what can be carried over
 // without guessing: cables by connector name (or where only one choice exists),
@@ -212,4 +213,89 @@ TEST_CASE("a module the user named keeps its name through a replacement")
     undo.beginNewTransaction("replace");
     REQUIRE(undo.perform(new ReplaceModuleAction(ctx, 1, osc, type("OscB").index)));
     CHECK(patch.getPolyVoiceArea().getModuleByIndex(index)->getTitle() == "Bass");
+}
+
+// G1-Mods' modules sit in "<family> (mods)" and their index is past 1000 when they share a frame type.
+static ModuleDescriptions withMods(bool shown)
+{
+    ModuleDescriptions descs;
+    REQUIRE(descs.loadFromFile(juce::File(NME_TEST_DATA_DIR).getChildFile("modules.xml")));
+    REQUIRE(descs.addFromXmlString(
+        juce::File(NME_TEST_DATA_DIR).getChildFile("mods-modules.xml").loadFileAsString()));
+    descs.setModsShown(shown);
+    return descs;
+}
+
+TEST_CASE("a family's G1-Mods modules are offered with Clavia's, after them, and only while they are shown")
+{
+    for (const bool shown : { true, false })
+    {
+        const auto descs = withMods(shown);
+        const auto* oscA = descs.getModuleByName("OscA");
+        REQUIRE(oscA != nullptr);
+        bool sawMods = false;
+        for (auto* d : ModuleReplacement::candidates(descs, *oscA))
+        {
+            const bool isMods = ModuleDescriptions::isModsCategory(d->category);
+            CHECK(ModuleDescriptions::familyOf(d->category) == "Oscillator");
+            CHECK_FALSE((sawMods && !isMods));      // no Clavia module after the first G1-Mods one
+            sawMods = sawMods || isMods;
+        }
+        CHECK(sawMods == shown);
+    }
+
+    // and from a G1-Mods module back to Clavia's
+    const auto descs = withMods(true);
+    for (const auto& d : descs.getAllModules())
+        if (d.category == ModuleDescriptions::modsCategoryFor("Oscillator") && d.instantiable)
+        {
+            const auto list = ModuleReplacement::candidates(descs, d);
+            CHECK(std::any_of(list.begin(), list.end(), [](auto* c) { return c->name == "OscA"; }));
+        }
+}
+
+TEST_CASE("Clavia's module becomes a G1-Mods frame's variant, with its subtype, and comes back")
+{
+    const auto descs = withMods(true);
+    const auto* oscA = descs.getModuleByName("OscA");
+    const auto* output = descs.getModuleByName("2Output");
+    REQUIRE(oscA != nullptr);
+    REQUIRE(output != nullptr);
+
+    int tried = 0;
+    for (auto* target : ModuleReplacement::candidates(descs, *oscA))
+    {
+        if (target->subtype < 0 || target->index < 1000)
+            continue;
+        ++tried;
+        CAPTURE(target->name);
+        Patch patch;
+        auto* osc = patch.createModule(1, oscA->index, 0, 0, "OscA", descs);
+        auto* out = patch.createModule(1, output->index, 1, 0, "2Output", descs);
+        REQUIRE(osc != nullptr);
+        REQUIRE(out != nullptr);
+        const int index = osc->getContainerIndex();
+        auto& area = patch.getPolyVoiceArea();
+        area.addConnection(osc->getConnector(ref(*oscA, "out", true).index, true),
+                           out->getConnector(ref(*output, "out left", false).index, false));
+
+        ConnectionManager connection;
+        std::unique_ptr<PatchSynchronizer> sync;
+        UndoContext ctx { patch, connection, sync, descs, [] {}, [] {}, nullptr, nullptr, nullptr, 0 };
+        juce::UndoManager undo;
+        undo.beginNewTransaction("replace");
+        REQUIRE(undo.perform(new ReplaceModuleAction(ctx, 1, osc, target->index)));
+
+        auto* replaced = area.getModuleByIndex(index);
+        REQUIRE(replaced != nullptr);
+        CHECK(replaced->getDescriptor()->index == target->index);
+        for (auto& p : replaced->getParameters())
+            if (p.getDescriptor()->paramClass == "custom" && p.getDescriptor()->index == 0)
+                CHECK(p.getValue() == target->subtype);
+
+        REQUIRE(undo.undo());
+        CHECK(area.getModuleByIndex(index)->getDescriptor()->name == "OscA");
+        CHECK(area.getConnections().size() == 1);
+    }
+    CHECK(tried > 0);
 }

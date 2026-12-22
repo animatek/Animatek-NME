@@ -40,7 +40,9 @@ con la siguiente subida completa.
 
 Para probar un FilterD donde tienes un FilterE, haz clic derecho en el módulo y
 abre **Replace with**. Salen los módulos de su misma familia, cada uno con su
-consumo de DSP y, si es el caso, cuántos cables perdería. El nuevo ocupa el
+consumo de DSP y, si es el caso, cuántos cables perdería. En un sinte con
+G1-Mods, los módulos de G1-Mods de esa familia salen debajo de una línea, y uno
+de ellos se puede cambiar igual por uno de Clavia. El nuevo ocupa el
 sitio del viejo en un solo paso deshacible (`Ctrl+Z` devuelve el anterior tal
 como estaba).
 

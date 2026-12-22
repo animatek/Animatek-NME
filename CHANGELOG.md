@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Replace with: también los módulos de G1-Mods** (2026-12-22, zombieFredrik con Claude; propuesta): elegir un módulo
+  de G1-Mods con índice mayor que 1023 (los que comparten frame, p. ej. 116005) en *Replace with* no hacía nada, porque
+  el menú solo aceptaba 1024 ids. Y la familia era la categoría exacta, así que un OscA no ofrecía los osciladores de
+  "Oscillator (mods)" ni al revés. Ahora "<familia> (mods)" cuenta como la misma familia: primero los de Clavia y,
+  debajo de una línea, los de G1-Mods, solo mientras se muestran. Igual en `replace_module` del MCP. El lienzo también
+  comprueba que el sinte admite el módulo, como al añadirlo. Tests nuevos en `tests/test_module_replacement.cpp`.
 - **ChainVCA** (2026-12-17, zombieFredrik con Claude; propuesta): la capa de G1-Mods (`data/mods-modules.xml`,
   `data/mods-theme.xml`) tiene el nuevo módulo ChainVCA (frame8 46, categoría Mixer), un VCA como eslabón de una
   cadena de mezcladores. Generada con `tools/make_nme_data.py --layer` de G1-Mods (rama `chainvca`). Comprobado:
