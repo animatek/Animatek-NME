@@ -1098,7 +1098,7 @@ juce::var McpRequestHandler::replaceModule(const juce::var& params)
         throw McpError{ "invalid_param", "The module is already a " + current->name };
     if (!descriptor->instantiable)
         throw McpError{ "not_instantiable", descriptor->name + " cannot be instantiated" };
-    if (descriptor->category != current->category)
+    if (!ModuleReplacement::sameFamily(*descriptor, *current))
     {
         juce::StringArray family;
         for (auto* d : ModuleReplacement::candidates(owner_.getModuleDescriptions(), *current))

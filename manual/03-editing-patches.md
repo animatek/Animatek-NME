@@ -56,7 +56,9 @@ the patch to a bank right afterwards keeps the names you gave.
 
 To try a FilterD where a FilterE is, right-click the module and open
 **Replace with**. It lists the module's own family, each entry with its DSP
-share and, when it applies, how many cables it would drop. The new module takes
+share and, when it applies, how many cables it would drop. On a synth with
+G1-Mods the family's G1-Mods modules follow under a line, and a G1-Mods module
+can be replaced by one of Clavia's the same way. The new module takes
 the old one's place in a single undoable step (`Ctrl+Z` brings the old one back
 exactly as it was).
 

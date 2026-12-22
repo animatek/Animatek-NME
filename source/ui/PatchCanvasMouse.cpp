@@ -1468,8 +1468,16 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                                 used.push_back({ c.getDescriptor()->index, c.getDescriptor()->isOutput });
 
                     juce::PopupMenu replaceMenu;
+                    bool inMods = false;
                     for (auto* candidate : ModuleReplacement::candidates(*moduleDescs, *modPtr->getDescriptor()))
                     {
+                        // Clavia's come first, then G1-Mods' under a line.
+                        if (!inMods && ModuleDescriptions::isModsCategory(candidate->category))
+                        {
+                            inMods = true;
+                            if (replaceMenu.getNumItems() > 0)
+                                replaceMenu.addSeparator();
+                        }
                         const auto plan = ModuleReplacement::plan(*modPtr->getDescriptor(), *candidate, used);
                         int droppedCables = 0;
                         for (auto& conn : area.container->getConnections())
@@ -1671,7 +1679,9 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                             }
                             repaint();
                         }
-                        else if (result >= kReplaceMenuBase && result < kReplaceMenuBase + 1024)
+                        // No upper bound: a G1-Mods module's index is its frame type * 1000 + its
+                        // subtype (116005), and nothing in this menu has a higher id.
+                        else if (result >= kReplaceMenuBase)
                         {
                             if (undoManager)
                                 undoManager->beginNewTransaction("Replace Module");

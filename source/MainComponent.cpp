@@ -5291,6 +5291,7 @@ void MainComponent::wireSlotView(int slot) {
     if (!patch() || !ctx() || !module) return;
     const auto* newDesc = moduleDescs.getModuleByIndex(newTypeId);
     if (newDesc == nullptr) return;
+    if (!slotTakesTypes(slot, {newTypeId})) return;
     const juce::String oldName = module->getDescriptor()->name;
     prepareSlotModuleDeletion(slot);
 

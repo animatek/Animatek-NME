@@ -136,6 +136,11 @@ Plan plan (const ModuleDescriptor& from, const ModuleDescriptor& to,
     return result;
 }
 
+bool sameFamily (const ModuleDescriptor& a, const ModuleDescriptor& b)
+{
+    return ModuleDescriptions::familyOf (a.category) == ModuleDescriptions::familyOf (b.category);
+}
+
 std::vector<const ModuleDescriptor*> candidates (const ModuleDescriptions& descs,
                                                  const ModuleDescriptor& current)
 {
@@ -144,11 +149,15 @@ std::vector<const ModuleDescriptor*> candidates (const ModuleDescriptions& descs
         return result;
 
     for (auto& d : descs.getAllModules())
-        if (d.index != current.index && d.instantiable && d.category == current.category)
+        if (d.index != current.index && d.instantiable && sameFamily (d, current) && descs.isOffered (d))
             result.push_back (&d);
 
     std::sort (result.begin(), result.end(), [] (const ModuleDescriptor* a, const ModuleDescriptor* b)
     {
+        const bool modsA = ModuleDescriptions::isModsCategory (a->category);
+        const bool modsB = ModuleDescriptions::isModsCategory (b->category);
+        if (modsA != modsB)
+            return modsB;
         return a->fullname.compareNatural (b->fullname) < 0;
     });
     return result;

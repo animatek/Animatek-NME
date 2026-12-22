@@ -28,6 +28,11 @@ public:
     // family, so they never mix with Clavia's and are easy to find while testing.
     static juce::String modsCategoryFor(const juce::String& category) { return category + " (mods)"; }
     static bool isModsCategory(const juce::String& category) { return category.endsWith(" (mods)"); }
+    // The family either kind belongs to: "Audio" for both "Audio" and "Audio (mods)".
+    static juce::String familyOf(const juce::String& category)
+    {
+        return isModsCategory(category) ? category.dropLastCharacters(juce::String(" (mods)").length()) : category;
+    }
 
     // They are only offered (categories, menus, the MCP's list) while the user has asked for
     // them: off, NME offers exactly Clavia's modules. A patch with one still opens either way.

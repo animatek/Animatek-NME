@@ -58,8 +58,14 @@ namespace ModuleReplacement
     Plan plan (const ModuleDescriptor& from, const ModuleDescriptor& to,
                const std::vector<ConnectorRef>& used);
 
-    // The modules `current` can be replaced by: its own family (the descriptor's
-    // category), instantiable, not itself, sorted by full name.
+    // One family: the same category, a modified OS's "<family> (mods)" counted
+    // with the family it extends, so a FilterE and a G1-Mods filter can stand in
+    // for each other.
+    bool sameFamily (const ModuleDescriptor& a, const ModuleDescriptor& b);
+
+    // The modules `current` can be replaced by: its own family, instantiable,
+    // offered (G1-Mods' only while they are shown), not itself. Clavia's first,
+    // then G1-Mods', each sorted by full name.
     std::vector<const ModuleDescriptor*> candidates (const ModuleDescriptions& descs,
                                                      const ModuleDescriptor& current);
 }
