@@ -1,4 +1,6 @@
 #include "PchFileIO.h"
+#include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <utility>
 
@@ -338,6 +340,15 @@ juce::String PchFileIO::patchTextFromBytes(const juce::MemoryBlock& bytes)
         const size_t length = (forkLength > 0 && forkLength <= available) ? forkLength : available;
         return juce::String::createStringFromData(b + kMacBinaryHeader, (int) length);
     }
+
+    // Others have something on the same line as the first tag: the AppleSingle header
+    // a later Mac wrote, or a piece of the web page or mail the patch was copied from.
+    static constexpr char kFirstTag[] = "[header]";
+    const auto* end = b + size;
+    const auto* tag = std::search(b, end, kFirstTag, kFirstTag + sizeof(kFirstTag) - 1,
+        [](juce::uint8 x, char y) { return std::tolower(x) == y; });
+    if (tag != end && tag != b && tag[-1] != '\n' && tag[-1] != '\r')
+        return juce::String::createStringFromData(tag, (int) (end - tag));
 
     return juce::String::createStringFromData(b, (int) size);
 }

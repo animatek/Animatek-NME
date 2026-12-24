@@ -34,3 +34,25 @@ TEST_CASE("A MacBinary header is taken off the text of a patch")
     juce::MemoryBlock plain(body.toRawUTF8(), (size_t) body.getNumBytesAsUTF8());
     CHECK(PchFileIO::patchTextFromBytes(plain) == body);
 }
+
+TEST_CASE("What sits in front of the first tag, on its line, is left out")
+{
+    const juce::String body = "[Header]\r\nVersion=Nord Modular patch 3.0\r\n[/Header]\r\n";
+    const auto wrapped = [&](const void* front, size_t size)
+    {
+        juce::MemoryBlock block(front, size);
+        block.append(body.toRawUTF8(), (size_t) body.getNumBytesAsUTF8());
+        return PchFileIO::patchTextFromBytes(block);
+    };
+
+    // AppleSingle, as a later Mac saved the same files: zeros and all.
+    const char appleSingle[] = "\0\x05\x16\0\0\x02\0\0\0\0\0\0\0\0\0\0AG_Supersqr02.pchPCH NORD\x01\0\0\0\x05%";
+    CHECK(wrapped(appleSingle, sizeof(appleSingle) - 1) == body);
+
+    const juce::String mail = "<div class=\"moz-text-flowed\">";
+    CHECK(wrapped(mail.toRawUTF8(), (size_t) mail.length()) == body);
+    CHECK(wrapped("\xef\xbb\xbf", 3) == body);
+
+    // On a line of its own it is not touched: the reader looks for the tag.
+    CHECK(wrapped("Hello\r\n", 7) == "Hello\r\n" + body);
+}
