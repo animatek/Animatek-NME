@@ -2,7 +2,7 @@
 #include "../format/ValueFormatters.h"
 #include "../protocol/KnobAssignmentMessage.h"
 #include "BinaryData.h"
-#include "SkeuoDraw.h"
+#include "KnobDraw.h"
 #include "ShortcutTable.h"
 #include "PartialArrows.h"
 #include <cmath>
@@ -10,12 +10,6 @@
 
 // PatchCanvas: everything that draws. Split out of PatchCanvasComponent.cpp,
 // which had grown past nine thousand lines; this is the same code, moved.
-
-static juce::Colour contrastingInk(juce::Colour background)
-{
-    return background.getPerceivedBrightness() > 0.5f
-        ? juce::Colours::black : juce::Colours::white;
-}
 
 // A sequencer's per-step value controls, as opposed to its step count, its loop
 // setting and its transport buttons. Both Rnd and Clr act on exactly these, so
@@ -1138,156 +1132,32 @@ void PatchCanvas::paintKnobs(juce::Graphics& g, const Module& m, juce::Rectangle
         float sz = static_cast<float>(tk.size);
 
         auto* param = findParameter(m, tk.componentId);
-        int morphGroup = (param != nullptr) ? param->getMorphGroup() : -1;
-        bool hasMorph = (morphGroup >= 0 && morphGroup < 4);
-        juce::Colour baseColor = hasMorph ? activeScheme_.morphColor[morphGroup] : activeScheme_.knobBase;
-
-        // Compute knob geometry first — needed for both wedge and grip
-        float normalized = 0.5f;
+        KnobDraw knob;
+        knob.zoom = zoomLevel;
+        if (activeScheme_.wireframe)
+            knob.wireInk = wireframeInk(m);
         if (param != nullptr)
         {
             auto* pd = param->getDescriptor();
             int paramRange = pd->maxValue - pd->minValue;
             if (paramRange > 0)
-                normalized = static_cast<float>(param->getValue() - pd->minValue) / static_cast<float>(paramRange);
-        }
-
-        // Knob center — always at the XML-defined centre regardless of render scale
-        float centerX = cx + sz * 0.5f;
-        float centerY = cy + sz * 0.5f;
-
-        // Render the knob slightly smaller than the XML size so it looks
-        // proportional on screen (original Nomad knobs are compact).
-        float renderScale = (sz >= 26.0f) ? 0.82f : 0.78f;
-        float rSz    = sz * renderScale;
-        float radius  = rSz * 0.5f;
-        float rcx    = centerX - radius;
-        float rcy    = centerY - radius;
-
-        // Knob angle: 270° range from 7 o'clock (-135°) to 5 o'clock (+135°)
-        const float kRangedeg = 270.0f;
-        const float kStartDeg = -135.0f;
-        float knobAngleDeg = kStartDeg + normalized * kRangedeg;
-        float knobAngle    = knobAngleDeg * juce::MathConstants<float>::pi / 180.0f;
-
-        // Background circle — morph group color if assigned, grey otherwise.
-        // Wireframe: no fill — the ring (drawn below in baseColor) carries the
-        // morph-group color so assignments stay readable.
-        const bool skeuoOn = activeScheme_.skeuomorphic && !activeScheme_.wireframe;
-        const bool flatKnob = activeScheme_.flatKnobs && !skeuoOn && !activeScheme_.wireframe;
-        if (flatKnob)
-        {
+                knob.value = static_cast<float>(param->getValue() - pd->minValue) / static_cast<float>(paramRange);
             // From the zero of a signed reading, the middle of a centred one,
             // else the minimum; a polarity switch on the module decides (#123).
-            const float origin = param != nullptr && param->getDescriptor() != nullptr
-                ? ValueFormatters::arcOrigin(*param->getDescriptor(), &m)
-                : 0.0f;
-            const auto flatCol = skeuo::flatKnobColours(activeScheme_.knobBase, activeScheme_.knobBorder,
-                                                        activeScheme_.knobGrip, activeScheme_.moduleText,
-                                                        activeScheme_.gridBackground, activeScheme_.knobArc);
-            skeuo::drawFlatKnob(g, centerX, centerY, radius, normalized, origin, hasMorph, baseColor, flatCol);
-        }
-        else if (skeuoOn)
-        {
-            // The cap keeps the theme's knob colour; the morph group colours
-            // the collar round it, so assignments stay as readable as before.
-            skeuo::drawKnobBody(g, centerX, centerY, radius,
-                                activeScheme_.knobStyle, radius * zoomLevel,
-                                activeScheme_.knobBase, hasMorph, baseColor);
-        }
-        else if (!activeScheme_.wireframe)
-        {
-            g.setColour(baseColor);
-            g.fillEllipse(rcx, rcy, rSz, rSz);
+            if (activeScheme_.flatKnobs)
+                knob.origin = ValueFormatters::arcOrigin(*pd, &m);
+            knob.morphGroup = param->getMorphGroup();
+            knob.morphRange = static_cast<float>(param->getMorphRange()) / 127.0f;   // -127..127
         }
 
-        // Morph wedge: starts at the knob's current position, sweeps by morphRange
-        if (hasMorph && param != nullptr)
-        {
-            int morphRangeVal = param->getMorphRange();  // -127..127
-            float sweepRad = (static_cast<float>(morphRangeVal) / 127.0f)
-                             * kRangedeg * juce::MathConstants<float>::pi / 180.0f;
-
-            if (std::abs(sweepRad) > 0.005f)
-            {
-                float fromAngle = (sweepRad >= 0.0f) ? knobAngle : knobAngle + sweepRad;
-                float toAngle   = (sweepRad >= 0.0f) ? knobAngle + sweepRad : knobAngle;
-
-                // Knurled knobs have a smaller top, so the sweep stays on it.
-                float r = radius * (flatKnob ? 0.78f : (skeuoOn && activeScheme_.knobStyle > 0) ? 0.66f : 0.82f);
-                juce::Path wedge;
-                wedge.addPieSegment(centerX - r, centerY - r, r * 2.0f, r * 2.0f,
-                                    fromAngle, toAngle, 0.0f);
-                // Over a shaded cap the flat version's dark wedge would hide the
-                // dome, so the skeuomorphic one is a translucent morph colour.
-                g.setColour(skeuoOn ? baseColor.withAlpha(0.65f) : baseColor.darker(0.55f));
-                g.fillPath(wedge);
-            }
-        }
-
-        // Outline — in wireframe a morph knob keeps its group hue, but a plain
-        // knob uses the dark module ink (knobBase would vanish on a light-grey
-        // canvas like Nord Classic); non-wireframe keeps the normal knob border.
-        if (!skeuoOn && !flatKnob)
-        {
-            g.setColour(activeScheme_.wireframe ? (hasMorph ? baseColor : wireframeInk(m))
-                                                : (hasMorph ? baseColor.darker(0.4f) : activeScheme_.knobBorder));
-            g.drawEllipse(rcx, rcy, rSz, rSz, 1.0f);
-        }
-
-        // Travel-limit tick marks at -135° (7 o'clock) and +135° (5 o'clock)
-        // Drawn OUTSIDE the knob circle, on the module background
-        {
-            const float pi = juce::MathConstants<float>::pi;
-            const float tickInner = radius * 1.08f;
-            const float tickOuter = radius * 1.45f;
-            const float limitAngles[2] = { -135.0f * pi / 180.0f, 135.0f * pi / 180.0f };
-            g.setColour(activeScheme_.knobTickMark);
-            for (float a : limitAngles)
-            {
-                float sa = std::sin(a), ca = std::cos(a);
-                g.drawLine(centerX + sa * tickInner, centerY - ca * tickInner,
-                           centerX + sa * tickOuter, centerY - ca * tickOuter, 1.5f);
-            }
-        }
-
-        // Grip line — drawn on top of everything so it's always visible
-        float innerR = radius * 0.3f;
-        float outerR = radius * 0.85f;
-        float sinA   = std::sin(knobAngle);
-        float cosA   = std::cos(knobAngle);
-
-        // Grip indicator: knobGrip is a dark fill detail that disappears on an
-        // unfilled wireframe knob, so use the bright module text colour there.
-        if (flatKnob)
-        {
-            // drawFlatKnob already drew its pointer.
-        }
-        else if (skeuoOn && activeScheme_.knobStyle > 0)
-        {
-            skeuo::drawKnurledPointer(g, centerX, centerY, radius, knobAngle, activeScheme_.knobStyle,
-                                      activeScheme_.knobBase, activeScheme_.knobGrip);
-        }
-        else if (skeuoOn)
-        {
-            // Pointer on a shaded cap: ink chosen against the cap, over a soft
-            // shadow so it still reads on the bright side of the dome.
-            const auto ink = contrastingInk(activeScheme_.knobBase);
-            g.setColour(juce::Colours::black.withAlpha(0.25f));
-            g.drawLine(centerX + sinA * innerR + 0.6f, centerY - cosA * innerR + 0.8f,
-                       centerX + sinA * outerR + 0.6f, centerY - cosA * outerR + 0.8f, 2.0f);
-            g.setColour(ink);
-            g.drawLine(centerX + sinA * innerR, centerY - cosA * innerR,
-                       centerX + sinA * outerR, centerY - cosA * outerR, 1.8f);
-        }
-        else
-        {
-            g.setColour(activeScheme_.wireframe ? wireframeInk(m)
-                                                : hasMorph ? contrastingInk(baseColor)
-                                                           : activeScheme_.knobGrip);
-            g.drawLine(centerX + sinA * innerR, centerY - cosA * innerR,
-                       centerX + sinA * outerR, centerY - cosA * outerR, 1.5f);
-        }
+        // Rendered slightly smaller than the XML size so it looks proportional on
+        // screen (original Nomad knobs are compact), on the XML's own centre.
+        float renderScale = (sz >= 26.0f) ? 0.82f : 0.78f;
+        float rSz    = sz * renderScale;
+        float radius = rSz * 0.5f;
+        float rcx    = cx + sz * 0.5f - radius;
+        float rcy    = cy + sz * 0.5f - radius;
+        knob.draw(g, cx + sz * 0.5f, cy + sz * 0.5f, radius, activeScheme_);
 
         // Lock indicator — small padlock icon at bottom-right of knob
         if (param != nullptr && param->isLocked())

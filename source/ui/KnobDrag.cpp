@@ -8,6 +8,20 @@ namespace
 {
     Mode currentMode = Mode::Horizontal;
 
+    std::function<juce::Point<float>()> remotePointer;   // see setPointer()
+
+    juce::Point<float> pointerOf (const juce::MouseEvent& e)
+    {
+        return remotePointer ? remotePointer() : e.source.getScreenPosition();
+    }
+
+    // Circular reads the pointer's real position, so it must not be moved out
+    // from under the user; and a remote pointer is not ours to move.
+    bool mayTakePointer()
+    {
+        return currentMode != Mode::Circular && ! remotePointer;
+    }
+
     // One drag at a time, so one set of state is enough.
     bool captured = false;
     juce::Point<float> grabScreenPos;   // where the control was picked up
@@ -68,12 +82,17 @@ Mode getMode()
     return currentMode;
 }
 
+void setPointer (std::function<juce::Point<float>()> where)
+{
+    remotePointer = std::move (where);
+}
+
 void begin (const juce::MouseEvent& e, juce::Component& owner, juce::Point<int> grabOffset)
 {
     if (captured)
         return;
 
-    grabScreenPos = e.source.getScreenPosition();
+    grabScreenPos = pointerOf (e);
     lastScreenPos = grabScreenPos;
     travelled = {};
 
@@ -95,7 +114,7 @@ void begin (const juce::MouseEvent& e, juce::Component& owner, juce::Point<int> 
     // leaves you circling your own hand, and warping it away from the edge puts
     // the real pointer somewhere the reading no longer matches. Leave it alone
     // there; a knob you are circling never needs to leave the screen anyway.
-    if (currentMode != Mode::Circular)
+    if (mayTakePointer())
         owner.setMouseCursor (juce::MouseCursor::NoCursor);
 }
 
@@ -108,7 +127,7 @@ void end (const juce::MouseEvent& e, juce::Component& owner)
 
     // Circular never took the pointer away, so there is nothing to give back:
     // putting it back on the knob would undo a move the user made on purpose.
-    if (currentMode == Mode::Circular)
+    if (! mayTakePointer())
         return;
 
     owner.setMouseCursor (juce::MouseCursor::NormalCursor);
@@ -123,16 +142,14 @@ juce::Point<int> travel (const juce::MouseEvent& e)
     if (! captured)
         return {};
 
-    const auto now = e.source.getScreenPosition();
+    const auto now = pointerOf (e);
     const auto step = now - lastScreenPos;
 
-    if (std::abs (step.x) < warpJump && std::abs (step.y) < warpJump)
+    // A remote pointer never warps, and may well be read less often.
+    if (remotePointer || (std::abs (step.x) < warpJump && std::abs (step.y) < warpJump))
         travelled += step;
 
-    // See begin(): circular reads the pointer's real position, so it must not
-    // be moved out from under the user.
-    const auto area = currentMode == Mode::Circular ? juce::Rectangle<float>()
-                                                    : displayAreaFor (now);
+    const auto area = mayTakePointer() ? displayAreaFor (now) : juce::Rectangle<float>();
     if (! area.isEmpty()
         && (now.x <= area.getX() + edgeMargin || now.x >= area.getRight()  - edgeMargin
          || now.y <= area.getY() + edgeMargin || now.y >= area.getBottom() - edgeMargin))

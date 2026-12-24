@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Los knobs de los módulos se pueden dibujar también fuera del lienzo** (2026-12-24, Claude, para AG1TEK; rama
+  `ag1tek-host`). Su dibujo sale de `PatchCanvas::paintKnobs()` y pasa a `KnobDraw`, con los mismos seis aspectos: clásico,
+  plano, los tres de «Hardware» y línea. Y `KnobDrag::setPointer()` dice dónde está el puntero cuando la ventana se enseña
+  en otro sitio, como una página web: el del ordenador ni se lee, ni se esconde, ni se mueve. En NME, todo igual.
+  Comprobado: 144 fotos del lienzo (tres patches, cuatro temas, los seis aspectos y dos zooms), idénticas punto por punto a
+  las de antes; `nme_tests` normal y con ASan/UBSan.
 - **Quien lleve el lienzo dentro puede vestirlo a su manera** (2026-12-24, Claude, para AG1TEK; rama `ag1tek-host`). Las
   esquinas de botones y campos se pueden cambiar (`AppLookAndFeel::controlRadius`), `CanvasText::clear()` tira los textos
   preparados cuando la letra es otra, y los rótulos del Mutator cogen su letra en `applyTheme()`, así que cambian con él

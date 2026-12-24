@@ -14,6 +14,11 @@ namespace KnobDrag
     void setMode (int index);
     Mode getMode();
 
+    // For a window shown somewhere else, such as in a web page: where its
+    // pointer is, in the pixels the person sees. The computer's own pointer is
+    // then neither read, nor hidden, nor moved. Pass {} to go back to it.
+    void setPointer (std::function<juce::Point<float>()> where);
+
     // Call when a knob or slider drag starts, and again when it ends.
     //
     // grabOffset is where the mouse came down relative to the centre of the
