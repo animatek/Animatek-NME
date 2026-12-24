@@ -346,6 +346,14 @@ foreach(target ${NME_TARGETS})
     )
 endforeach()
 
+# On Linux the program carries only the JUCE it uses: each function goes on its own, and the
+# linker drops the ones nobody calls and the debug names (20 MB -> 12). What starts being used
+# goes in by itself.
+if(UNIX AND NOT APPLE)
+    target_compile_options(AnimatekNME PRIVATE -ffunction-sections -fdata-sections)
+    target_link_options(AnimatekNME PRIVATE $<$<CONFIG:Release>:-Wl,--gc-sections,-s>)
+endif()
+
 if(NME_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

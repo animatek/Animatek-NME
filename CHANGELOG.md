@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **En Linux, NME pasa de 20 a 12 MB** (2026-12-24, Claude, idea de Javier; rama `ag1tek-host`): cada función va suelta y
+  el enlazador deja fuera las que nadie llama, casi todas de JUCE, y los nombres de depuración. JUCE no se toca, y lo que
+  se empiece a usar entra solo. Solo en Release. Comprobado: arranca y dibuja igual, píxel a píxel, con un patch grande
+  abierto (`WavetableSynth.pch`), sin MIDI. Falta mirarlo en Windows y Mac, donde no cambia nada.
 - **Cinco fallos encontrados probando AG1TEK, que también tiene NME** (2026-12-24, Claude; rama `ag1tek-host`):
   - **La barra vertical del NoteSeqB cambiaba la nota 2** en el sinte (iba como parámetro 1, el de esa nota) y, al
     soltarla, también en el patch. Ahora es solo la vista: se guarda con el patch, se deshace y no se manda.
