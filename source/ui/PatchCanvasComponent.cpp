@@ -488,6 +488,14 @@ juce::Point<int> PatchCanvas::getConnectorPosition(const Module& m, const Connec
     }
 }
 
+void PatchCanvas::repaintModule(int section, int containerIndex)
+{
+    if (patch == nullptr || section != mySection)
+        return;
+    if (const auto* m = patch->getContainer(section).getModuleByIndex(containerIndex))
+        repaintCanvasArea(getModuleBounds(*m, 0));
+}
+
 // A seamless, faint grain overlay tiled over the canvas for themes that want
 // texture (Nord Classic). It's an overlay so it works on top of any base colour
 // without re-tinting. A very light, fine grain — values dialled in by ear.

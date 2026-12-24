@@ -41,6 +41,31 @@ const ModuleTheme* ThemeData::getModuleTheme(const juce::String& componentId) co
     return (it != themes.end()) ? &it->second : nullptr;
 }
 
+// The left edge of the first thing on the line of the module's name, or the module's width.
+static int findTitleRight(const ModuleTheme& theme)
+{
+    int right = theme.width;
+    const auto see = [&right](int x, int y, int height)
+    {
+        // The letters go from 5 to 11. Nothing nearer than 40 counts: no name is that short.
+        if (x >= 40 && y < 11 && y + height > 5)
+            right = juce::jmin(right, x);
+    };
+    for (const auto& c : theme.connectors)     see(c.x, c.y, c.size);
+    for (const auto& k : theme.knobs)          see(k.x, k.y, k.size);
+    for (const auto& s : theme.sliders)        see(s.x, s.y, s.height);
+    for (const auto& b : theme.buttons)        see(b.x, b.y, b.height);
+    for (const auto& d : theme.textDisplays)   see(d.x, d.y, d.height);
+    for (const auto& l : theme.lights)         see(l.x, l.y, l.height);
+    for (const auto& d : theme.customDisplays) see(d.x, d.y, d.height);
+    for (const auto& r : theme.resetButtons)   see(r.x, r.y, r.height);
+    for (const auto& g : theme.groupBoxes)     see(g.x, g.y, g.height);
+    for (const auto& i : theme.staticIcons)    see(i.x, i.y, i.height);
+    for (const auto& l : theme.labels)
+        see(l.centred ? l.x + juce::jmax(0, l.width - 5 * l.text.length()) / 2 : l.x, l.y, 10);
+    return right;
+}
+
 void ThemeData::parseModule(const juce::XmlElement& moduleElem)
 {
     ModuleTheme theme;
@@ -271,6 +296,7 @@ void ThemeData::parseModule(const juce::XmlElement& moduleElem)
                 tb.x += kEdge - tb.x;
     }
 
+    theme.titleRight = findTitleRight(theme);
     themes[theme.componentId] = std::move(theme);
 }
 

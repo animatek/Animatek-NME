@@ -173,6 +173,9 @@ struct ModuleTheme
     int width = 255;
     int height = 30;
     juce::String name;
+    // Where a module's name has to end: the first thing drawn on its own line. A long one ran under
+    // it ("ZonSounds" and OscA's "Coarse").
+    int titleRight = 255;
 
     std::vector<ThemeConnector> connectors;
     std::vector<ThemeKnob> knobs;

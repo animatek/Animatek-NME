@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Los nombres de los módulos no se meten debajo de los controles, y el Mutator cabe en una columna** (2026-12-24,
+  Claude, a petición de Javier para AG1TEK; rama `ag1tek-host`):
+  - **El nombre de un módulo acaba donde empieza lo primero que hay en su línea** (`ModuleTheme::titleRight`, calculado
+    al leer el tema). Uno largo se metía debajo: «ZonSounds» y el «Coarse» de un OscA. Si no cabe, se estrecha antes de
+    cortarse, porque lo del final es el número que lo distingue de los demás.
+  - **Por debajo de su ancho natural, el Mutator va de cuatro en cuatro** (`heightForWidth()`), para ponerlo al lado del
+    lienzo. Y si los botones de valor de los módulos van planos, los suyos también.
+  - Para quien lleve el lienzo dentro: `MutatorPanel::generateFor()`, lo que `MainComponent` hacía al mutar, ahora en un
+    solo sitio; `repaintModule()`; y `KnobMenu::panelKnobs`, cuántos knobs tiene el panel (antes, si era un Micro).
+  - Comprobado: `nme_tests` normal y con ASan/UBSan; un patch con un módulo de cada tipo, en foto: todos los nombres
+    enteros; NME, en sus propias fotos, con la ventana del Mutator como estaba; y el Mutator en columna, con las
+    pruebas de AG1TEK y con ratón. Falta usarlo a mano en NME.
 - **En Linux, NME pasa de 20 a 12 MB** (2026-12-24, Claude, idea de Javier; rama `ag1tek-host`): cada función va suelta y
   el enlazador deja fuera las que nadie llama, casi todas de JUCE, y los nombres de depuración. JUCE no se toca, y lo que
   se empiece a usar entra solo. Solo en Release. Comprobado: arranca y dibuja igual, píxel a píxel, con un patch grande

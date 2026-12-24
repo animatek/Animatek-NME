@@ -127,6 +127,8 @@ public:
     void openQuickAddAtMouse();
 
     void setPatch(Patch* p, const ModuleDescriptions* md, const ThemeData* td = nullptr);
+    // One module redrawn: something outside the canvas moved a value of it (a DAW's automation).
+    void repaintModule(int section, int containerIndex);
     void clearModuleSelection() { clearSelection(); repaint(); }
     // The most recently selected module in this section, or nullptr.
     void setCommentAddCallback(CommentAddCallback cb) { commentAddCallback = std::move(cb); }
@@ -242,6 +244,7 @@ private:
     void paintModuleThemed(juce::Graphics& g, const Module& m, int section, juce::Rectangle<int> bounds, const ModuleTheme& theme, const ModuleContainer& container,
                            const LightMeterLayout::ModuleSlots* lightSlots);
     void paintModuleBackground(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme);
+    void paintTitle(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme);
     void paintConnectors(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme, const ModuleContainer& container);
     void paintLabels(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme);
     void paintDrumSynthExtras(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds);
@@ -1049,6 +1052,11 @@ public:
     {
         polyCanvas.repaint();
         commonCanvas.repaint();
+    }
+    void repaintModule(int section, int containerIndex)
+    {
+        polyCanvas.repaintModule(section, containerIndex);
+        commonCanvas.repaintModule(section, containerIndex);
     }
 
     /** Selects exactly the modules an undo has just put back, in whichever

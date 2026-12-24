@@ -232,10 +232,8 @@ void PatchCanvas::paint(juce::Graphics& g)
 
             if (const auto* theme = themeData->getModuleTheme(m.getDescriptor()->componentId))
             {
-                auto titleBar = juce::Rectangle<int>(rect.getX(), rect.getY() + 2, rect.getWidth(), 12);
                 g.setColour(activeScheme_.moduleText);
-                g.setFont(juce::FontOptions("Fira Sans", 12.5f, juce::Font::bold));
-                g.drawText(m.getTitle(), titleBar.reduced(4, 0), juce::Justification::centredLeft, true);
+                paintTitle(g, m, rect, *theme);
 
                 paintLabels(g, m, rect, *theme);
             }
@@ -751,6 +749,16 @@ juce::Colour PatchCanvas::wireframeInk(const Module& m) const
     return m.getDescriptor()->background.brighter(0.35f);
 }
 
+// The module's name, up to the first control or label on its line. A longer one is squeezed rather
+// than cut: its end is the number, which tells it from the others like it.
+void PatchCanvas::paintTitle(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme)
+{
+    g.setFont(juce::FontOptions("Fira Sans", 12.5f, juce::Font::bold));
+    g.drawFittedText(m.getTitle(), bounds.getX() + 4, bounds.getY() + 2,
+                     juce::jmin(theme.titleRight, bounds.getWidth()) - 7, 12,
+                     juce::Justification::centredLeft, 1, 0.65f);
+}
+
 void PatchCanvas::paintModuleBackground(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme)
 {
     auto bgColour = activeScheme_.moduleBg.isOpaque()
@@ -801,10 +809,8 @@ void PatchCanvas::paintModuleBackground(juce::Graphics& g, const Module& m, juce
     // look the title is drawn later, after the cables, together with the labels.
     if (!skeuoOn)
     {
-        auto titleBar = juce::Rectangle<int>(bounds.getX(), bounds.getY() + 2, bounds.getWidth(), 12);
         g.setColour(wire ? wireframeInk(m) : activeScheme_.moduleText);
-        g.setFont(juce::FontOptions("Fira Sans", 12.5f, juce::Font::bold));
-        g.drawText(m.getTitle(), titleBar.reduced(4, 0), juce::Justification::centredLeft, true);
+        paintTitle(g, m, bounds, theme);
     }
 
     // Frame: excluded from randomize and mutation (G2 behaviour). Always

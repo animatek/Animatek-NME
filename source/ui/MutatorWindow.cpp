@@ -2,7 +2,10 @@
 #include "AppLookAndFeel.h"
 #include "ShortcutTable.h"
 #include "AppTheme.h"
+#include "ColorScheme.h"
+#include "SkeuoDraw.h"
 #include "../model/Mutator.h"
+#include "../model/Patch.h"
 
 #include <cmath>
 
@@ -11,6 +14,8 @@ namespace
 constexpr int kBoxW = 84, kBoxH = 96;
 constexpr int kTempH = 44, kVarH = 52;
 constexpr int kPad = 24, kGap = 10;
+constexpr int kNaturalW = kPad * 2 + 8 * kBoxW + 7 * kGap;
+constexpr int kNarrowPad = 14;   // with four boxes across (layoutNarrow)
 
 const juce::Colour& bg()       { return AppTheme::palette().backgroundMain; }
 const juce::Colour& panelBg()  { return AppTheme::palette().backgroundPanel; }
@@ -22,7 +27,8 @@ const juce::Colour& accent()   { return AppTheme::palette().accentActive; }
 
 // ============================================================================
 // KnobLookAndFeel — same drawing as the canvas module knobs (e.g. the Level
-// knob on "2 Outputs"): compact circle at 0.78 scale, grip line, ±135° ticks.
+// knob on "2 Outputs"): compact circle at 0.78 scale, grip line, ±135° ticks,
+// or the flat one when the modules wear it.
 // ============================================================================
 class MutatorPanel::KnobLookAndFeel : public AppLookAndFeel
 {
@@ -38,6 +44,14 @@ public:
         const float sz = juce::jmin(area.getWidth(), area.getHeight()) * 0.78f;
         const float radius = sz * 0.5f;
         const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+
+        if (const auto& cs = ColorScheme::shown(); cs.flatKnobs)
+        {
+            skeuo::drawFlatKnob(g, centre.x, centre.y, radius * 1.12f, sliderPos, 0.0f, false, {},
+                                skeuo::flatKnobColours(cs.knobBase, cs.knobBorder, cs.knobGrip,
+                                                       cs.moduleText, cs.gridBackground, cs.knobArc));
+            return;
+        }
 
         g.setColour(AppTheme::palette().textSecondary);
         g.fillEllipse(centre.x - radius, centre.y - radius, sz, sz);
@@ -297,8 +311,7 @@ MutatorPanel::MutatorPanel()
     }
 
     applyTheme();
-    const int w = kPad * 2 + 8 * kBoxW + 7 * kGap;
-    setSize(w, layoutAll(w, false));
+    setSize(kNaturalW, layoutAll(kNaturalW, false));
 }
 
 MutatorPanel::~MutatorPanel()
@@ -398,8 +411,9 @@ void MutatorPanel::paint(juce::Graphics& g)
 {
     g.fillAll(bg());
     g.setColour(border().withAlpha(0.7f));
+    const int pad = getWidth() < kNaturalW ? kNarrowPad : kPad;
     for (int ry : ruleYs)
-        g.fillRect(kPad, ry, getWidth() - kPad * 2, 1);
+        g.fillRect(pad, ry, getWidth() - pad * 2, 1);
 }
 
 void MutatorPanel::resized()
@@ -409,6 +423,9 @@ void MutatorPanel::resized()
 
 int MutatorPanel::layoutAll(int w, bool apply)
 {
+    if (w < kNaturalW)
+        return layoutNarrow(w, apply);
+
     auto put = [apply](juce::Component& c, int x, int y, int cw, int ch) {
         if (apply) c.setBounds(x, y, cw, ch);
     };
@@ -426,6 +443,7 @@ int MutatorPanel::layoutAll(int w, bool apply)
     put(auditionLabel,   w / 2 - 80, y + 38, 70, 24);
     put(auditionTimeBox, w / 2 - 6,  y + 36, 104, 30);
 
+    if (apply) crossProbLabel.setText("Probability", juce::dontSendNotification);
     put(crossProbLabel,  w - kPad - 200, y, 80, 16);
     put(crossProbSlider, w - kPad - 190, y + 18, 60, 58);
     put(crossModeToggle, w - kPad - 110, y + 34, 110, 24);
@@ -494,6 +512,118 @@ int MutatorPanel::layoutAll(int w, bool apply)
     }
     y += 56 + kPad;
     return y;
+}
+
+// Four boxes across, for a column: the parents and the children first, then the variations, and
+// what is used less further down, where the owner scrolls to it.
+int MutatorPanel::layoutNarrow(int w, bool apply)
+{
+    constexpr int pad = kNarrowPad, gap = 8, boxH = 84;
+    const int inner = w - pad * 2, boxW = (inner - 3 * gap) / 4;
+    const auto put = [apply](juce::Component& c, int x, int y, int cw, int ch) {
+        if (apply) c.setBounds(x, y, cw, ch);
+    };
+    if (apply) ruleYs.clear();
+    int y = 12;
+    const auto rule = [&] { if (apply) ruleYs.push_back(y); y += 13; };
+    // Boxes in rows of four, from one index
+    const auto rows = [&](int first, int count, int h) {
+        for (int i = 0; i < count; ++i)
+            put(box(first + i), pad + (i % 4) * (boxW + gap), y + (i / 4) * (h + gap), boxW, h);
+        y += (count + 3) / 4 * (h + gap) + 4;
+    };
+
+    // Probability - Link - Range, and at the right the one Cross uses, which says so: there is no
+    // room here to tell the two probabilities apart by where they are
+    if (apply) crossProbLabel.setText("Cross", juce::dontSendNotification);
+    put(probLabel,       pad,            y, 84, 16);
+    put(probSlider,      pad + 12,       y + 18, 60, 58);
+    put(linkToggle,      pad + 84,       y + 34, 66, 24);
+    put(rangeLabel,      pad + 150,      y, 80, 16);
+    put(rangeSlider,     pad + 160,      y + 18, 60, 58);
+    put(crossProbLabel,  w - pad - 168,  y, 72, 16);
+    put(crossProbSlider, w - pad - 162,  y + 18, 60, 58);
+    put(crossModeToggle, w - pad - 96,   y + 34, 96, 24);
+    y += 76 + 12;
+
+    juce::TextButton* ops[4] = { &mutateBtn, &randomizeBtn, &interpolateBtn, &crossBtn };
+    for (int i = 0; i < 4; ++i)
+        put(*ops[i], pad + i * (boxW + gap), y, boxW, 34);
+    y += 34 + gap;
+    put(motherFromPatchBtn, pad, y, boxW * 2 + gap - 40, 30);
+    put(auditionLabel, w - pad - 104 - 78, y, 74, 30);
+    put(auditionTimeBox, w - pad - 104, y, 104, 30);
+    y += 30 + 12;
+
+    rows(kMother, 8, boxH);   // Mother, the six children and Father
+    rule();
+    put(variationsLabel, pad, y, inner, 18);
+    y += 24;
+    rows(kVarFirst, 8, kVarH);
+    rule();
+    put(quickLockLabel, pad, y, inner, 18);
+    y += 24;
+    for (int i = 0; i < kNumMutCategories; ++i)
+    {
+        const int x = pad + (i % 4) * (boxW + gap), top = y + (i / 4) * (30 + 4 + 22 + gap);
+        put(*lockBtn[i], x, top, boxW, 30);
+        put(*soloBtn[i], x, top + 34, boxW, 22);
+    }
+    y += (kNumMutCategories + 3) / 4 * (30 + 4 + 22 + gap) + 4;
+    rule();
+    put(tempLabel, pad, y, inner, 18);
+    y += 24;
+    rows(kTempFirst, kVarFirst - kTempFirst, kTempH);
+    return y + pad - gap;
+}
+
+ParamSnapshot MutatorPanel::generateFor(Patch& patch, GenOp op, const ParamSnapshot& mother,
+                                        const ParamSnapshot& father, const GenParams& gp)
+{
+    bool anySolo = false;
+    for (int i = 0; i < kNumMutCategories; ++i)
+        anySolo = anySolo || gp.solo[i];
+
+    // Locked = Parameter::locked, module excluded, or filtered by Quick Locks
+    const Mutator::LockPredicate isLocked =
+        [&patch, &gp, anySolo](int section, int moduleId, int paramId) {
+            auto* mod = patch.getContainer(section).getModuleByIndex(moduleId);
+            if (!mod) return true;
+            if (mod->isExcludedFromMutation()) return true;
+            const auto* param = mod->getParameter(paramId);
+            if (!param || param->isLocked()) return true;
+
+            const auto* md = mod->getDescriptor();
+            const auto* pd = param->getDescriptor();
+            if (!md || !pd) return true;
+
+            // Output modules (1/2/4 Output) set overall volume and routing,
+            // not timbre — never mutate them, even when Solo is active.
+            if (md->category == "In/Out" && md->name.endsWithIgnoreCase("Output"))
+                return true;
+
+            if (anySolo)
+            {
+                for (int i = 0; i < kNumMutCategories; ++i)
+                    if (gp.solo[i] && mutCategoryMatches(static_cast<MutCategory>(i), *md, *pd))
+                        return false;
+                return true;  // solo active: everything else is locked
+            }
+            for (int i = 0; i < kNumMutCategories; ++i)
+                if (gp.lock[i] && mutCategoryMatches(static_cast<MutCategory>(i), *md, *pd))
+                    return true;
+            return false;
+        };
+
+    auto& rng = juce::Random::getSystemRandom();
+    switch (op)
+    {
+        case GenOp::Mutate:      return Mutator::mutate(mother, patch, gp.mutateProb, gp.mutateRange, rng, isLocked);
+        case GenOp::Randomize:   return Mutator::randomize(mother, patch, rng, isLocked);
+        case GenOp::Interpolate: return Mutator::interpolate(mother, father, gp.interpT);
+        case GenOp::Cross:       return Mutator::cross(mother, father, gp.crossProb, rng, gp.independentCross);
+    }
+    return {};
 }
 
 MutatorPanel::GenParams MutatorPanel::currentParams(float interpT) const

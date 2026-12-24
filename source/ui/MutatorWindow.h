@@ -56,6 +56,15 @@ public:
     std::function<void(const Mutator::ModuleTypes& before,
                        const Mutator::ModuleTypes& now)> onLayoutChanged;
 
+    // What onGenerate has to answer, for the patch the sounds belong to: the operation, leaving
+    // alone the locked parameters, the excluded modules, the outputs and the quick locks.
+    static ParamSnapshot generateFor(Patch& patch, GenOp op, const ParamSnapshot& mother,
+                                     const ParamSnapshot& father, const GenParams& gp);
+
+    // Narrower than its natural width the panel goes four boxes across instead of eight, for a
+    // column at the side of a window; this is how tall it is then.
+    int heightForWidth(int w) { return layoutAll(w, false); }
+
     void clearAll();      // call when the underlying patch changes
     void mutateForSnapshot() { generate(GenOp::Mutate); }   // for the picture-taking run
     void setVariations(const PatchVariations& vars);  // sync the Variations row
@@ -68,6 +77,7 @@ public:
 private:
     // Places everything for a width and returns the height it takes; with apply false only measures
     int layoutAll(int w, bool apply);
+    int layoutNarrow(int w, bool apply);
     std::vector<int> ruleYs;   // the rules between sections, as laid out
     class SnapshotBox;
     class KnobLookAndFeel;

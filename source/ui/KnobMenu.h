@@ -9,11 +9,13 @@
 // after touch and on/off switch.
 //
 // A Micro Modular has three knobs and no pedals, so with one as the synth being edited the list is
-// those three and after touch (it arrives over MIDI). Whatever knob the target already has stays
-// in the list, ticked, so an assignment made on a G1 can still be seen and changed (issue #111).
+// those three and after touch (it arrives over MIDI); an editor with a panel of its own says how
+// many that one has. Whatever knob the target already has stays in the list, ticked, so an
+// assignment made on a G1 can still be seen and changed (issue #111).
 struct KnobMenu
 {
-    inline static bool microModel = false;
+    static constexpr int kG1Knobs = 18, kMicroKnobs = 3;
+    inline static int panelKnobs = kG1Knobs;
 
     static void fill(juce::PopupMenu& menu, const Patch* patch, int currentKnob)
     {
@@ -30,7 +32,7 @@ struct KnobMenu
                 add(k, "Knob " + juce::String(k + 1));
         };
 
-        if (!microModel)
+        if (panelKnobs == kG1Knobs)
         {
             addKnobs(0, 6);   menu.addSeparator();
             addKnobs(6, 12);  menu.addSeparator();
@@ -41,8 +43,8 @@ struct KnobMenu
             return;
         }
 
-        addKnobs(0, 3);
-        const bool elsewhere = currentKnob >= 3 && currentKnob != 20;
+        addKnobs(0, panelKnobs);
+        const bool elsewhere = currentKnob >= panelKnobs && currentKnob != 20;
         if (elsewhere)
         {
             menu.addSeparator();

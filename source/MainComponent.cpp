@@ -32,7 +32,6 @@
 #include "ui/AppLookAndFeel.h"
 #include "ui/VersionCheck.h"
 #include "model/Mutator.h"
-#include "model/MutationCategories.h"
 #include "format/ValueFormatters.h"
 #include "protocol/StorePatchMessage.h"
 #include "protocol/MorphKeyboardAssignmentMessage.h"
@@ -3298,7 +3297,7 @@ void MainComponent::updateStoreLocationDisplay() {
   headerBar.setStoreUncertain(!slotBankCandidates[activeSlot].empty());
   // Same moments (connecting, changing slot or synth): the inspector's miniature of the knob
   // panel follows the model of the synth being edited (issue #111).
-  KnobMenu::microModel = synthHub.active().isMicroModular();
+  KnobMenu::panelKnobs = synthHub.active().isMicroModular() ? KnobMenu::kMicroKnobs : KnobMenu::kG1Knobs;
   mainLayout->getInspector().setMicroModel(synthHub.active().isMicroModular());
 }
 
@@ -5071,54 +5070,7 @@ void MainComponent::toggleMutatorWindow() {
                               const ParamSnapshot& father,
                               const MutatorPanel::GenParams& gp) -> ParamSnapshot {
       if (!currentPatch()) return {};
-      Patch& patch = *currentPatch();
-
-      bool anySolo = false;
-      for (int i = 0; i < kNumMutCategories; ++i)
-        anySolo = anySolo || gp.solo[i];
-
-      // Locked = Parameter::locked, module excluded, or filtered by Quick Locks
-      Mutator::LockPredicate isLocked =
-          [&patch, gp, anySolo](int section, int moduleId, int paramId) {
-            auto* mod = patch.getContainer(section).getModuleByIndex(moduleId);
-            if (!mod) return true;
-            if (mod->isExcludedFromMutation()) return true;
-            auto* param = mod->getParameter(paramId);
-            if (!param || param->isLocked()) return true;
-
-            const auto* md = mod->getDescriptor();
-            const auto* pd = param->getDescriptor();
-            if (!md || !pd) return true;
-
-            // Output modules (1/2/4 Output) set overall volume and routing,
-            // not timbre — never mutate them, even when Solo is active.
-            if (md->category == "In/Out" && md->name.endsWithIgnoreCase("Output"))
-              return true;
-
-            if (anySolo) {
-              for (int i = 0; i < kNumMutCategories; ++i)
-                if (gp.solo[i] && mutCategoryMatches(static_cast<MutCategory>(i), *md, *pd))
-                  return false;
-              return true;  // solo active: everything else is locked
-            }
-            for (int i = 0; i < kNumMutCategories; ++i)
-              if (gp.lock[i] && mutCategoryMatches(static_cast<MutCategory>(i), *md, *pd))
-                return true;
-            return false;
-          };
-
-      auto& rng = juce::Random::getSystemRandom();
-      switch (op) {
-        case MutatorPanel::GenOp::Mutate:
-          return Mutator::mutate(mother, patch, gp.mutateProb, gp.mutateRange, rng, isLocked);
-        case MutatorPanel::GenOp::Randomize:
-          return Mutator::randomize(mother, patch, rng, isLocked);
-        case MutatorPanel::GenOp::Interpolate:
-          return Mutator::interpolate(mother, father, gp.interpT);
-        case MutatorPanel::GenOp::Cross:
-          return Mutator::cross(mother, father, gp.crossProb, rng, gp.independentCross);
-      }
-      return {};
+      return MutatorPanel::generateFor(*currentPatch(), op, mother, father, gp);
     };
 
     panel.onAudition = [this](const ParamSnapshot& snap, float seconds) {
