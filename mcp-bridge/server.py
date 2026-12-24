@@ -893,7 +893,7 @@ def assign_midi_cc(
 ) -> Any:
     """Put a parameter, or a morph group's dial, under a MIDI CC. Undoable.
 
-    cc: 0-119 (120-127 are channel mode messages).
+    cc: 0-119, except 32 (bank change) and 64 (sustain pedal), which the synth keeps.
     Target: section + container_index + parameter_name or parameter_id, or
     morph_group (0-3) on its own. A CC already driving something else fails
     with cc_in_use unless replace=True.

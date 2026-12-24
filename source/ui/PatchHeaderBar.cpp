@@ -4,6 +4,7 @@
 #include "AppTheme.h"
 #include "KnobDrag.h"
 #include "KnobMenu.h"
+#include "CcPicker.h"
 #include "VersionCheck.h"
 #include "../protocol/KnobAssignmentMessage.h"
 
@@ -1173,17 +1174,6 @@ void PatchHeaderBar::showMorphKnobContextMenu(int morphIndex)
         }
     }
 
-    // Find current MIDI CC assignment for this morph
-    int currentMidiCtrl = -1;
-    if (patch != nullptr)
-    {
-        for (const auto& ca : patch->ctrlAssignments)
-        {
-            if (ca.section == morphSection && ca.module == morphModule && ca.param == morphIndex)
-            { currentMidiCtrl = ca.control; break; }
-        }
-    }
-
     juce::PopupMenu menu;
     menu.addSectionHeader(morphNames[morphIndex]);
 
@@ -1194,19 +1184,6 @@ void PatchHeaderBar::showMorphKnobContextMenu(int morphIndex)
         knobSubMenu.addSeparator();
         knobSubMenu.addItem(99, "Disable", currentKnob >= 0);
         menu.addSubMenu("Knob", knobSubMenu);
-    }
-
-    // MIDI Controller submenu
-    {
-        juce::PopupMenu midiSubMenu;
-        for (int cc = 0; cc < 120; ++cc)
-        {
-            bool isCurrent = (cc == currentMidiCtrl);
-            midiSubMenu.addItem(200 + cc, "CC " + juce::String(cc), true, isCurrent);
-        }
-        midiSubMenu.addSeparator();
-        midiSubMenu.addItem(199, "Disable", currentMidiCtrl >= 0);
-        menu.addSubMenu("MIDI Controller", midiSubMenu);
     }
 
     // Keyboard submenu (exclusive to morph knobs)
@@ -1220,11 +1197,15 @@ void PatchHeaderBar::showMorphKnobContextMenu(int morphIndex)
         menu.addSubMenu("Keyboard", kbSubMenu);
     }
 
+    // MIDI controller, chosen in a box of its own
+    const int currentMidiCtrl = CcPicker::controllerOf(patch, morphSection, morphModule, morphIndex);
+    CcPicker::addTo(menu, currentMidiCtrl);
+
     menu.showMenuAsync(juce::PopupMenu::Options{},
-        [this, morphIndex, currentKnob, currentMidiCtrl](int result)
+        [this, morphIndex, currentKnob, currentMidiCtrl, clickedAt = juce::Desktop::getMousePosition()](int result)
         {
-            constexpr int ms = 2;  // morphSection
-            constexpr int mm = 1;  // morphModule
+            static constexpr int ms = 2;  // morphSection
+            static constexpr int mm = 1;  // morphModule
 
             if (result == 99)
             {
@@ -1236,15 +1217,19 @@ void PatchHeaderBar::showMorphKnobContextMenu(int morphIndex)
                 if (knobAssignCallback)
                     knobAssignCallback(ms, mm, morphIndex, result - 100);
             }
-            else if (result == 199)
-            {
-                if (midiCtrlAssignCallback && currentMidiCtrl >= 0)
-                    midiCtrlAssignCallback(ms, mm, morphIndex, -1);
-            }
-            else if (result >= 200 && result < 320)
+            else if (result == CcPicker::removeId)
             {
                 if (midiCtrlAssignCallback)
-                    midiCtrlAssignCallback(ms, mm, morphIndex, result - 200);
+                    midiCtrlAssignCallback(ms, mm, morphIndex, -1);
+            }
+            else if (result == CcPicker::chooseId)
+            {
+                CcPicker::open(patch, currentMidiCtrl, clickedAt,
+                    [safe = juce::Component::SafePointer<PatchHeaderBar>(this), forPatch = patch, morphIndex](int cc)
+                    {
+                        if (safe != nullptr && safe->patch == forPatch && safe->midiCtrlAssignCallback)
+                            safe->midiCtrlAssignCallback(ms, mm, morphIndex, cc);
+                    });
             }
             // Keyboard assignment (400=disable, 401=velocity, 402=note)
             else if (result >= 400 && result <= 402)

@@ -1504,6 +1504,25 @@ private:
     int newCC_, prevCC_;
 };
 
+// Gives a parameter a MIDI controller, or takes it away with cc = -1, as one undo step. The synth
+// keeps one parameter per controller, so whichever had this one loses it in the same step.
+inline void assignMidiController(juce::UndoManager& undo, UndoContext& ctx,
+                                 int section, int moduleId, int paramId, int cc)
+{
+    int previous = -1;
+    for (const auto& ca : ctx.patch.ctrlAssignments)
+        if (ca.section == section && ca.module == moduleId && ca.param == paramId)
+        { previous = ca.control; break; }
+    if (cc == previous)
+        return;
+
+    undo.beginNewTransaction("MIDI CC Assign");
+    for (const auto& other : std::vector<CtrlAssignment>(ctx.patch.ctrlAssignments))
+        if (other.control == cc)
+            undo.perform(new MidiCtrlAssignAction(ctx, other.section, other.module, other.param, -1, cc));
+    undo.perform(new MidiCtrlAssignAction(ctx, section, moduleId, paramId, cc, previous));
+}
+
 // ============================================================================
 // RenamePatchAction
 // ============================================================================

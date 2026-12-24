@@ -35,6 +35,7 @@ target_sources(nme_tests PRIVATE
     test_mcp_event_log.cpp
     test_mcp_rules.cpp
     test_morph_assign_action.cpp
+    test_midi_controllers.cpp
     test_module_replacement.cpp
     test_editor_key.cpp
     test_computer_keys.cpp
@@ -61,6 +62,7 @@ target_sources(nme_tests PRIVATE
 
     # The units under test, pulled straight from the app tree
     ${CMAKE_SOURCE_DIR}/source/model/LightMeterLayout.cpp
+    ${CMAKE_SOURCE_DIR}/source/model/MidiControllers.cpp
     ${CMAKE_SOURCE_DIR}/source/model/ThemeData.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/ThemeFile.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/CommunityThemes.cpp

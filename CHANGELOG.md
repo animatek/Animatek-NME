@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Elegir el controlador MIDI en una cajita con buscador, sin la lista de 120** (2026-12-25, Claude; pedido por
+  Javier): al hacer clic derecho en un knob en la mitad de abajo de la pantalla, el menú se abre hacia arriba y su
+  última fila, "MIDI Controller", quedaba junto al ratón: su submenú de 120 filas se abría solo y tapaba la pantalla,
+  justo cuando se quería otra cosa. Ahora esa fila es "MIDI Controller..." y no despliega nada: abre una caja junto al
+  knob donde se escribe el número o el nombre ("74", "cutoff", "mod wheel") y Enter, o se pincha una fila; cada fila
+  dice qué parámetro tiene ese controlador. "Remove CC 74" lo quita desde el propio menú. Igual en los cuatro morphs.
+  Un controlador mueve un solo parámetro (así lo guarda el sinte): elegir uno ocupado se lo quita al otro en el mismo
+  paso de deshacer; antes se quedaban los dos en el patch. El 32 y el 64 se ven pero no se eligen, como en el editor
+  original (también por MCP): ninguno de los 28.725 patches con controladores de la librería los usa. La caja es la de
+  Quick Add, sacada a `source/ui/SearchPopup.*`: de paso las dos caben siempre en la pantalla, enseñan su texto de
+  ayuda y ya no cambian de fila si el ratón está quieto encima. `source/ui/CcPicker.*`,
+  `source/model/MidiControllers.*`, `assignMidiController` en `PatchActions.h`. Comprobado: test nuevo
+  `tests/test_midi_controllers.cpp`, la suite entera (también con ASan/UBSan), y con ratón y teclado en una pantalla
+  oculta, el NME de antes y este con los mismos gestos; las fotos de los menús y ventanas, iguales salvo este menú.
 - **ChainVCA** (2026-12-17, zombieFredrik con Claude; propuesta): la capa de G1-Mods (`data/mods-modules.xml`,
   `data/mods-theme.xml`) tiene el nuevo módulo ChainVCA (frame8 46, categoría Mixer), un VCA como eslabón de una
   cadena de mezcladores. Generada con `tools/make_nme_data.py --layer` de G1-Mods (rama `chainvca`). Comprobado:

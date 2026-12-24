@@ -1,6 +1,7 @@
 #include "PatchCanvasComponent.h"
 #include "ShortcutTable.h"
 #include "QuickAddPopup.h"
+#include "CcPicker.h"
 #include "KnobDrag.h"
 #include "KnobMenu.h"
 #include "PartialArrows.h"
@@ -3178,30 +3179,12 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
     morphSubMenu.addItem(10, "Disable", currentMorphGroup >= 0);
     menu.addSubMenu("Morph", morphSubMenu);
 
-    // 5. MIDI Controller submenu
-    int currentMidiCtrl = -1;
-    if (patch != nullptr)
-    {
-        for (const auto& ca : patch->ctrlAssignments)
-        {
-            if (ca.section == section && ca.module == m.getContainerIndex() && ca.param == pd->index)
-            { currentMidiCtrl = ca.control; break; }
-        }
-    }
-    {
-        juce::PopupMenu midiSubMenu;
-        for (int cc = 0; cc < 120; ++cc)
-        {
-            bool isCurrent = (cc == currentMidiCtrl);
-            midiSubMenu.addItem(200 + cc, "CC " + juce::String(cc), true, isCurrent);
-        }
-        midiSubMenu.addSeparator();
-        midiSubMenu.addItem(199, "Disable", currentMidiCtrl >= 0);
-        menu.addSubMenu("MIDI Controller", midiSubMenu);
-    }
+    // 5. MIDI controller, chosen in a box of its own
+    const int currentMidiCtrl = CcPicker::controllerOf(patch, section, m.getContainerIndex(), pd->index);
+    CcPicker::addTo(menu, currentMidiCtrl);
 
     menu.showMenuAsync(juce::PopupMenu::Options{},
-        [this, &m, section, &param, currentKnob, currentMidiCtrl](int result)
+        [this, &m, section, &param, currentKnob, currentMidiCtrl, clickedAt = juce::Desktop::getMousePosition()](int result)
         {
             auto* pd2 = param.getDescriptor();
             if (pd2 == nullptr) return;
@@ -3272,17 +3255,20 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
                 if (knobAssignCallback)
                     knobAssignCallback(section, m.getContainerIndex(), pd2->index, knob);
             }
-            // MIDI Controller assignment (199=disable, 200-319=assign CC 0-119)
-            else if (result == 199)
+            else if (result == CcPicker::removeId)
             {
-                if (midiCtrlAssignCallback && currentMidiCtrl >= 0)
+                if (midiCtrlAssignCallback)
                     midiCtrlAssignCallback(section, m.getContainerIndex(), pd2->index, -1);
             }
-            else if (result >= 200 && result < 320)
+            else if (result == CcPicker::chooseId)
             {
-                int cc = result - 200;
-                if (midiCtrlAssignCallback)
-                    midiCtrlAssignCallback(section, m.getContainerIndex(), pd2->index, cc);
+                CcPicker::open(patch, currentMidiCtrl, clickedAt,
+                    [safe = juce::Component::SafePointer<PatchCanvas>(this), forPatch = patch,
+                     section, module = m.getContainerIndex(), id = pd2->index](int cc)
+                    {
+                        if (safe != nullptr && safe->patch == forPatch && safe->midiCtrlAssignCallback)
+                            safe->midiCtrlAssignCallback(section, module, id, cc);
+                    });
             }
         });
 }

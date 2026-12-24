@@ -83,6 +83,13 @@ no cambia nada.
 - Clic derecho en un parámetro para asignarlo a un **grupo de morph**, a un
   **knob de hardware** o a un **controlador MIDI**, y para **bloquearlo** frente
   a la randomización.
+- **MIDI Controller...**, en ese menú, abre una cajita: escribe un número (`74`) o
+  un nombre en inglés (`cutoff`, `mod wheel`) y pulsa `Enter`, o haz clic en una
+  fila. Cada fila dice qué parámetro tiene ahora ese controlador; si eliges uno
+  ocupado se viene aquí, porque un controlador mueve un solo parámetro.
+  **Remove CC** quita el que tiene. El 32 y el 64 (cambio de banco y pedal de
+  sostenido) se los queda el sintetizador, como en el editor original. Los cuatro
+  morphs tienen la misma cajita.
 - **Haz clic en una pantalla de frecuencia** de un oscilador, un LFO esclavo o
   un filtro y cambia las unidades en que lee, como en el editor original. Una
   frecuencia absoluta alterna entre hercios y la nota en la que cae; la de un

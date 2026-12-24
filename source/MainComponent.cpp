@@ -4,6 +4,7 @@
 #include "midi/ComputerKeys.h"
 #include "ui/CapsLock.h"
 #include "ui/KnobMenu.h"
+#include "ui/CcPicker.h"
 #include "AppLog.h"
 #include "ui/KnobDrag.h"
 #include "model/PatchParser.h"
@@ -734,14 +735,8 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
       });
   mainLayout->getHeaderBar().setMidiCtrlAssignCallback(
       [this](int section, int moduleId, int paramId, int midiCC) {
-        if (!currentPatch() || !undoContext()) return;
-        int prevCtrl = -1;
-        for (auto& ca : currentPatch()->ctrlAssignments)
-            if (ca.section == section && ca.module == moduleId && ca.param == paramId)
-            { prevCtrl = ca.control; break; }
-        if (midiCC == prevCtrl) return;
-        undoManager().beginNewTransaction("MIDI CC Assign");
-        undoManager().perform(new MidiCtrlAssignAction(*undoContext(), section, moduleId, paramId, midiCC, prevCtrl));
+        if (currentPatch() && undoContext())
+          assignMidiController(undoManager(), *undoContext(), section, moduleId, paramId, midiCC);
       });
 
   // Wire morph keyboard assignment (velocity/note) from header bar
@@ -3705,7 +3700,7 @@ void MainComponent::snapshotMenus(const juce::File& dir, int index)
     menu.addItem(12, "Zero Morph", false);
     menu.addSubMenu("Knob", sub);
     menu.addSubMenu("Morph", sub);
-    menu.addSubMenu("MIDI Controller", sub);
+    CcPicker::addTo(menu, 74);
     menu.showMenuAsync(juce::PopupMenu::Options());
     juce::Component::SafePointer<MainComponent> safeThis(this);
     juce::Timer::callAfterDelay(500, [safeThis, dir, index]() {
@@ -3869,6 +3864,9 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
       q->setSelectedForSnapshot(1);
       shoot(*q, "popup-quick-add");
       delete q;
+      auto* cc = CcPicker::open(safeThis->currentPatch().get(), 74, { 100, 100 }, [](int) {});
+      shoot(*cc, "popup-midi-controller");
+      delete cc;
       juce::Image tip(juce::Image::ARGB, 260, 60, true);
       juce::Graphics tg(tip);
       safeThis->getLookAndFeel().drawTooltip(tg, "MIDI Setup (" + Shortcuts::keyText(Shortcuts::Action::MidiSetup) + ")", 260, 60);
@@ -5412,14 +5410,8 @@ void MainComponent::wireSlotView(int slot) {
   });
   canvas.setMidiCtrlAssignCallback([patch, ctx, undoMgr]
       (int section, int moduleId, int paramId, int midiCC) {
-    if (!patch() || !ctx()) return;
-    int prevCtrl = -1;
-    for (auto& ca : patch()->ctrlAssignments)
-      if (ca.section == section && ca.module == moduleId && ca.param == paramId)
-      { prevCtrl = ca.control; break; }
-    if (midiCC == prevCtrl) return;  // no-op
-    undoMgr().beginNewTransaction("MIDI CC Assign");
-    undoMgr().perform(new MidiCtrlAssignAction(*ctx(), section, moduleId, paramId, midiCC, prevCtrl));
+    if (patch() && ctx())
+      assignMidiController(undoMgr(), *ctx(), section, moduleId, paramId, midiCC);
   });
   canvas.setCableCreatedCallback([patch, ctx, undoMgr]
       (int section, int outModIdx, int outConnIdx, bool outIsOut,
