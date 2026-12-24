@@ -16,8 +16,10 @@ public:
     using OnSelectCallback = std::function<void(const ModuleDescriptor*, int gridX, int gridY)>;
     using OnDismissCallback = std::function<void()>;
 
+    // `parent`: the component it opens inside, or nullptr for a window of its own.
     QuickAddPopup(const ModuleDescriptions& descs, juce::Point<int> screenPos,
-                  int gridX, int gridY, OnSelectCallback cb, OnDismissCallback dismissCb);
+                  int gridX, int gridY, OnSelectCallback cb, OnDismissCallback dismissCb,
+                  juce::Component* parent = nullptr);
     ~QuickAddPopup() override;
     void setSelectedForSnapshot(int i) { selectedIdx = i; }   // for the picture-taking run
 

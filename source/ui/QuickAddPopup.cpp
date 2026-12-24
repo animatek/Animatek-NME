@@ -9,7 +9,8 @@ void QuickAddPopup::setSharedSettings(juce::PropertiesFile* settings)
 }
 
 QuickAddPopup::QuickAddPopup(const ModuleDescriptions& descs_, juce::Point<int> screenPos,
-                             int gx, int gy, OnSelectCallback cb, OnDismissCallback dismissCb)
+                             int gx, int gy, OnSelectCallback cb, OnDismissCallback dismissCb,
+                             juce::Component* parent)
     : descs(descs_), spawnGridPos(gx, gy), onSelect(std::move(cb)), onDismiss(std::move(dismissCb))
 {
     if (sharedSettings != nullptr)
@@ -29,21 +30,31 @@ QuickAddPopup::QuickAddPopup(const ModuleDescriptions& descs_, juce::Point<int> 
 
     rebuildFiltered("");
 
-    // Add as desktop component (screen coordinates)
-    addToDesktop(juce::ComponentPeer::windowIsTemporary
-                 | juce::ComponentPeer::windowHasDropShadow);
+    if (parent != nullptr)
+    {
+        const auto pos = parent->getLocalPoint(nullptr, screenPos);
+        setTopLeftPosition(juce::jlimit(0, juce::jmax(0, parent->getWidth()  - getWidth()),  pos.x),
+                           juce::jlimit(0, juce::jmax(0, parent->getHeight() - getHeight()), pos.y));
+        parent->addAndMakeVisible(this);
+    }
+    else
+    {
+        // Add as desktop component (screen coordinates)
+        addToDesktop(juce::ComponentPeer::windowIsTemporary
+                     | juce::ComponentPeer::windowHasDropShadow);
 
-    // Clamp to the screen the mouse is actually on (not the primary display, or
-    // the popup jumps to another monitor on a multi-head setup).
-    const auto& displays = juce::Desktop::getInstance().getDisplays();
-    auto* display = displays.getDisplayForPoint(screenPos);
-    if (display == nullptr)
-        display = displays.getPrimaryDisplay();
-    auto screen = display ? display->userArea : juce::Rectangle<int>(0, 0, 1920, 1080);
-    int px = juce::jlimit(screen.getX(), screen.getRight()  - popupWidth, screenPos.x);
-    int py = juce::jlimit(screen.getY(), screen.getBottom() - 300,        screenPos.y);
-    setTopLeftPosition(px, py);
-    setVisible(true);
+        // Clamp to the screen the mouse is actually on (not the primary display, or
+        // the popup jumps to another monitor on a multi-head setup).
+        const auto& displays = juce::Desktop::getInstance().getDisplays();
+        auto* display = displays.getDisplayForPoint(screenPos);
+        if (display == nullptr)
+            display = displays.getPrimaryDisplay();
+        auto screen = display ? display->userArea : juce::Rectangle<int>(0, 0, 1920, 1080);
+        int px = juce::jlimit(screen.getX(), screen.getRight()  - popupWidth, screenPos.x);
+        int py = juce::jlimit(screen.getY(), screen.getBottom() - 300,        screenPos.y);
+        setTopLeftPosition(px, py);
+        setVisible(true);
+    }
 
     // Dismiss on any click outside the popup (see mouseDown)
     juce::Desktop::getInstance().addGlobalMouseListener(this);

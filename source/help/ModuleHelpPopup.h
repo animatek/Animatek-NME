@@ -12,7 +12,9 @@
 class ModuleHelpPopup : public juce::Component
 {
 public:
-    ModuleHelpPopup(const NordHelp::ModuleHelp& help, juce::Component* relativeTo);
+    // `parent`: the component it opens inside, or nullptr for a window of its own.
+    ModuleHelpPopup(const NordHelp::ModuleHelp& help, juce::Component* relativeTo,
+                    juce::Component* parent = nullptr);
 
     void resized() override;
     void paint(juce::Graphics& g) override;
@@ -24,7 +26,8 @@ public:
     /** Opens the help popup for the given module fullname.
      *  Returns nullptr if no help data found for that module. */
     static ModuleHelpPopup* show(const juce::String& moduleFullname,
-                                 juce::Component* relativeTo);
+                                 juce::Component* relativeTo,
+                                 juce::Component* parent = nullptr);
 
 private:
     juce::Label      titleLabel;

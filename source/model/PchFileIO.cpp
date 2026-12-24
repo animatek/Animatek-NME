@@ -347,7 +347,12 @@ std::unique_ptr<Patch> PchFileIO::readFile(const juce::File& file)
     if (!file.loadFileAsData(bytes))
         return nullptr;
 
-    auto text = patchTextFromBytes(bytes);
+    return readText(patchTextFromBytes(bytes), patchNameFromFileName(file));
+}
+
+std::unique_ptr<Patch> PchFileIO::readText(const juce::String& text, const juce::String& name)
+{
+    unknownModules_ = 0;
     if (text.isEmpty())
         return nullptr;
 
@@ -358,7 +363,7 @@ std::unique_ptr<Patch> PchFileIO::readFile(const juce::File& file)
     allLines.addLines(text);
 
     if (isLegacyPatch210(allLines))
-        return readLegacyFile(allLines, file);
+        return readLegacyText(allLines, name);
 
     // Parse sections: find [SectionName] ... [/SectionName] blocks
     int i = 0;
@@ -440,23 +445,23 @@ std::unique_ptr<Patch> PchFileIO::readFile(const juce::File& file)
         if (auto choices = variantChoices(*patch, descs); !choices.empty())
         {
             choices_ = std::move(choices);
-            auto again = readFile(file);
+            auto again = readText(text, name);
             choices_.clear();
             return again;
         }
 
     // Derive patch name from filename if not set from notes
     if (patch->getName() == "Init Patch")
-        patch->setName(patchNameFromFileName(file));
+        patch->setName(name);
 
-    DBG("PchFileIO: loaded \"" + patch->getName() + "\" from " + file.getFileName());
+    DBG("PchFileIO: loaded \"" + patch->getName() + "\"");
     DBG("  Poly modules: " + juce::String(patch->getPolyVoiceArea().getModules().size())
         + ", Common modules: " + juce::String(patch->getCommonArea().getModules().size()));
 
     return patch;
 }
 
-std::unique_ptr<Patch> PchFileIO::readLegacyFile(const juce::StringArray& allLines, const juce::File& file)
+std::unique_ptr<Patch> PchFileIO::readLegacyText(const juce::StringArray& allLines, const juce::String& name)
 {
     auto patch = std::make_unique<Patch>();
     auto& header = patch->getHeader();
@@ -613,9 +618,9 @@ std::unique_ptr<Patch> PchFileIO::readLegacyFile(const juce::StringArray& allLin
                            cable.sourceIsOutput, cable.targetModule, cable.targetInput);
 
     if (patch->getName() == "Init Patch")
-        patch->setName(patchNameFromFileName(file));
+        patch->setName(name);
 
-    DBG("PchFileIO: loaded legacy \"" + patch->getName() + "\" from " + file.getFileName());
+    DBG("PchFileIO: loaded legacy \"" + patch->getName() + "\"");
     DBG("  Poly modules: " + juce::String(patch->getPolyVoiceArea().getModules().size())
         + ", Common modules: " + juce::String(patch->getCommonArea().getModules().size()));
 
@@ -686,6 +691,7 @@ void PchFileIO::parseModuleDump(const juce::StringArray& lines, Patch& patch)
         auto* desc = descs.getModuleByIndex(type);
         if (desc == nullptr)
         {
+            ++unknownModules_;
             DBG("PchFileIO: ModuleDump unknown module type " + juce::String(type));
             continue;
         }
@@ -943,6 +949,11 @@ void PchFileIO::parseNameDump(const juce::StringArray& lines, Patch& patch)
 
 bool PchFileIO::writeFile(const Patch& patch, const juce::File& file)
 {
+    return file.replaceWithText(writeText(patch));
+}
+
+juce::String PchFileIO::writeText(const Patch& patch)
+{
     juce::String out;
 
     writeHeader(out, patch);
@@ -978,7 +989,7 @@ bool PchFileIO::writeFile(const Patch& patch, const juce::File& file)
     if (patch.patchNotes.isNotEmpty())
         writeNotes(out, patch);
 
-    return file.replaceWithText(out);
+    return out;
 }
 
 // --- Header ---

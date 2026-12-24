@@ -555,7 +555,8 @@ void PatchCanvas::openQuickAddAtMouse()
             if (desc != nullptr)
                 beginAddModuleGhost(desc->index, desc->name);
         },
-        [this]() { activeQuickAdd = nullptr; }
+        [this]() { activeQuickAdd = nullptr; },
+        dialogParent
     );
 
     activeQuickAdd->grabFocusNow();
@@ -1567,8 +1568,8 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                     menu.addSubMenu("Preset", buildDrumPresetMenu(*modPtr, drumAction));
                 }
 
-                menu.showMenuAsync(juce::PopupMenu::Options{},
-                    [this, modPtr, sec, drumAction](int result)
+                menu.showMenuAsync(menuOptions(),
+                    forThisPatch([this, modPtr, sec, drumAction](int result)
                     {
                         if (result == 1)
                         {
@@ -1581,24 +1582,24 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                             dialog->getTextEditor("name")->setInputRestrictions(16);
                             dialog->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
                             dialog->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+                            placeDialog(*dialog);
 
                             dialog->enterModalState(true, juce::ModalCallbackFunction::create(
-                                [this, dialog, modPtr, sec](int r) {
-                                    if (r == 1)
+                                [dialog, accept = forThisPatch([this, dialog, modPtr, sec](int) {
+                                    juce::String newName = dialog->getTextEditorContents("name").trim();
+                                    juce::String oldName = modPtr->getTitle();
+                                    if (newName.isNotEmpty() && newName != oldName)
                                     {
-                                        juce::String newName = dialog->getTextEditorContents("name").trim();
-                                        juce::String oldName = modPtr->getTitle();
-                                        if (newName.isNotEmpty() && newName != oldName)
-                                        {
-                                            // The undoable action applies setTitle; if no
-                                            // callback is wired, fall back to a direct set.
-                                            if (renameModuleCallback)
-                                                renameModuleCallback(sec, modPtr, oldName, newName);
-                                            else
-                                                modPtr->setTitle(newName);
-                                            repaint();
-                                        }
+                                        // The undoable action applies setTitle; if no
+                                        // callback is wired, fall back to a direct set.
+                                        if (renameModuleCallback)
+                                            renameModuleCallback(sec, modPtr, oldName, newName);
+                                        else
+                                            modPtr->setTitle(newName);
+                                        repaint();
                                     }
+                                })](int r) {
+                                    accept(r);
                                     delete dialog;
                                 }), true);
                         }
@@ -1687,7 +1688,7 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                         {
                             handleDrumPresetMenuResult(result, *drumAction, *modPtr, sec);
                         }
-                    });
+                    }));
                 return;
             }
 
@@ -1975,8 +1976,8 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
         menu.addItem(2, "Shake Cables");
         menu.addItem(3, "Reset Cables");
 
-        menu.showMenuAsync(juce::PopupMenu::Options{},
-            [this, clickSection, clickGX, clickGY, pos](int result)
+        menu.showMenuAsync(menuOptions(),
+            forThisPatch([this, clickSection, clickGX, clickGY, pos](int result)
             {
                 juce::ignoreUnused(clickSection, clickGX, clickGY, pos);
                 if (result == 1)
@@ -2004,7 +2005,7 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                     if (auto* desc = moduleDescs->getModuleByIndex(typeIndex))
                         beginAddModuleGhost(typeIndex, desc->name);
                 }
-            });
+            }));
     }
 }
 
@@ -2912,7 +2913,12 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
             // can try each — e.g. "12/18/24dB Classic Low Pass Filter|FilterF"
             juce::String helpQuery = target->getDescriptor()->fullname
                                    + "|" + target->getDescriptor()->name;
-            ModuleHelpPopup::show(helpQuery, this);
+            auto* popup = ModuleHelpPopup::show(helpQuery, this, dialogParent);
+            if (dialogParent != nullptr)
+            {
+                helpPopup.deleteAndZero();
+                helpPopup = popup;
+            }
         }
 
         return true;
@@ -3200,8 +3206,8 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
         menu.addSubMenu("MIDI Controller", midiSubMenu);
     }
 
-    menu.showMenuAsync(juce::PopupMenu::Options{},
-        [this, &m, section, &param, currentKnob, currentMidiCtrl](int result)
+    menu.showMenuAsync(menuOptions(),
+        forThisPatch([this, &m, section, &param, currentKnob, currentMidiCtrl](int result)
         {
             auto* pd2 = param.getDescriptor();
             if (pd2 == nullptr) return;
@@ -3284,7 +3290,7 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
                 if (midiCtrlAssignCallback)
                     midiCtrlAssignCallback(section, m.getContainerIndex(), pd2->index, cc);
             }
-        });
+        }));
 }
 
 // --- Selection helpers ---

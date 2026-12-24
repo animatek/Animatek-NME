@@ -217,24 +217,25 @@ void PatchCanvas::showCommentEditor(int commentId)
     dialog->addCustomComponent(editorPtr);
     dialog->addButton("OK", 1);
     dialog->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    placeDialog(*dialog);
 
     dialog->enterModalState(true, juce::ModalCallbackFunction::create(
-        [this, dialog, editorPtr, commentId, oldText,
-         keepAlive = std::shared_ptr<juce::TextEditor>(editor.release())](int r)
+        [dialog, keepAlive = std::shared_ptr<juce::TextEditor>(editor.release()),
+         accept = forThisPatch([this, editorPtr, commentId, oldText](int)
+         {
+             const auto newText = editorPtr->getText();
+             if (newText != oldText)
+             {
+                 if (commentTextCallback)
+                     commentTextCallback(commentId, oldText, newText);
+                 else if (patch != nullptr)
+                     if (auto* c2 = patch->getCommentById(commentId))
+                         c2->text = newText;
+                 repaint();
+             }
+         })](int r)
         {
-            if (r == 1)
-            {
-                const auto newText = editorPtr->getText();
-                if (newText != oldText)
-                {
-                    if (commentTextCallback)
-                        commentTextCallback(commentId, oldText, newText);
-                    else if (patch != nullptr)
-                        if (auto* c2 = patch->getCommentById(commentId))
-                            c2->text = newText;
-                    repaint();
-                }
-            }
+            accept(r);
             delete dialog;
         }), true);
 
@@ -271,7 +272,7 @@ void PatchCanvas::showCommentContextMenu(int commentId)
     menu.addSeparator();
     menu.addItem(2, "Delete");
 
-    menu.showMenuAsync(juce::PopupMenu::Options{}, [this, commentId, current](int result)
+    menu.showMenuAsync(menuOptions(), forThisPatch([this, commentId, current](int result)
     {
         if (result == 1)
         {
@@ -310,7 +311,7 @@ void PatchCanvas::showCommentContextMenu(int commentId)
                 commentResizeCallback(commentId, current, next);
             repaint();
         }
-    });
+    }));
 }
 
 void PatchCanvas::repaintComment(int commentId)

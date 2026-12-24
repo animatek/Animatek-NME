@@ -345,10 +345,9 @@ void PatchCanvas::showDrumPresetContextMenu(Module& m, int section)
 {
     auto action = std::make_shared<int>(0);
     buildDrumPresetMenu(m, action).showMenuAsync(
-        juce::PopupMenu::Options{},
-        [this, &m, section, action](int result)
+        menuOptions(),
+        forThisPatch([this, &m, section, action](int result)
         {
-            if (result != 0)
-                handleDrumPresetMenuResult(result, *action, m, section);
-        });
+            handleDrumPresetMenuResult(result, *action, m, section);
+        }));
 }

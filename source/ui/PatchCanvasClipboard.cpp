@@ -513,7 +513,7 @@ void PatchCanvas::showSelectionContextMenu()
     menu.addSeparator();
     menu.addItem(4, "Delete");
 
-    menu.showMenuAsync(juce::PopupMenu::Options{}, [this](int result) {
+    menu.showMenuAsync(menuOptions(), forThisPatch([this](int result) {
         if (result == 1) duplicateSelection(false);
         else if (result == 2) duplicateSelection(true);
         else if (result == 3) copySelectionToClipboard();
@@ -541,7 +541,7 @@ void PatchCanvas::showSelectionContextMenu()
                     m->setExcludedFromMutation(!allExcludedNow);
             repaint();
         }
-    });
+    }));
 }
 
 void PatchCanvas::saveSelectionAsSnippet()

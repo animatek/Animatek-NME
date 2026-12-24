@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **El lienzo, dentro de otro programa** (2026-12-24, Claude, para AG1TEK; rama `ag1tek-host`): `setDialogParent()` abre
+  los menús, el buscador de módulos (doble clic), los cuadros de texto y la ayuda (F1) dentro de la ventana que se le
+  diga, en vez de en ventanas sueltas, que en un DAW se quedan detrás o sin teclado. Sin llamarla, todo sigue como
+  estaba. `undo/PatchActions.h` puede compilar con otra conexión que la MIDI de NME (`NME_EDIT_LINK_HEADER`), y
+  `PchFileIO` lee y escribe patches como texto, sin archivo, y dice cuántos módulos no conocía. De la revisión de Codex,
+  también para NME: contestar a un menú o a un cuadro cuando el patch ya es otro no hace nada (apuntaban a módulos que
+  ya no existen), y al cambiar de patch se cierra el buscador y se suelta el botón de valor que estuviera pulsado.
+  Comprobado: `nme_tests` normal y con ASan/UBSan, con `tests/test_pch_text.cpp` nuevo; los menús, con las pruebas de
+  AG1TEK. Falta probarlo a mano en NME.
 - **ChainVCA** (2026-12-17, zombieFredrik con Claude; propuesta): la capa de G1-Mods (`data/mods-modules.xml`,
   `data/mods-theme.xml`) tiene el nuevo módulo ChainVCA (frame8 46, categoría Mixer), un VCA como eslabón de una
   cadena de mezcladores. Generada con `tools/make_nme_data.py --layer` de G1-Mods (rama `chainvca`). Comprobado:

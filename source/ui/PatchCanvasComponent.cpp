@@ -307,14 +307,26 @@ PatchCanvas::~PatchCanvas()
     if (liveCanvases.empty())
         pendingDrop = {};
 
-    // If the popup is still open when we're destroyed, clear its callbacks
-    // first so it can't fire onDismiss with a dangling 'this' pointer.
-    if (activeQuickAdd != nullptr)
+    closeQuickAdd();
+    helpPopup.deleteAndZero();
+}
+
+// Its callbacks go first: they hold a pointer to this canvas, and to the patch's module list.
+void PatchCanvas::closeQuickAdd()
+{
+    if (auto* popup = std::exchange(activeQuickAdd, nullptr))
     {
-        activeQuickAdd->clearCallbacks();
-        delete activeQuickAdd;
-        activeQuickAdd = nullptr;
+        popup->clearCallbacks();
+        delete popup;
     }
+}
+
+void PatchCanvas::placeDialog(juce::AlertWindow& dialog) const
+{
+    if (dialogParent == nullptr)
+        return;
+    dialogParent->addAndMakeVisible(dialog);
+    dialog.setCentrePosition(dialogParent->getLocalBounds().getCentre());
 }
 
 void PatchCanvas::setPatch(Patch* p, const ModuleDescriptions* md, const ThemeData* td)
@@ -322,7 +334,10 @@ void PatchCanvas::setPatch(Patch* p, const ModuleDescriptions* md, const ThemeDa
     // A new patch reuses container indices, so every reference into the old one
     // has to go: left behind, they would name whatever sits at the same index
     // in the incoming patch.
+    ++patchNumber;
     dragState = DragState();
+    spinner.mouseUp();   // a press held over the change has nothing left to step
+    clearSpinner();
     // Names modules in the outgoing patch, and a re-route can only ever be
     // resolved against the patch it was lifted from.
     liftedCable = {};
@@ -336,7 +351,7 @@ void PatchCanvas::setPatch(Patch* p, const ModuleDescriptions* md, const ThemeDa
     clearHover();
     costBadgeModule.clear();
     cableSagOffsets.clear();
-    activeQuickAdd = nullptr;
+    closeQuickAdd();
     showCablePreview = false;
     showModuleDropPreview = false;
     showRubberBand = false;

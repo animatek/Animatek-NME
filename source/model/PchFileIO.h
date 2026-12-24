@@ -14,6 +14,15 @@ public:
     std::unique_ptr<Patch> readFile(const juce::File& file);
     bool writeFile(const Patch& patch, const juce::File& file);
 
+    // The same without a file, for whoever keeps the patch elsewhere (a plugin,
+    // in its host's project). `name`: the patch's, if its text carries none.
+    std::unique_ptr<Patch> readText(const juce::String& text, const juce::String& name);
+    juce::String writeText(const Patch& patch);
+
+    // How many modules the last patch read had of a type the descriptions do not
+    // know (a G1-Mods one without its layer). They are left out.
+    int unknownModules() const { return unknownModules_; }
+
     // Nord Modular 2.10 text patches declare themselves in a Version= line
     // near the top of the file. Shared by readFile dispatch and the preset
     // browser so both agree on what counts as a legacy patch.
@@ -38,6 +47,7 @@ public:
 
 private:
     VariantChoices choices_;   // escape frames: the variants, on the second read (ModuleVariants.h)
+    int unknownModules_ = 0;
 
     // Reader helpers
     void parseHeader(const juce::StringArray& lines, Patch& patch);
@@ -52,7 +62,7 @@ private:
     void parseCustomDump(const juce::StringArray& lines, Patch& patch);
     void parseComments(const juce::StringArray& lines, Patch& patch);
     void parseNameDump(const juce::StringArray& lines, Patch& patch);
-    std::unique_ptr<Patch> readLegacyFile(const juce::StringArray& lines, const juce::File& file);
+    std::unique_ptr<Patch> readLegacyText(const juce::StringArray& lines, const juce::String& name);
     static void convertLegacyParams(Module& module, int type);
     static void convertLegacyAssignments(Patch& patch, int morphModule, const juce::StringArray& knobLines,
                                          const juce::StringArray& controllerLines, const juce::StringArray& morphLines);

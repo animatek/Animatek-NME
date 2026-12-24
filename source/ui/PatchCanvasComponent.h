@@ -181,6 +181,10 @@ public:
     void setComputerKeyCallback(std::function<bool(const juce::KeyPress&)> cb)
     { computerKeyCallback = std::move(cb); }
     void setUndoManager(juce::UndoManager* um) { undoManager = um; }
+    // The component the canvas opens its menus and dialogs in: Quick Add, the text boxes, the module
+    // help. None, the default, gives each a window of its own. A plugin names its editor: a loose
+    // window can end up behind the DAW's, and without the keyboard.
+    void setDialogParent(juce::Component* c) { dialogParent = c; }
     void setPresetLibrary(ModulePresetLibrary* library) { presetLibrary = library; repaint(); }
 
     // Keeps a module's own preset display box in step when the preset was
@@ -809,6 +813,25 @@ private:
     static constexpr int paramSendIntervalMs = 50;  // Min interval between param sends during drag
 
     QuickAddPopup* activeQuickAdd = nullptr;  // nullptr when no popup open
+    void closeQuickAdd();
+    juce::Component::SafePointer<juce::Component> dialogParent;   // see setDialogParent
+    void placeDialog(juce::AlertWindow& dialog) const;
+    juce::PopupMenu::Options menuOptions() const { return juce::PopupMenu::Options{}.withParentComponent(dialogParent); }
+    juce::Component::SafePointer<juce::Component> helpPopup;   // the one inside dialogParent: one at a time, and it goes with the canvas
+
+    // A menu or a dialog answers later, when the patch may be another one and the modules and
+    // parameters it was opened for gone with the old one. Its answer then does nothing; nor does
+    // it when nothing was chosen (0).
+    template <typename F> auto forThisPatch(F answer)
+    {
+        return [canvas = juce::Component::SafePointer<PatchCanvas>(this), number = patchNumber,
+                answer = std::move(answer)](int result)
+        {
+            if (result != 0 && canvas != nullptr && canvas->patchNumber == number)
+                answer(result);
+        };
+    }
+    int patchNumber = 0;   // one more with every setPatch()
 
     // Cable shake: per-connection random sag offsets for visual redistribution
     std::map<std::pair<const Connector*, const Connector*>, float> cableSagOffsets;
@@ -1002,6 +1025,12 @@ public:
     {
         polyCanvas.setUndoManager(um);
         commonCanvas.setUndoManager(um);
+    }
+
+    void setDialogParent(juce::Component* c)
+    {
+        polyCanvas.setDialogParent(c);
+        commonCanvas.setDialogParent(c);
     }
 
     void setPresetLibrary(ModulePresetLibrary* library)

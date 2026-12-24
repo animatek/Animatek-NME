@@ -6,8 +6,15 @@
 #include "../model/ModulePlacement.h"
 #include "../model/ModuleReplacement.h"
 #include "../model/SnipFileIO.h"
-#include "../midi/ConnectionManager.h"
-#include "../sync/PatchSynchronizer.h"
+// A program with this canvas inside but no MIDI connection of NME's (AG1TEK, a plugin with its own
+// synth) names here a header with its own ConnectionManager and PatchSynchronizer, with the few
+// calls the actions make to them.
+#ifdef NME_EDIT_LINK_HEADER
+ #include NME_EDIT_LINK_HEADER
+#else
+ #include "../midi/ConnectionManager.h"
+ #include "../sync/PatchSynchronizer.h"
+#endif
 #include "../protocol/MorphAssignmentMessage.h"
 #include "../protocol/MorphRangeChangeMessage.h"
 #include "../protocol/KnobAssignmentMessage.h"

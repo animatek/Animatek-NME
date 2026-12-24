@@ -116,7 +116,7 @@ private:
 // ============================================================================
 
 ModuleHelpPopup::ModuleHelpPopup(const NordHelp::ModuleHelp& help,
-                                 juce::Component* relativeTo)
+                                 juce::Component* relativeTo, juce::Component* parent)
     : juce::Component("ModuleHelpPopup")
 {
     setOpaque(true);
@@ -145,18 +145,27 @@ ModuleHelpPopup::ModuleHelpPopup(const NordHelp::ModuleHelp& help,
     int contentH = juce::jmin(prefH, maxContentH);
     setSize(popupW, titleH + contentH);
 
-    // Position: centred on the top-level window
-    if (relativeTo != nullptr)
+    if (parent != nullptr)
     {
-        auto* top = relativeTo->getTopLevelComponent();
-        auto screen = top->localAreaToGlobal(top->getLocalBounds());
-        int x = screen.getX() + (screen.getWidth()  - popupW) / 2;
-        int y = screen.getY() + (screen.getHeight() - getHeight()) / 2;
-        setTopLeftPosition(x, y);
+        setSize(getWidth(), juce::jmin(getHeight(), parent->getHeight()));
+        parent->addAndMakeVisible(this);
+        setCentrePosition(parent->getLocalBounds().getCentre());
     }
+    else
+    {
+        // Position: centred on the top-level window
+        if (relativeTo != nullptr)
+        {
+            auto* top = relativeTo->getTopLevelComponent();
+            auto screen = top->localAreaToGlobal(top->getLocalBounds());
+            int x = screen.getX() + (screen.getWidth()  - popupW) / 2;
+            int y = screen.getY() + (screen.getHeight() - getHeight()) / 2;
+            setTopLeftPosition(x, y);
+        }
 
-    addToDesktop(juce::ComponentPeer::windowHasDropShadow);
-    setVisible(true);
+        addToDesktop(juce::ComponentPeer::windowHasDropShadow);
+        setVisible(true);
+    }
     toFront(true);
     grabKeyboardFocus();
 }
@@ -205,7 +214,7 @@ void ModuleHelpPopup::mouseDrag(const juce::MouseEvent& e)
 
 // static
 ModuleHelpPopup* ModuleHelpPopup::show(const juce::String& moduleFullname,
-                                       juce::Component* relativeTo)
+                                       juce::Component* relativeTo, juce::Component* parent)
 {
     // moduleFullname may be "FullName|ShortName" — try each part
     auto parts = juce::StringArray::fromTokens(moduleFullname, "|", "");
@@ -234,5 +243,5 @@ ModuleHelpPopup* ModuleHelpPopup::show(const juce::String& moduleFullname,
         return nullptr;
     }
 
-    return new ModuleHelpPopup(*help, relativeTo);
+    return new ModuleHelpPopup(*help, relativeTo, parent);
 }
