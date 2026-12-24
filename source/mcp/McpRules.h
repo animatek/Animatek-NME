@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../model/MidiControllers.h"
 #include "../protocol/KnobAssignmentMessage.h"
 #include <juce_core/juce_core.h>
 #include <optional>
@@ -16,15 +17,14 @@ namespace McpRules
     constexpr int kMaxMorphAssignments = 25;
     // Parameter::morphRange is a signed 8-bit span; the canvas drag clamps to it.
     constexpr int kMaxMorphRange = 127;
-    // The parameter context menu offers CC 0-119; 120-127 are channel mode messages.
-    constexpr int kMaxMidiCc = 119;
     // Morph values travel as ordinary parameter changes addressed to this module.
     constexpr int kMorphSection = 2;
     constexpr int kMorphModule = 1;
 
     inline bool isValidMorphGroup(int group) { return group >= 0 && group < kNumMorphGroups; }
     inline bool isValidMorphRange(int range) { return range >= -kMaxMorphRange && range <= kMaxMorphRange; }
-    inline bool isValidMidiCc(int cc) { return cc >= 0 && cc <= kMaxMidiCc; }
+    // The ones the controller picker lets through: not the channel mode messages, nor the two the synth keeps.
+    inline bool isValidMidiCc(int cc) { return cc >= 0 && cc < MidiControllers::count && !MidiControllers::isReserved(cc); }
 
     // The MIDI port a client means, among ports given as parallel id/name lists:
     // its id, its exact name in any case, or a part of its name that only one port

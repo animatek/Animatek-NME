@@ -1910,7 +1910,7 @@ juce::var McpRequestHandler::assignMidiCc(const juce::var& params)
         throw McpError{ "missing_param", "cc is required (0-119)" };
     const int cc = static_cast<int>(params["cc"]);
     if (!McpRules::isValidMidiCc(cc))
-        throw McpError{ "invalid_param", "cc must be 0-119; 120-127 are MIDI channel mode messages" };
+        throw McpError{ "invalid_param", "cc must be 0-119 and not 32 or 64, which the synth keeps for bank change and the sustain pedal" };
     const bool replace = params.hasProperty("replace") && static_cast<bool>(params["replace"]);
 
     int previousCc = -1;

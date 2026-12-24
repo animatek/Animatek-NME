@@ -46,6 +46,8 @@ TEST_CASE("assignment ranges match what the editor's own menus offer")
     CHECK(McpRules::isValidMidiCc(0));
     CHECK(McpRules::isValidMidiCc(119));
     CHECK_FALSE(McpRules::isValidMidiCc(120));
+    CHECK_FALSE(McpRules::isValidMidiCc(32));   // bank change
+    CHECK_FALSE(McpRules::isValidMidiCc(64));   // sustain pedal
 }
 
 // The ports of a Linux machine with G1-Emu, a real G1 on a UM-ONE and a sound

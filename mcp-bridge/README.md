@@ -130,7 +130,7 @@ Assignments (undoable, through the same actions as the canvas):
   parameter_id?, slot?)` and `unassign_morph(section, container_index, ...)` —
   group 0-3, signed range -127..127, at most 25 morph assignments per patch.
 - `assign_midi_cc(cc, <target as for assign_knob>, replace?, slot?)` and
-  `unassign_midi_cc(cc, slot?)` — CC 0-119.
+  `unassign_midi_cc(cc, slot?)` — CC 0-119, except 32 and 64 (the synth keeps those).
 
 Playing it:
 

@@ -76,6 +76,7 @@ set(NME_SHARED_SOURCES
     source/model/ModulePresets.cpp
     source/model/ModuleTags.cpp
     source/model/LightMeterLayout.cpp
+    source/model/MidiControllers.cpp
     source/model/Patch.cpp
     source/model/PatchParser.cpp
     source/model/PatchSerializer.cpp
@@ -130,7 +131,9 @@ set(NME_SHARED_SOURCES
     source/ui/EditorOptionsDialog.cpp
     source/ui/ShortcutsDialog.cpp
     source/ui/ShortcutTable.cpp
+    source/ui/SearchPopup.cpp
     source/ui/QuickAddPopup.cpp
+    source/ui/CcPicker.cpp
     source/ui/PatchBrowserPanel.cpp
     source/ui/PresetBrowserWindow.cpp
     source/ui/BankTransferDialog.cpp

@@ -174,6 +174,12 @@ with the patch when you share it.
   true here as it moves, and every edit undoes in one step.
 - Right-click a parameter to assign it to a **morph group**, a **hardware
   knob**, or a **MIDI controller**, and to **lock** it against randomization.
+- **MIDI Controller...** in that menu opens a small box: type a number (`74`) or
+  a name (`cutoff`, `mod wheel`) and press `Enter`, or click a row. Each row says
+  which parameter has that controller now; choosing one that is taken moves it
+  here, because a controller drives one parameter. **Remove CC** takes away the
+  one it has. 32 and 64 (bank change and the sustain pedal) are kept by the
+  synth, as in the original editor. The four morph dials have the same box.
 - **Click a frequency display** on an oscillator, a slave LFO or a filter and it
   changes the units it reads in, the way the original editor does. An absolute
   frequency alternates between hertz and the note it lands on; a slave
