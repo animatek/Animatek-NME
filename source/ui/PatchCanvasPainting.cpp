@@ -754,9 +754,9 @@ juce::Colour PatchCanvas::wireframeInk(const Module& m) const
 void PatchCanvas::paintTitle(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme)
 {
     g.setFont(juce::FontOptions("Fira Sans", 12.5f, juce::Font::bold));
-    g.drawFittedText(m.getTitle(), bounds.getX() + 4, bounds.getY() + 2,
-                     juce::jmin(theme.titleRight, bounds.getWidth()) - 7, 12,
-                     juce::Justification::centredLeft, 1, 0.65f);
+    texts->drawSqueezed(g, m.getTitle(), bounds.getX() + 4, bounds.getY() + 2,
+                        juce::jmin(theme.titleRight, bounds.getWidth()) - 7, 12,
+                        juce::Justification::centredLeft, 0.65f);
 }
 
 void PatchCanvas::paintModuleBackground(juce::Graphics& g, const Module& m, juce::Rectangle<int> bounds, const ModuleTheme& theme)
@@ -1100,10 +1100,10 @@ void PatchCanvas::paintLabels(juce::Graphics& g, const Module& m, juce::Rectangl
             const int startY = bounds.getY() + label.y;
             for (int i = 0; i < lines.size(); ++i)
             {
-                g.drawText(lines[i],
-                           bounds.getX() + label.x, startY + i * lineH,
-                           60, lineH,
-                           juce::Justification::centredLeft, true);
+                texts->draw(g, lines[i],
+                            bounds.getX() + label.x, startY + i * lineH,
+                            60, lineH,
+                            juce::Justification::centredLeft, true);
             }
         }
         else if (m.getDescriptor()->index == 58 && label.text == "Bend")
@@ -1120,11 +1120,11 @@ void PatchCanvas::paintLabels(juce::Graphics& g, const Module& m, juce::Rectangl
         }
         else
         {
-            g.drawText(label.text,
-                       bounds.getX() + label.x, bounds.getY() + label.y,
-                       label.width, label.height,
-                       label.centred ? juce::Justification::centred
-                                     : juce::Justification::centredLeft, true);
+            texts->draw(g, label.text,
+                        bounds.getX() + label.x, bounds.getY() + label.y,
+                        label.width, label.height,
+                        label.centred ? juce::Justification::centred
+                                      : juce::Justification::centredLeft, true);
         }
     }
 }
@@ -2198,10 +2198,10 @@ void PatchCanvas::paintButtons(juce::Graphics& g, const Module& m, juce::Rectang
 
                     g.setColour(activeScheme_.moduleText);
                     g.setFont(juce::Font(juce::FontOptions().withHeight(7.5f)));
-                    g.drawText(valStr,
-                               static_cast<int>(bx), static_cast<int>(by + arrowH),
-                               static_cast<int>(bw), static_cast<int>(valH),
-                               juce::Justification::centred, false);
+                    texts->draw(g, valStr,
+                                static_cast<int>(bx), static_cast<int>(by + arrowH),
+                                static_cast<int>(bw), static_cast<int>(valH),
+                                juce::Justification::centred, false);
                     g.setColour(activeScheme_.incrementFg);
                 }
 
@@ -2274,7 +2274,7 @@ void PatchCanvas::paintButtons(juce::Graphics& g, const Module& m, juce::Rectang
 
                 const float availW = juce::jmax(1.0f, sw - 2.0f);
                 juce::Font font(juce::FontOptions("Fira Sans", fontSize, juce::Font::bold));
-                const float naturalW = font.getStringWidthFloat(label);
+                const float naturalW = texts->widthOf(font, label);
                 if (naturalW > availW)
                 {
                     fontSize = juce::jmax(4.5f, fontSize * (availW / naturalW));
@@ -2283,10 +2283,10 @@ void PatchCanvas::paintButtons(juce::Graphics& g, const Module& m, juce::Rectang
 
                 g.setColour(labelColour);
                 g.setFont(font);
-                g.drawText(label,
-                           static_cast<int>(sx + ox), static_cast<int>(sy + oy),
-                           static_cast<int>(sw), static_cast<int>(sh),
-                           juce::Justification::centred, false);
+                texts->draw(g, label,
+                            static_cast<int>(sx + ox), static_cast<int>(sy + oy),
+                            static_cast<int>(sw), static_cast<int>(sh),
+                            juce::Justification::centred, false);
             }
         };
 
@@ -2559,10 +2559,10 @@ void PatchCanvas::paintTextDisplays(juce::Graphics& g, const Module& m, juce::Re
             // the module text colour so it stays legible on any canvas.
             g.setColour(activeScheme_.wireframe ? wireframeInk(m) : juce::Colours::white);
             g.setFont(juce::FontOptions(8.5f));
-            g.drawText(displayStr,
-                       static_cast<int>(dx), static_cast<int>(renderY),
-                       static_cast<int>(dw), static_cast<int>(renderH),
-                       juce::Justification::centred, true);
+            texts->draw(g, displayStr,
+                        static_cast<int>(dx), static_cast<int>(renderY),
+                        static_cast<int>(dw), static_cast<int>(renderH),
+                        juce::Justification::centred, true);
         }
 
         // Partial format: draw ◄ ► arrow buttons below the display box

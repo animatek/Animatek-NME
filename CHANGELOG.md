@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **El lienzo se dibuja hasta nueve veces más rápido** (2026-12-24, Claude; rama `ag1tek-host`). JUCE tarda un cuarto de
+  milisegundo en preparar un texto y solo recuerda los 128 últimos; un patch grande enseña más, así que en cada repintado
+  los preparaba todos otra vez. Ahora el lienzo lleva su propia memoria de textos (`CanvasText`). Dibujar la ventana de
+  AG1TEK entera, a 1280 x 800: un patch con un módulo de cada tipo, de 140 a 15 ms; WavetableSynth, de 54 a 9. Se nota al
+  desplazarse y con el zoom, sobre todo en ventanas grandes (4K: de 299 a 63). Comprobado: 304 patches dibujados antes y
+  después, idénticos punto por punto; `nme_tests` normal y con ASan/UBSan.
 - **Los nombres de los módulos no se meten debajo de los controles, y el Mutator cabe en una columna** (2026-12-24,
   Claude, a petición de Javier para AG1TEK; rama `ag1tek-host`):
   - **El nombre de un módulo acaba donde empieza lo primero que hay en su línea** (`ModuleTheme::titleRight`, calculado

@@ -11,6 +11,7 @@
 #include "../help/ModuleHelpPopup.h"
 #include "ColorScheme.h"
 #include "CableLift.h"
+#include "CanvasText.h"
 #include "ValueSpinner.h"
 #include <set>
 #include <vector>
@@ -704,6 +705,7 @@ private:
     float zoomBeforeSelection = 1.0f;
     juce::Point<int> viewBeforeSelection;
     ColorScheme activeScheme_ = kDarkTheme;
+    juce::SharedResourcePointer<CanvasText> texts;
     ThemeId activeThemeId_ = ThemeId::Dark;
     inline static OverlayMode overlayMode = OverlayMode::Off;
     inline static bool cablesHidden = false;
