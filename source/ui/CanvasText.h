@@ -29,6 +29,13 @@ public:
                           [&](const Key&) { return font.getStringWidthFloat(text); });
     }
 
+    // The default typeface is another one: the texts are kept by its name, which has not changed.
+    void clear()
+    {
+        texts.clear();
+        widths.clear();
+    }
+
 private:
     static constexpr float kCut = 0.0f, kEllipsis = -1.0f;   // or the scale it can be squeezed to
 

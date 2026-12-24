@@ -235,7 +235,6 @@ MutatorPanel::MutatorPanel()
         addAndMakeVisible(s);
         l.setText(name, juce::dontSendNotification);
         l.setJustificationType(juce::Justification::centred);
-        l.setFont(AppTheme::uiFont(12.5f).withStyle("Bold"));
         addAndMakeVisible(l);
     };
     setupKnob(probSlider, probLabel, "Probability", Mutator::probabilityForRange(0.19f), false);
@@ -276,7 +275,6 @@ MutatorPanel::MutatorPanel()
     // Audition morph time (applies when clicking a sound)
     auditionLabel.setText("Audition", juce::dontSendNotification);
     auditionLabel.setJustificationType(juce::Justification::centredRight);
-    auditionLabel.setFont(AppTheme::uiFont(12.5f).withStyle("Bold"));
     addAndMakeVisible(auditionLabel);
     auditionTimeBox.addItem("Instant", 1);
     auditionTimeBox.addItem("0.5 s", 2);
@@ -293,10 +291,7 @@ MutatorPanel::MutatorPanel()
     quickLockLabel.setText(juce::String::fromUTF8("QUICK LOCKS  \xc2\xb7  lit = not evolved, Solo = only this one"),
                            juce::dontSendNotification);
     for (auto* l : { &tempLabel, &variationsLabel, &quickLockLabel })
-    {
-        l->setFont(AppTheme::uiFont(12.5f).withStyle("Bold"));
         addAndMakeVisible(*l);
-    }
 
     for (int i = 0; i < kNumMutCategories; ++i)
     {
@@ -343,6 +338,8 @@ void MutatorPanel::applyTheme()
         l->setColour(juce::Label::textColourId, AppTheme::palette().textSecondary);
     for (auto* l : { &quickLockLabel, &tempLabel, &variationsLabel })
         l->setColour(juce::Label::textColourId, AppTheme::palette().textMuted);
+    for (auto* l : { &probLabel, &rangeLabel, &crossProbLabel, &auditionLabel, &quickLockLabel, &tempLabel, &variationsLabel })
+        l->setFont(AppTheme::uiFont(12.5f).withStyle("Bold"));
     // Mutate is the main action
     mutateBtn.setColour(juce::TextButton::buttonColourId, AppTheme::palette().accentActive);
     mutateBtn.setColour(juce::TextButton::textColourOffId, AppTheme::palette().backgroundMain);

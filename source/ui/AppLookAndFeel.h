@@ -528,7 +528,7 @@ public:
     // marked by a thin outline, fainter at rest and in the full text colour under the mouse. A
     // button that is the thing to press (OK, Save, Start: given an accent as its colour) or that
     // is switched on is outlined in that accent, with a faint wash of it.
-    static constexpr float controlRadius = 2.0f;
+    inline static float controlRadius = 2.0f;   // a host of this canvas may want rounder corners
 
     static juce::Colour outlineColour(bool enabled, bool over)
     {

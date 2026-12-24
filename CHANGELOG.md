@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Quien lleve el lienzo dentro puede vestirlo a su manera** (2026-12-24, Claude, para AG1TEK; rama `ag1tek-host`). Las
+  esquinas de botones y campos se pueden cambiar (`AppLookAndFeel::controlRadius`), `CanvasText::clear()` tira los textos
+  preparados cuando la letra es otra, y los rótulos del Mutator cogen su letra en `applyTheme()`, así que cambian con él
+  abierto. En NME, todo igual. Comprobado: `nme_tests` normal y con ASan/UBSan.
 - **El lienzo se dibuja hasta nueve veces más rápido** (2026-12-24, Claude; rama `ag1tek-host`). JUCE tarda un cuarto de
   milisegundo en preparar un texto y solo recuerda los 128 últimos; un patch grande enseña más, así que en cada repintado
   los preparaba todos otra vez. Ahora el lienzo lleva su propia memoria de textos (`CanvasText`). Dibujar la ventana de
