@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Cuatro fallos encontrados probando AG1TEK, que también tiene NME** (2026-12-24, Claude; rama `ag1tek-host`):
+  - **La barra vertical del NoteSeqB cambiaba la nota 2** en el sinte (iba como parámetro 1, el de esa nota) y, al
+    soltarla, también en el patch. Ahora es solo la vista: se guarda con el patch, se deshace y no se manda.
+  - **Tender un cable donde ya había otro igual** dejaba un paso de deshacer, y Ctrl+Z borraba el cable que ya estaba.
+    Ahora no cuenta como cambio.
+  - **Un NoteSeqB recién puesto se abría en otra altura** después de guardar y volver a abrir (su zoom y su posición
+    valían 0, por debajo de su mínimo). Ahora empieza en 3 y 52, lo que llevan 1.044 de los 1.381 de la librería.
+  - **Archivos con el patch escrito dos o tres veces seguidas** (15 de 33.291 en la librería, los GobrinIce de Schubert
+    por ejemplo): se leían enteros, con cada módulo encima de su doble y sin sus valores al volver a abrirlos. Ahora se
+    lee la primera copia.
+  - Comprobado: `nme_tests` normal y con ASan/UBSan, con dos casos nuevos en `tests/test_pch_text.cpp`; la barra y el
+    cable, con las pruebas de AG1TEK, que fallaban antes; y 440 patches al azar de la librería, que se guardan y se
+    vuelven a leer iguales. Falta probarlo a mano en NME y en un G1 real.
 - **El lienzo, dentro de otro programa** (2026-12-24, Claude, para AG1TEK; rama `ag1tek-host`): `setDialogParent()` abre
   los menús, el buscador de módulos (doble clic), los cuadros de texto y la ayuda (F1) dentro de la ventana que se le
   diga, en vez de en ventanas sueltas, que en un DAW se quedan detrás o sin teclado. Sin llamarla, todo sigue como

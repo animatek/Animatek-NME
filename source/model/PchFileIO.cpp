@@ -1,5 +1,6 @@
 #include "PchFileIO.h"
 #include <cstring>
+#include <utility>
 
 PchFileIO::PchFileIO(const ModuleDescriptions& moduleDescs)
     : descs(moduleDescs)
@@ -366,6 +367,7 @@ std::unique_ptr<Patch> PchFileIO::readText(const juce::String& text, const juce:
         return readLegacyText(allLines, name);
 
     // Parse sections: find [SectionName] ... [/SectionName] blocks
+    bool headerSeen = false;
     int i = 0;
     while (i < allLines.size())
     {
@@ -379,6 +381,11 @@ std::unique_ptr<Patch> PchFileIO::readText(const juce::String& text, const juce:
 
             auto sectionName = line.substring(1, closeBracket).toLowerCase();
             auto closeTag = "[/" + line.substring(1, closeBracket + 1);
+
+            // Some files carry the whole patch two or three times over, one after the
+            // other. Read in full, every module sat on top of its double.
+            if (sectionName == "header" && std::exchange(headerSeen, true))
+                break;
 
             // Collect lines until closing tag
             juce::StringArray sectionLines;

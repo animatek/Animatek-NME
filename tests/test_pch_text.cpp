@@ -78,3 +78,27 @@ TEST_CASE("a module of a type nobody describes is left out and counted")
     REQUIRE(io.readText(kText, "Known") != nullptr);
     CHECK(io.unknownModules() == 0);
 }
+
+TEST_CASE("a file with the patch written twice holds it once")
+{
+    PchFileIO io(descriptions());
+    const auto once = io.readText(kText, "Twice");
+    const auto twice = io.readText(juce::String(kText) + kText, "Twice");
+    REQUIRE(once != nullptr);
+    REQUIRE(twice != nullptr);
+    CHECK(io.writeText(*twice) == io.writeText(*once));
+}
+
+// The piano roll's zoom and position start at 1 and 6: left at 0 they came back from
+// a saved patch as something else, and the roll opened somewhere else.
+TEST_CASE("a NoteSeqB nobody has scrolled opens where it was")
+{
+    PchFileIO io(descriptions());
+    auto patch = io.readText(juce::String(kText).replace("2 4 1 0 \r\n", "2 4 1 0 \r\n3 90 2 0 \r\n"), "View");
+    REQUIRE(patch != nullptr);
+    CHECK(patch->getPolyVoiceArea().getModules().size() == 3);
+    const auto text = io.writeText(*patch);
+    auto again = io.readText(text, "View");
+    REQUIRE(again != nullptr);
+    CHECK(io.writeText(*again) == text);
+}

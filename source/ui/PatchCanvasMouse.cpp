@@ -1268,10 +1268,10 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                         static_cast<int>(std::round(static_cast<float>(pd->maxValue)
                             - normY * static_cast<float>(pd->maxValue - pd->minValue))));
 
+                    // Like the zoom, a class="custom" parameter: display-only, and
+                    // index 1 like "note 2", so it is never sent.
                     int oldValue = scrollParam->getValue();
                     scrollParam->setValue(newValue);
-                    if (parameterChangeCallback)
-                        parameterChangeCallback(area.section, m.getContainerIndex(), pd->index, newValue);
 
                     dragState.type = DragState::NoteSeqScrollbar;
                     dragState.module = &m;
@@ -2295,17 +2295,6 @@ void PatchCanvas::mouseDrag(const juce::MouseEvent& e)
         {
             dragState.parameter->setValue(newValue);
             repaint();
-
-            if (autoUploadOn && parameterChangeCallback && newValue != dragState.lastSentValue)
-            {
-                auto now = juce::Time::getMillisecondCounter();
-                if (now - dragState.lastSendTime >= paramSendIntervalMs)
-                {
-                    parameterChangeCallback(dragState.section, dragState.module->getContainerIndex(), pd->index, newValue);
-                    dragState.lastSentValue = newValue;
-                    dragState.lastSendTime = now;
-                }
-            }
         }
         return;
     }
@@ -2571,9 +2560,15 @@ void PatchCanvas::mouseUp(const juce::MouseEvent& e)
                 && sameAsLiftedCable(outMod->getContainerIndex(), outConn,
                                      inMod->getContainerIndex(), inConn);
 
+            // Joined already: addConnection leaves that cable as it is, so a new one
+            // on top of it is no edit, and undoing it would take the old one away.
+            const auto& cables = container.getConnections();
+            const bool joined = std::any_of(cables.begin(), cables.end(),
+                [&](const Connection& c) { return c.output == outConn && c.input == inConn; });
+
             // Dropped straight back where it came from: nothing to move, and
             // nothing goes to the synth or onto the undo stack for it.
-            if (sameAsLifted)
+            if (sameAsLifted || (joined && !dragState.rerouting))
                 outConn = inConn = nullptr;
 
             if (outConn && inConn)
@@ -2590,7 +2585,7 @@ void PatchCanvas::mouseUp(const juce::MouseEvent& e)
                 else
                     container.addConnection(outConn, inConn);
 
-                if (cableCreatedCallback && dragState.module && outMod && inMod)
+                if (cableCreatedCallback && !joined && dragState.module && outMod && inMod)
                     cableCreatedCallback(dragState.section,
                         outMod->getContainerIndex(), outConn->getDescriptor()->index, outConn->getDescriptor()->isOutput,
                         inMod->getContainerIndex(), inConn->getDescriptor()->index, inConn->getDescriptor()->isOutput);
@@ -2641,6 +2636,17 @@ void PatchCanvas::mouseUp(const juce::MouseEvent& e)
         morphRangeChangeCallback(dragState.section, dragState.module->getContainerIndex(),
                                  dragState.parameter->getDescriptor()->index,
                                  span, direction);
+        dragState = DragState();
+        return;
+    }
+
+    // NoteSeqB's bar: kept in the patch, with its undo step, and never sent.
+    if (dragState.type == DragState::NoteSeqScrollbar)
+    {
+        const int finalValue = dragState.parameter->getValue();
+        if (customParameterChangeCallback && dragState.module != nullptr && finalValue != dragState.startValue)
+            customParameterChangeCallback(dragState.section, dragState.module->getContainerIndex(),
+                                          dragState.parameter->getDescriptor()->index, dragState.startValue, finalValue);
         dragState = DragState();
         return;
     }
