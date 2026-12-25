@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Cuatro maneras de perder un patch, cerradas** (2026-12-25, Claude, con una revisión de Codex; pedido por Javier):
+  - **Store con un clic** guardaba un patch abierto de disco en la posición del banco del patch anterior, sin preguntar.
+    Al abrir un archivo, el slot olvida esa posición y Store pregunta dónde.
+  - **Ctrl+S** después de traer otro patch del sinte lo escribía encima del archivo que había antes en el slot. Ahora
+    pregunta dónde; si lo que llega es el mismo patch, sigue guardando en su archivo.
+  - **LOCAL es de verdad solo en el editor.** Deshacer, los knobs, los nombres, los morphs y las asignaciones de un slot
+    LOCAL llegaban al sinte y cambiaban el patch que tenía allí. El corte está en un solo sitio
+    (`ConnectionManager::setSlotDetached`), por donde pasan todos, también el MCP. Un Store o un patch nuevo, que sí
+    mandan el patch entero, quitan el LOCAL. El cambio de voces sube el slot que se ve, y no el que tenga el foco en el sinte.
+  - **Los cambios sin guardar** parecían guardados tras escribir una copia en otro sitio: lo hacía el plugin cada dos
+    segundos con el proyecto, y el MCP. Abrir otra vez ese patch desde AG1TEK los perdía sin avisar.
+  Comprobado: test nuevo en `tests/test_midi_lifecycle.cpp`, la suite entera (también con ASan/UBSan), y el NME de antes y
+  este contra un G1 emulado con los mismos pasos: el de antes falla en los cuatro y este en ninguno. Sin probar con un G1
+  real, ni el plugin dentro de un DAW, ni en Windows o macOS.
 - **Editar aquí el patch que se tiene en AG1TEK** (2026-12-25, Claude; pedido por Javier): el botón "Open in Animatek NME"
   del plugin lo abre en un slot libre, solo en el editor (no se manda al G1), y al guardarlo con Ctrl+S el plugin vuelve a
   leerlo. Si no hay slot libre, pregunta en cuál; si ya estaba abierto y con cambios sin guardar, pregunta antes de

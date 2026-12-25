@@ -243,6 +243,7 @@ private:
     void takeHandedPatch();
     void openHandedPatch(const juce::File& file);
     bool synthsSettling();
+    juce::String patchContent(const Patch& patch) const;
     juce::String slotContent(int slot);   // its .pch, without the id of its extras
     juce::File handedPatch;
     juce::uint32 startedAt = 0;
@@ -481,6 +482,10 @@ private:
     // than one: not an answer, but the shortlist the store dialog opens on.
     std::vector<std::pair<int, int>> slotBankCandidates[numSlots];
     void setSlotLocal(int slot, bool local);
+    // The slot's patch has just been handed to the synth (uploadPatch): its edits go there from now on.
+    void linkSlotToSynth(int slot);
+    // The slot holds another patch: the bank position of the one before is not its own.
+    void forgetBankLocation(int slot);
 
     int activeSlot = 0;  // Which slot is currently displayed in the UI
     int pendingBrowserLoadSlot = -1;  // Directed browser load target, while patch data is in flight

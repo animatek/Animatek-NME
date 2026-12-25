@@ -126,6 +126,14 @@ public:
     // (sendParameter).
     void sendEdit(const std::vector<uint8_t>& sysex);
 
+    // A LOCAL slot: the editor's patch there is not the one the synth holds in it, so no edit of
+    // it goes out (parameters, titles, sendEdit) until a patch is uploaded or fetched. Here and
+    // not in each control: the inspector, the canvas, undo, the variations and the MCP all come
+    // through these. Uploads, fetches and stores are not edits, and go as always.
+    void setSlotDetached(int slot, bool detached)
+    { if (slot >= 0 && slot < 4) slotDetached[static_cast<size_t>(slot)] = detached; }
+    bool isSlotDetached(int slot) const { return slotDetached[static_cast<size_t>(slot & 0x03)]; }
+
     // OS update (OsUpdate.h). A synth in its boot ROM's update utility answers the greeting
     // but is not connected: it takes nothing an editor sends but the update, which goes out
     // as long as the ports are open. greetSynth() asks who is there.
@@ -509,6 +517,7 @@ private:
     // Pid per slot: patch generations advance independently per slot, and a
     // background slot's fetch/NewPatchInSlot must not contaminate the pid
     // used for the focused slot (or vice versa for queued structural edits).
+    std::array<bool, 4> slotDetached { false, false, false, false };
     std::array<int, 4> slotPatchIds { 0, 0, 0, 0 };
     // True when the editor holds a model for the slot that matches the synth
     // (set by a complete fetch delivery or a finished editor upload). While

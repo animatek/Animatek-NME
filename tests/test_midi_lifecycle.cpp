@@ -481,3 +481,44 @@ TEST_CASE("An edit sent while acked edits wait goes out after them, in order")
     REQUIRE(frames.size() == 6);
     CHECK(params(5) == std::vector<uint8_t>{1, 0x40, 1, 2, 0, 50});
 }
+
+// LOCAL: a patch open in the editor only. Undo, the inspector and the assignments used to reach
+// the synth's slot all the same, which holds another patch (2026-12-25).
+TEST_CASE("Nothing edited in a LOCAL slot reaches the synth, and the other slots still do")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    connection.setSlotDetached(1, true);
+    frames.clear();
+
+    const auto edit = [&connection](int slot) {
+        connection.sendParameter(slot, 1, 2, 0, 40);
+        connection.sendParameterFromUser(slot, 1, 2, 0, 41);
+        connection.queueParameter(slot, 1, 2, 1, 7);
+        connection.sendEdit(SysEx::encode(0x17, slot, {0x01, 0x25, 0x01, 0x02, 0x00}));
+        connection.sendPatchTitle(slot, "Other");
+        connection.sendModuleTitle(slot, 1, 2, "Osc");
+        dispatchFor(120);
+    };
+    edit(1);
+    CHECK(frames.empty());
+
+    edit(2);
+    CHECK(frames.size() >= 6);
+    for (const auto& f : frames)
+        CHECK((f[2] & 0x03) == 2);
+    receive(connection.getProtocol(), NmCmd::ACK, {0, 0x7f, 0});
+
+    // A change waiting its turn when the slot turns LOCAL does not go out either.
+    connection.setSlotDetached(1, false);
+    frames.clear();
+    connection.queueParameter(1, 1, 2, 1, 9);
+    connection.setSlotDetached(1, true);
+    dispatchFor(120);
+    CHECK(frames.empty());
+
+    connection.setSlotDetached(1, false);
+    connection.sendParameter(1, 1, 2, 0, 42);
+    CHECK(frames.size() == 1);
+}

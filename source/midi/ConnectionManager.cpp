@@ -1150,6 +1150,7 @@ void ConnectionManager::sendParameter(int slot, int section, int moduleId, int p
         DBG("sendParameter: NOT CONNECTED");
         return;
     }
+    if (isSlotDetached(slot)) return;
 
     // Edits made while a full upload is in flight belong to the authoritative
     // editor patch, but must wait until the section stream has completed.
@@ -1195,7 +1196,7 @@ void ConnectionManager::sendParameter(int slot, int section, int moduleId, int p
 
 void ConnectionManager::sendParameterFromUser(int slot, int section, int moduleId, int parameterId, int value)
 {
-    const bool blocked = !isConnected()
+    const bool blocked = !isConnected() || isSlotDetached(slot)
                       || (waitingForUploadAck && slot == uploadSlot)
                       || ((waitingForPatchAck || collectingSections) && slot == pendingPatchSlot);
 
@@ -1223,7 +1224,7 @@ void ConnectionManager::sendParameterFromUser(int slot, int section, int moduleI
 
 void ConnectionManager::queueParameter(int slot, int section, int moduleId, int parameterId, int value)
 {
-    if (!isConnected()) return;
+    if (!isConnected() || isSlotDetached(slot)) return;
 
     // Only the fetched slot's own edits are meaningless (its model is about to be
     // replaced). Another slot's edits must still be queued, matching the slot-scoped
@@ -1345,6 +1346,7 @@ void ConnectionManager::sendModuleTitle(int slot, int section, int moduleIndex,
         DBG("sendModuleTitle: NOT CONNECTED");
         return;
     }
+    if (isSlotDetached(slot)) return;
 
     const int pid = getPatchId(slot);
     SetModuleTitleMessage msg(pid, section, moduleIndex, title);
@@ -1383,7 +1385,7 @@ void ConnectionManager::sendRawSysEx(const std::vector<uint8_t>& sysex)
 
 void ConnectionManager::sendEdit(const std::vector<uint8_t>& sysex)
 {
-    if (!isConnected())
+    if (!isConnected() || (sysex.size() > 2 && isSlotDetached(sysex[2] & 0x03)))
         return;
     if (!queueBehindAckedEdits(sysex))
         sendRawSysEx(sysex);

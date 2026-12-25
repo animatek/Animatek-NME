@@ -605,6 +605,21 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
               p->patchNotes = safeThis->slotPatches[targetSlot]->patchNotes;
           }
 
+          // Another patch than the one that was here: Ctrl+S must not write it into that one's
+          // file. The same one read again (the synth may list its cables in another order) keeps it.
+          if (safeThis->slotPatchFiles[targetSlot] != juce::File()) {
+            const auto lines = [&](const Patch& patch) {
+              auto l = juce::StringArray::fromLines(safeThis->patchContent(patch));
+              l.sort(false);
+              return l;
+            };
+            const auto& old = safeThis->slotPatches[targetSlot];
+            if (old == nullptr || p == nullptr || lines(*old) != lines(*p)) {
+              safeThis->slotPatchFiles[targetSlot] = juce::File();
+              safeThis->slotFileContent[targetSlot] = {};
+            }
+          }
+
           safeThis->slotPatches[targetSlot] = std::move(p);
           ++safeThis->slotPatchGeneration[targetSlot];
           if (safeThis->slotPatches[targetSlot]) {
@@ -753,7 +768,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
       [this](int morphIndex, int keyboard) {
         if (!currentPatch()) return;
         currentPatch()->morphKeyboard[static_cast<size_t>(morphIndex)] = keyboard;
-        if (synthHub.isConnectedSlot(activeSlot)) {
+        if (synthHub.isConnectedSlot(activeSlot) && !slotIsLocal[activeSlot]) {
           // Must address activeSlot, not the hardware-focused slot — every
           // sibling callback here was already updated to do this; this one
           // was missed (found in code review).
@@ -794,7 +809,9 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
       [this, voiceUploadGen = std::make_shared<int>(0)](int voices) {
         if (!currentPatch()) return;
         mainLayout->getStatusBar().showMessage("Voices: " + juce::String(voices), 2000);
-        if (!synthHub.active().isConnected()) return;
+        // This slot's, and not the one with focus on the synth: a slot is not always followed there.
+        const int slot = activeSlot;
+        if (!synthHub.isConnectedSlot(slot) || slotIsLocal[slot]) return;
 
         const int gen = ++(*voiceUploadGen);
         auto capturedGen = voiceUploadGen;
@@ -806,16 +823,15 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
         // cycle is released as soon as a terminal branch runs (upload sent, or
         // superseded/disconnected — no further timer scheduled).
         auto attempt = std::make_shared<std::function<void()>>();
-        *attempt = [safeThis, capturedGen, gen, attempt]() {
+        *attempt = [safeThis, capturedGen, gen, slot, attempt]() {
           if (!safeThis || *capturedGen != gen) return;  // superseded by a newer press
-          if (!safeThis->synthHub.active().isConnected() || !safeThis->currentPatch()) return;
-          if (safeThis->synthHub.active().isUploadingPatch()) {
+          if (!safeThis->synthHub.isConnectedSlot(slot) || !safeThis->slotPatches[slot] || safeThis->slotIsLocal[slot]) return;
+          if (safeThis->synthHub.isUploadingPatch(slot)) {
             // An upload (this slot's or another's) is mid-flight — try again shortly.
             juce::Timer::callAfterDelay(80, *attempt);
             return;
           }
-          safeThis->synthHub.uploadPatch(
-              safeThis->synthHub.getCurrentSlot(), *safeThis->currentPatch());
+          safeThis->synthHub.uploadPatch(slot, *safeThis->slotPatches[slot]);
         };
         juce::Timer::callAfterDelay(200, *attempt);
       });
@@ -2592,9 +2608,8 @@ bool MainComponent::replacePatchInSlot(int slot, std::unique_ptr<Patch> patch,
   ++slotPatchGeneration[slot];
   slotPatchFiles[slot] = sourceFile;
   // Whatever bank location this slot held belongs to the patch just replaced.
-  synthHub.clearSlotBankLocation(slot);
-  slotBankCandidates[slot].clear();
-  slotPatchFromSynth[slot] = false;
+  forgetBankLocation(slot);
+  slotFileContent[slot] = sourceFile.existsAsFile() ? slotContent(slot) : juce::String();
 
   // Re-point this slot's canvas immediately, before anything else can lay it
   // out or paint it: the Patch it was showing has just been destroyed by the
@@ -2744,7 +2759,8 @@ void MainComponent::newPatch() {
     knobFloaterWindow->setPatch(currentPatch().get());
   if (patchNotesFloaterWindow)
     patchNotesFloaterWindow->setPatch(currentPatch().get());
-  synthHub.clearSlotBankLocation(activeSlot);
+  slotFileContent[activeSlot] = {};
+  forgetBankLocation(activeSlot);
   updateStoreLocationDisplay();
   mainLayout->getSlotBar().setSlotName(activeSlot, currentPatch()->getName());
   mainLayout->getStatusBar().setConnectionStatus("New Patch", false);
@@ -2755,6 +2771,7 @@ void MainComponent::newPatch() {
     synthHub.uploadPatch(activeSlot, *currentPatch());
     currentSynchronizer() = std::make_unique<PatchSynchronizer>(*currentPatch(), synthHub.forSlot(activeSlot), SynthHub::local(activeSlot));
   }
+  setSlotLocal(activeSlot, !synthHub.isConnectedSlot(activeSlot));
 
   undoManager().clearUndoHistory();
   rebuildUndoContext(activeSlot);
@@ -2828,7 +2845,10 @@ void MainComponent::saveSlotPatchAs(int slot) {
         auto file = result.hasFileExtension(".pch") ? result
                                                      : result.withFileExtension("pch");
         bool ok = saveSlotPatchToFile(slot, file);
-        if (ok) slotPatchFiles[slot] = file;
+        if (ok) {
+          slotPatchFiles[slot] = file;
+          slotFileContent[slot] = slotContent(slot);
+        }
         mainLayout->getStatusBar().showMessage(
             ok ? "Saved: " + file.getFileName()
                : "ERROR: Failed to save: " + file.getFileName(),
@@ -2856,6 +2876,10 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
 
   stopInterpolation("disk patch load");
 
+  // A dialog's name still on the synth's display goes back to what it was while the slot is linked.
+  if (synthCaptionSlot == activeSlot)
+    clearSynthCaption();
+
   // CRITICAL: Destroy synchronizer BEFORE replacing patch
   currentSynchronizer().reset();
   // Clear inspector before replacing patch — it points into the old patch, and
@@ -2870,6 +2894,7 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
   currentPatch() = std::move(patch);
   ++slotPatchGeneration[activeSlot];
   currentPatchFile() = file;
+  forgetBankLocation(activeSlot);   // or Quick Store would write this one over the last one's
   clearSnapshots(activeSlot);
 
   // Load variations sidecar if present (keeps the .pch itself 100% standard)
@@ -2891,6 +2916,7 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
   if (patchNotesFloaterWindow)
     patchNotesFloaterWindow->setPatch(currentPatch().get());
   mainLayout->getSlotBar().setSlotName(activeSlot, currentPatch()->getName());
+  updateStoreLocationDisplay();
   mainLayout->getStatusBar().showMessage("Loaded: " + file.getFileName(), 3000);
   updateDspLoadDisplay();
 
@@ -3091,8 +3117,23 @@ void MainComponent::setSlotLocal(int slot, bool local) {
   if (slot < 0 || slot >= numSlots)
     return;
   slotIsLocal[slot] = local;
+  synthHub.forSlot(slot).setSlotDetached(SynthHub::local(slot), local);
   mainLayout->getSlotBar().setSlotLocal(slot, local);
   mainLayout->getPatchArea().getView(slot).setLocal(local);
+}
+
+void MainComponent::linkSlotToSynth(int slot) {
+  if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr || !slotIsLocal[slot])
+    return;
+  slotSynchronizers[slot] = std::make_unique<PatchSynchronizer>(
+      *slotPatches[slot], synthHub.forSlot(slot), SynthHub::local(slot));
+  setSlotLocal(slot, false);   // a failed upload makes it LOCAL again (setUploadFailedCallback)
+}
+
+void MainComponent::forgetBankLocation(int slot) {
+  synthHub.clearSlotBankLocation(slot);
+  slotBankCandidates[slot].clear();
+  slotPatchFromSynth[slot] = false;
 }
 
 // Fetch a patch out of the synth's banks into one slot. Double-clicking in the
@@ -3229,14 +3270,17 @@ void MainComponent::sendStoreToBank(int slot, int section, int position) {
   // answer says the patch is in flash (the original editor waits for it too). It is asked
   // for before the Store goes out, so a quick answer is not missed.
   synthHub.forSlot(slot).expectStoreConfirmation(section, position,
-      [safeThis, slot, section, position, location, name](bool confirmed) {
+      [safeThis, slot, section, position, location, name, generation = slotPatchGeneration[slot]](bool confirmed) {
         if (safeThis == nullptr) return;
         auto* self = safeThis.getComponent();
         if (confirmed) {
           // The patch lives here now, which is what the next store offers by default,
           // and the shortlist of same-named positions stops mattering.
-          self->synthHub.setSlotBankLocation(slot, section, position);
-          self->slotBankCandidates[slot].clear();
+          // Unless the slot has been given another patch since.
+          if (self->slotPatchGeneration[slot] == generation) {
+            self->synthHub.setSlotBankLocation(slot, section, position);
+            self->slotBankCandidates[slot].clear();
+          }
           self->synthHub.forSlot(slot).setPatchListName(section, position, name);
           if (slot == self->activeSlot)
             self->updateStoreLocationDisplay();
@@ -3360,6 +3404,7 @@ bool MainComponent::storeSlotPatchToBank(int slot, int bankSection, int position
         safeThis->sendStoreToBank(slot, bankSection, position);
       });
   synthHub.uploadPatch(slot, *slotPatches[slot]);
+  linkSlotToSynth(slot);   // the synth's slot holds this patch now
   return true;
 }
 
@@ -3370,7 +3415,8 @@ bool MainComponent::saveSlotPatchToFile(int slot, const juce::File &file) {
   PchFileIO io(moduleDescs);
   if (!io.writeFile(*slotPatches[slot], file))
     return false;
-  slotFileContent[slot] = slotContent(slot);
+  if (file == slotPatchFiles[slot])   // a copy elsewhere (a project's, the MCP's) leaves the file as it was
+    slotFileContent[slot] = slotContent(slot);
 
   auto& vars = variations[slot];
   vars.mutationExcluded.clear();
@@ -3428,7 +3474,7 @@ void MainComponent::showPatchSettingsDialog() {
         mainLayout->getStatusBar().showMessage("Patch settings updated", 2000);
 
         // Upload full patch to synth if connected
-        if (synthHub.isConnectedSlot(slot))
+        if (synthHub.isConnectedSlot(slot) && !slotIsLocal[slot])
           synthHub.uploadPatch(slot, *slotPatches[slot]);
       });
   patchSettingsDialog = dynamic_cast<PatchSettingsDialog*>(patchSettings);
@@ -4448,7 +4494,11 @@ void MainComponent::choosePresetLibraryFolder() {
 juce::String MainComponent::slotContent(int slot) {
   if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr)
     return {};
-  const auto text = PchFileIO(moduleDescs).writeText(*slotPatches[slot]);
+  return patchContent(*slotPatches[slot]);
+}
+
+juce::String MainComponent::patchContent(const Patch& patch) const {
+  const auto text = PchFileIO(moduleDescs).writeText(patch);
   // The extras library gives a patch its id some seconds after it is opened: not a change.
   const int from = text.indexOf("[NME]\n"), to = text.indexOf("[/NME]\n");
   return from >= 0 && to > from ? text.substring(0, from) + text.substring(to + 7) : text;
@@ -6492,13 +6542,13 @@ void MainComponent::rebuildUndoContext(int slot)
             }
         },
         [this, slot, syncGen = std::make_shared<int>(0)]() {
-            if (!synthHub.isConnectedSlot(slot) || !slotPatches[slot]) return;
+            if (!synthHub.isConnectedSlot(slot) || !slotPatches[slot] || slotIsLocal[slot]) return;
             int gen = ++(*syncGen);
             auto capturedGen = syncGen;
             juce::Component::SafePointer<MainComponent> safeThis(this);
             juce::Timer::callAfterDelay(80, [safeThis, capturedGen, gen, slot]() {
                 if (!safeThis || *capturedGen != gen) return;
-                if (!safeThis->synthHub.isConnectedSlot(slot) || !safeThis->slotPatches[slot]) return;
+                if (!safeThis->synthHub.isConnectedSlot(slot) || !safeThis->slotPatches[slot] || safeThis->slotIsLocal[slot]) return;
                 if (safeThis->slotSynchronizers[slot]) safeThis->slotSynchronizers[slot]->setSuppressed(true);
                 safeThis->synthHub.setUploadCompleteCallback(slot, [safeThis, slot]() {
                     if (!safeThis) return;
