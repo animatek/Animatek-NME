@@ -43,7 +43,7 @@ static bool isSequencerStepParam(const ParameterDescriptor& pd,
 // PNGs are embedded via juce_add_binary_data in CMakeLists.txt.
 void PatchCanvas::zoomAnchoredToPointer(float newZoom, const juce::MouseEvent& e)
 {
-    newZoom = juce::jlimit(zoomMin, zoomMax, newZoom);
+    newZoom = juce::jlimit(lowestZoom(), zoomMax, newZoom);
     if (std::abs(newZoom - zoomLevel) < 0.001f)
         return;
 
@@ -1449,6 +1449,11 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                 juce::PopupMenu menu;
                 menu.addItem(1, "Rename Module...");
                 menu.addSeparator();
+                if (addModuleOnModules && moduleDescs != nullptr)
+                {
+                    menu.addSubMenu("Add Module", buildAddModuleMenu());
+                    menu.addSeparator();
+                }
                 menu.addItem(2, "Duplicate");
                 menu.addItem(3, "Duplicate with Cables");
                 menu.addItem(4, "Copy");
@@ -1685,6 +1690,10 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                                 replaceModuleCallback(sec, modPtr, result - kReplaceMenuBase);
                             repaint();
                         }
+                        else if (addModuleOnModules && result >= addModuleMenuBase)
+                        {
+                            chooseFromAddModuleMenu(result);
+                        }
                         else if (result >= drumPresetSaveId)
                         {
                             handleDrumPresetMenuResult(result, *drumAction, *modPtr, sec);
@@ -1733,281 +1742,304 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
     }
     else
     {
-        // Right-click on empty canvas → Add Module menu (by category) + Paste
-        if (patch == nullptr || moduleDescs == nullptr) return;
-
-        // Determine section + grid position for the new module
         // Each canvas is section-specific; yOffset is always 0.
-        int clickSection = mySection;
-        int clickGX = juce::jlimit(0, 39, pos.x / gridX);
-        int clickGY = juce::jlimit(0, 127, pos.y / gridY);
-
-        juce::PopupMenu menu;
-
-        // "Add Module" submenu organised like the original NM menu, with
-        // explicit separators. Morph is internal and never appears here.
-        // IDs: 1000 + moduleIndex  (leaves plenty of room for other items)
-        juce::PopupMenu addMenu;
-
-        auto addModuleItem = [this](juce::PopupMenu& target, const char* moduleName, const char* label)
-        {
-            if (moduleDescs == nullptr)
-                return;
-
-            if (auto* desc = moduleDescs->getModuleByName(moduleName))
-                if (desc->instantiable)
-                {
-                    // The original editor prints each module's DSP share right
-                    // in this menu, which is how you pick a cheaper alternative
-                    // before placing it (issue #31).
-                    juce::String text = label != nullptr ? juce::String(label) : desc->fullname;
-                    target.addItem(1000 + desc->index,
-                                   text + " (" + formatDspCost(desc->cycles) + ")");
-                }
-        };
-
-        // Each family's submenu, and right under it the modules a modified OS adds to that
-        // family (G1-Mods: "<family> (mods)" in modules.xml), if there are any.
-        auto addSubMenuIfNotEmpty = [this, &addMenu](const juce::String& title, juce::PopupMenu& subMenu,
-                                                    const juce::String& category)
-        {
-            if (subMenu.getNumItems() > 0)
-                addMenu.addSubMenu(title, subMenu);
-            juce::PopupMenu mods;
-            for (const auto* desc : moduleDescs->getModulesInCategory(ModuleDescriptions::modsCategoryFor(category)))
-                mods.addItem(1000 + desc->index, desc->fullname + " (" + formatDspCost(desc->cycles) + ")");
-            if (mods.getNumItems() > 0)
-                addMenu.addSubMenu(title + " (mods)", mods);
-        };
-
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "Keyboard", "Keyboard - voice");
-            addModuleItem(sub, "KeyboardPatch", "Keyboard - Patch");
-            addModuleItem(sub, "MIDIGlobal", "MIDI - global");
-            sub.addSeparator();
-            addModuleItem(sub, "AudioIn", "Audio In");
-            addModuleItem(sub, "PolyAreaIn", "Poly Area In");
-            sub.addSeparator();
-            addModuleItem(sub, "1Output", "1 output");
-            addModuleItem(sub, "2Output", "2 outputs");
-            addModuleItem(sub, "4Output", "4 outputs");
-            sub.addSeparator();
-            addModuleItem(sub, "NoteDetect", "Note detector");
-            addModuleItem(sub, "KeybSplit", "Keyboard Split");
-            addSubMenuIfNotEmpty("IN/OUT", sub, "In/Out");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "MasterOsc", "Master Oscillator");
-            addModuleItem(sub, "OscA", "OSC A");
-            addModuleItem(sub, "OscB", "OSC B");
-            addModuleItem(sub, "OscC", "OSC C");
-            addModuleItem(sub, "SpectralOsc", "Spectral Osc");
-            addModuleItem(sub, "FormantOsc", "Formant Osc");
-            sub.addSeparator();
-            addModuleItem(sub, "OscSlvA", "OSC Slave A");
-            addModuleItem(sub, "OscSlvB", "OSC Slave B");
-            addModuleItem(sub, "OscSlvC", "OSC Slave C");
-            addModuleItem(sub, "OscSlvD", "OSC Slave D");
-            addModuleItem(sub, "OscSlvE", "OSC Slave E");
-            addModuleItem(sub, "OscSineBank", "Osc Sine Bank");
-            addModuleItem(sub, "OscSlvFM", "Osc Slave FM");
-            sub.addSeparator();
-            addModuleItem(sub, "Noise", "Noise generator");
-            sub.addSeparator();
-            addModuleItem(sub, "PercOsc", "Percussion OSC");
-            addModuleItem(sub, "DrumSynth", "Drumsound synthesizer");
-            addSubMenuIfNotEmpty("OSC", sub, "Oscillator");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "LFOA", "LFO A");
-            addModuleItem(sub, "LFOB", "LFO B");
-            addModuleItem(sub, "LFOC", "LFO C");
-            sub.addSeparator();
-            addModuleItem(sub, "LFOSlvA", "LFO Slave A");
-            addModuleItem(sub, "LFOSlvB", "LFO Slave B");
-            addModuleItem(sub, "LFOSlvC", "LFO Slave C");
-            addModuleItem(sub, "LFOSlvD", "LFO Slave D");
-            addModuleItem(sub, "LFOSlvE", "LFO Slave E");
-            sub.addSeparator();
-            addModuleItem(sub, "ClkGen", "Clock generator");
-            sub.addSeparator();
-            addModuleItem(sub, "ClkRndGen", "Clocked random step generator");
-            addModuleItem(sub, "RndStepGen", "Random step generator");
-            addModuleItem(sub, "RandomGen", "Random generator");
-            addModuleItem(sub, "RndPulsGen", "Random puls generator");
-            addModuleItem(sub, "PatternGen", "Clocked pattern generator");
-            addSubMenuIfNotEmpty("LFO", sub, "LFO");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "ADSR", "ADSR envelope");
-            addModuleItem(sub, "AD-Env", "Attack decay envelope");
-            addModuleItem(sub, "Mod-Env", "ADSR env. with modulation");
-            addModuleItem(sub, "AHD", "AHD env. with modulation");
-            addModuleItem(sub, "Multi-Env", "Multistage Envelope");
-            sub.addSeparator();
-            addModuleItem(sub, "EnvFollower", "Envelope Follower");
-            addSubMenuIfNotEmpty("ENV", sub, "Envelope");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "FilterA", "Filter A (6dB LP)");
-            addModuleItem(sub, "FilterB", "Filter B (6dB HP)");
-            addModuleItem(sub, "FilterC", "Filter C (12dB Multimode)");
-            sub.addSeparator();
-            addModuleItem(sub, "FilterD", "Filter D (12dB Multimode)");
-            addModuleItem(sub, "FilterE", "Filter E (24dB)");
-            addModuleItem(sub, "FilterF", "Filter F (24dB classic LP)");
-            sub.addSeparator();
-            addModuleItem(sub, "VocalFilter", "Vocal filter");
-            addModuleItem(sub, "Vocoder", "Vocoder");
-            addModuleItem(sub, "FilterBank", "FilterBank");
-            sub.addSeparator();
-            addModuleItem(sub, "EqMid", "Parametric Eq");
-            addModuleItem(sub, "EqShelving", "Hi and lo shelving eq");
-            addSubMenuIfNotEmpty("FILTER", sub, "Filter");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "Mixer (3)", "3 inputs mixer");
-            addModuleItem(sub, "Mixer (8)", "8 inputs mixer");
-            sub.addSeparator();
-            addModuleItem(sub, "GainControl", "Gain controller (multiply)");
-            sub.addSeparator();
-            addModuleItem(sub, "X-Fade", "X-fade with modulator");
-            addModuleItem(sub, "Pan", "Pan");
-            sub.addSeparator();
-            addModuleItem(sub, "1to2Fade", "1 in to 2 out fader");
-            addModuleItem(sub, "2to1Fade", "2 in to 1 out fader");
-            addModuleItem(sub, "LevMult", "Adjustable gain control");
-            addModuleItem(sub, "LevAdd", "Adjustable offset");
-            sub.addSeparator();
-            addModuleItem(sub, "OnOff", "On/off switch");
-            sub.addSeparator();
-            addModuleItem(sub, "4-1Switch", "4-1 Switch");
-            addModuleItem(sub, "1-4Switch", "1-4 Switch");
-            sub.addSeparator();
-            addModuleItem(sub, "Amplifier", "Amplifier");
-            addSubMenuIfNotEmpty("MIXER", sub, "Mixer");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "Clip", "Clip");
-            addModuleItem(sub, "Overdrive", "Overdrive");
-            addModuleItem(sub, "WaveWrap", "Wave Wrapper");
-            sub.addSeparator();
-            addModuleItem(sub, "Quantizer", "Quantizer");
-            addModuleItem(sub, "Delay", "Delay line");
-            addModuleItem(sub, "Sample&Hold", "Sample and hold");
-            addModuleItem(sub, "Diode", "Diode processing");
-            addModuleItem(sub, "StereoChorus", "Stereo chorus");
-            addModuleItem(sub, "Phaser", "Phaser");
-            sub.addSeparator();
-            addModuleItem(sub, "InvLevShift", "Level shifter / Inverter");
-            sub.addSeparator();
-            addModuleItem(sub, "Shaper", "Signal shaper");
-            sub.addSeparator();
-            addModuleItem(sub, "Compressor", "Compressor");
-            addModuleItem(sub, "Expander", "Expander");
-            addModuleItem(sub, "RingMod", "Ring and amplitude modulator");
-            addModuleItem(sub, "Digitizer", "Digitizer");
-            addSubMenuIfNotEmpty("AUDIO", sub, "Audio");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "Constant", "Constant");
-            sub.addSeparator();
-            addModuleItem(sub, "Smooth", "Smooth");
-            addModuleItem(sub, "PortamentoA", "PortamentoA");
-            addModuleItem(sub, "PortamentoB", "PortamentoB");
-            sub.addSeparator();
-            addModuleItem(sub, "NoteScaler", "Note scaler");
-            addModuleItem(sub, "NoteQuant", "Note quantizer");
-            addModuleItem(sub, "KeyQuant", "Key quantizer");
-            addModuleItem(sub, "PartialGen", "Partial generator");
-            sub.addSeparator();
-            addModuleItem(sub, "ControlMixer", "Control signal mixer");
-            addModuleItem(sub, "NoteVelScal", "Note and Vel Scaler");
-            addSubMenuIfNotEmpty("CTRL", sub, "Control");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "PosEdgeDelay", "Positive edge delay");
-            addModuleItem(sub, "NegEdgeDelay", "Negative edge delay");
-            addModuleItem(sub, "Pulse", "Pulse");
-            addModuleItem(sub, "LogicDelay", "Logic delay");
-            sub.addSeparator();
-            addModuleItem(sub, "LogicInv", "Logic inverter");
-            sub.addSeparator();
-            addModuleItem(sub, "LogicProc", "Logic processor");
-            sub.addSeparator();
-            addModuleItem(sub, "CompareLev", "Compare to level");
-            addModuleItem(sub, "CompareAB", "Compare");
-            sub.addSeparator();
-            addModuleItem(sub, "ClkDiv", "Clock divider");
-            addModuleItem(sub, "ClkDivFix", "Clock divider, fixed");
-            addSubMenuIfNotEmpty("LOGIC", sub, "Logic");
-        }
-        {
-            juce::PopupMenu sub;
-            addModuleItem(sub, "NoteSeqA", "Note Sequencer A");
-            addModuleItem(sub, "EventSeq", "Event Sequencer");
-            addModuleItem(sub, "NoteSeqB", "Note Sequencer B");
-            addModuleItem(sub, "CtrlSeq", "Control Sequencer");
-            // the loader spells the family "Sequencer" (modules.xml has "Seqencer"), and so
-            // does the G1-Mods category, "Sequencer (mods)"
-            addSubMenuIfNotEmpty("SEQUENCER", sub, "Sequencer");
-        }
-
-        menu.addSubMenu("Add Module", addMenu);
-
-        if (!clipboard.empty())
-        {
-            menu.addSeparator();
-            menu.addItem(1, "Paste");
-        }
-
-        menu.addSeparator();
-        menu.addItem(4, "Add Comment");
-
-        menu.addSeparator();
-        menu.addItem(2, "Shake Cables");
-        menu.addItem(3, "Reset Cables");
-
-        menu.showMenuAsync(menuOptions(),
-            forThisPatch([this, clickSection, clickGX, clickGY, pos](int result)
-            {
-                juce::ignoreUnused(clickSection, clickGX, clickGY, pos);
-                if (result == 1)
-                {
-                    beginPasteGhost();
-                }
-                else if (result == 4)
-                {
-                    if (commentAddCallback)
-                        commentAddCallback(clickSection, clickGX, clickGY);
-                    repaint();
-                }
-                else if (result == 2)
-                {
-                    shakeCables();
-                }
-                else if (result == 3)
-                {
-                    cableSagOffsets.clear();
-                    repaint();
-                }
-                else if (result >= 1000)
-                {
-                    int typeIndex = result - 1000;
-                    if (auto* desc = moduleDescs->getModuleByIndex(typeIndex))
-                        beginAddModuleGhost(typeIndex, desc->name);
-                }
-            }));
+        showCanvasMenu(juce::Point<int>(juce::jlimit(0, 39, pos.x / gridX), juce::jlimit(0, 127, pos.y / gridY)));
     }
+}
+
+// The families of modules, for a right-click menu; what they answer is for chooseFromAddModuleMenu().
+juce::PopupMenu PatchCanvas::buildAddModuleMenu() const
+{
+    // "Add Module" submenu organised like the original NM menu, with
+    // explicit separators. Morph is internal and never appears here.
+    // IDs: addModuleMenuBase + moduleIndex  (leaves plenty of room for other items)
+    juce::PopupMenu addMenu;
+
+    auto addModuleItem = [this](juce::PopupMenu& target, const char* moduleName, const char* label)
+    {
+        if (moduleDescs == nullptr)
+            return;
+
+        if (auto* desc = moduleDescs->getModuleByName(moduleName))
+            if (desc->instantiable)
+            {
+                // The original editor prints each module's DSP share right
+                // in this menu, which is how you pick a cheaper alternative
+                // before placing it (issue #31).
+                juce::String text = label != nullptr ? juce::String(label) : desc->fullname;
+                target.addItem(addModuleMenuBase + desc->index,
+                               text + " (" + formatDspCost(desc->cycles) + ")");
+            }
+    };
+
+    // Each family's submenu, and right under it the modules a modified OS adds to that
+    // family (G1-Mods: "<family> (mods)" in modules.xml), if there are any.
+    auto addSubMenuIfNotEmpty = [this, &addMenu](const juce::String& title, juce::PopupMenu& subMenu,
+                                                const juce::String& category)
+    {
+        if (subMenu.getNumItems() > 0)
+            addMenu.addSubMenu(title, subMenu);
+        juce::PopupMenu mods;
+        for (const auto* desc : moduleDescs->getModulesInCategory(ModuleDescriptions::modsCategoryFor(category)))
+            mods.addItem(addModuleMenuBase + desc->index, desc->fullname + " (" + formatDspCost(desc->cycles) + ")");
+        if (mods.getNumItems() > 0)
+            addMenu.addSubMenu(title + " (mods)", mods);
+    };
+
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "Keyboard", "Keyboard - voice");
+        addModuleItem(sub, "KeyboardPatch", "Keyboard - Patch");
+        addModuleItem(sub, "MIDIGlobal", "MIDI - global");
+        sub.addSeparator();
+        addModuleItem(sub, "AudioIn", "Audio In");
+        addModuleItem(sub, "PolyAreaIn", "Poly Area In");
+        sub.addSeparator();
+        addModuleItem(sub, "1Output", "1 output");
+        addModuleItem(sub, "2Output", "2 outputs");
+        addModuleItem(sub, "4Output", "4 outputs");
+        sub.addSeparator();
+        addModuleItem(sub, "NoteDetect", "Note detector");
+        addModuleItem(sub, "KeybSplit", "Keyboard Split");
+        addSubMenuIfNotEmpty("IN/OUT", sub, "In/Out");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "MasterOsc", "Master Oscillator");
+        addModuleItem(sub, "OscA", "OSC A");
+        addModuleItem(sub, "OscB", "OSC B");
+        addModuleItem(sub, "OscC", "OSC C");
+        addModuleItem(sub, "SpectralOsc", "Spectral Osc");
+        addModuleItem(sub, "FormantOsc", "Formant Osc");
+        sub.addSeparator();
+        addModuleItem(sub, "OscSlvA", "OSC Slave A");
+        addModuleItem(sub, "OscSlvB", "OSC Slave B");
+        addModuleItem(sub, "OscSlvC", "OSC Slave C");
+        addModuleItem(sub, "OscSlvD", "OSC Slave D");
+        addModuleItem(sub, "OscSlvE", "OSC Slave E");
+        addModuleItem(sub, "OscSineBank", "Osc Sine Bank");
+        addModuleItem(sub, "OscSlvFM", "Osc Slave FM");
+        sub.addSeparator();
+        addModuleItem(sub, "Noise", "Noise generator");
+        sub.addSeparator();
+        addModuleItem(sub, "PercOsc", "Percussion OSC");
+        addModuleItem(sub, "DrumSynth", "Drumsound synthesizer");
+        addSubMenuIfNotEmpty("OSC", sub, "Oscillator");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "LFOA", "LFO A");
+        addModuleItem(sub, "LFOB", "LFO B");
+        addModuleItem(sub, "LFOC", "LFO C");
+        sub.addSeparator();
+        addModuleItem(sub, "LFOSlvA", "LFO Slave A");
+        addModuleItem(sub, "LFOSlvB", "LFO Slave B");
+        addModuleItem(sub, "LFOSlvC", "LFO Slave C");
+        addModuleItem(sub, "LFOSlvD", "LFO Slave D");
+        addModuleItem(sub, "LFOSlvE", "LFO Slave E");
+        sub.addSeparator();
+        addModuleItem(sub, "ClkGen", "Clock generator");
+        sub.addSeparator();
+        addModuleItem(sub, "ClkRndGen", "Clocked random step generator");
+        addModuleItem(sub, "RndStepGen", "Random step generator");
+        addModuleItem(sub, "RandomGen", "Random generator");
+        addModuleItem(sub, "RndPulsGen", "Random puls generator");
+        addModuleItem(sub, "PatternGen", "Clocked pattern generator");
+        addSubMenuIfNotEmpty("LFO", sub, "LFO");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "ADSR", "ADSR envelope");
+        addModuleItem(sub, "AD-Env", "Attack decay envelope");
+        addModuleItem(sub, "Mod-Env", "ADSR env. with modulation");
+        addModuleItem(sub, "AHD", "AHD env. with modulation");
+        addModuleItem(sub, "Multi-Env", "Multistage Envelope");
+        sub.addSeparator();
+        addModuleItem(sub, "EnvFollower", "Envelope Follower");
+        addSubMenuIfNotEmpty("ENV", sub, "Envelope");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "FilterA", "Filter A (6dB LP)");
+        addModuleItem(sub, "FilterB", "Filter B (6dB HP)");
+        addModuleItem(sub, "FilterC", "Filter C (12dB Multimode)");
+        sub.addSeparator();
+        addModuleItem(sub, "FilterD", "Filter D (12dB Multimode)");
+        addModuleItem(sub, "FilterE", "Filter E (24dB)");
+        addModuleItem(sub, "FilterF", "Filter F (24dB classic LP)");
+        sub.addSeparator();
+        addModuleItem(sub, "VocalFilter", "Vocal filter");
+        addModuleItem(sub, "Vocoder", "Vocoder");
+        addModuleItem(sub, "FilterBank", "FilterBank");
+        sub.addSeparator();
+        addModuleItem(sub, "EqMid", "Parametric Eq");
+        addModuleItem(sub, "EqShelving", "Hi and lo shelving eq");
+        addSubMenuIfNotEmpty("FILTER", sub, "Filter");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "Mixer (3)", "3 inputs mixer");
+        addModuleItem(sub, "Mixer (8)", "8 inputs mixer");
+        sub.addSeparator();
+        addModuleItem(sub, "GainControl", "Gain controller (multiply)");
+        sub.addSeparator();
+        addModuleItem(sub, "X-Fade", "X-fade with modulator");
+        addModuleItem(sub, "Pan", "Pan");
+        sub.addSeparator();
+        addModuleItem(sub, "1to2Fade", "1 in to 2 out fader");
+        addModuleItem(sub, "2to1Fade", "2 in to 1 out fader");
+        addModuleItem(sub, "LevMult", "Adjustable gain control");
+        addModuleItem(sub, "LevAdd", "Adjustable offset");
+        sub.addSeparator();
+        addModuleItem(sub, "OnOff", "On/off switch");
+        sub.addSeparator();
+        addModuleItem(sub, "4-1Switch", "4-1 Switch");
+        addModuleItem(sub, "1-4Switch", "1-4 Switch");
+        sub.addSeparator();
+        addModuleItem(sub, "Amplifier", "Amplifier");
+        addSubMenuIfNotEmpty("MIXER", sub, "Mixer");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "Clip", "Clip");
+        addModuleItem(sub, "Overdrive", "Overdrive");
+        addModuleItem(sub, "WaveWrap", "Wave Wrapper");
+        sub.addSeparator();
+        addModuleItem(sub, "Quantizer", "Quantizer");
+        addModuleItem(sub, "Delay", "Delay line");
+        addModuleItem(sub, "Sample&Hold", "Sample and hold");
+        addModuleItem(sub, "Diode", "Diode processing");
+        addModuleItem(sub, "StereoChorus", "Stereo chorus");
+        addModuleItem(sub, "Phaser", "Phaser");
+        sub.addSeparator();
+        addModuleItem(sub, "InvLevShift", "Level shifter / Inverter");
+        sub.addSeparator();
+        addModuleItem(sub, "Shaper", "Signal shaper");
+        sub.addSeparator();
+        addModuleItem(sub, "Compressor", "Compressor");
+        addModuleItem(sub, "Expander", "Expander");
+        addModuleItem(sub, "RingMod", "Ring and amplitude modulator");
+        addModuleItem(sub, "Digitizer", "Digitizer");
+        addSubMenuIfNotEmpty("AUDIO", sub, "Audio");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "Constant", "Constant");
+        sub.addSeparator();
+        addModuleItem(sub, "Smooth", "Smooth");
+        addModuleItem(sub, "PortamentoA", "PortamentoA");
+        addModuleItem(sub, "PortamentoB", "PortamentoB");
+        sub.addSeparator();
+        addModuleItem(sub, "NoteScaler", "Note scaler");
+        addModuleItem(sub, "NoteQuant", "Note quantizer");
+        addModuleItem(sub, "KeyQuant", "Key quantizer");
+        addModuleItem(sub, "PartialGen", "Partial generator");
+        sub.addSeparator();
+        addModuleItem(sub, "ControlMixer", "Control signal mixer");
+        addModuleItem(sub, "NoteVelScal", "Note and Vel Scaler");
+        addSubMenuIfNotEmpty("CTRL", sub, "Control");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "PosEdgeDelay", "Positive edge delay");
+        addModuleItem(sub, "NegEdgeDelay", "Negative edge delay");
+        addModuleItem(sub, "Pulse", "Pulse");
+        addModuleItem(sub, "LogicDelay", "Logic delay");
+        sub.addSeparator();
+        addModuleItem(sub, "LogicInv", "Logic inverter");
+        sub.addSeparator();
+        addModuleItem(sub, "LogicProc", "Logic processor");
+        sub.addSeparator();
+        addModuleItem(sub, "CompareLev", "Compare to level");
+        addModuleItem(sub, "CompareAB", "Compare");
+        sub.addSeparator();
+        addModuleItem(sub, "ClkDiv", "Clock divider");
+        addModuleItem(sub, "ClkDivFix", "Clock divider, fixed");
+        addSubMenuIfNotEmpty("LOGIC", sub, "Logic");
+    }
+    {
+        juce::PopupMenu sub;
+        addModuleItem(sub, "NoteSeqA", "Note Sequencer A");
+        addModuleItem(sub, "EventSeq", "Event Sequencer");
+        addModuleItem(sub, "NoteSeqB", "Note Sequencer B");
+        addModuleItem(sub, "CtrlSeq", "Control Sequencer");
+        // the loader spells the family "Sequencer" (modules.xml has "Seqencer"), and so
+        // does the G1-Mods category, "Sequencer (mods)"
+        addSubMenuIfNotEmpty("SEQUENCER", sub, "Sequencer");
+    }
+
+    return addMenu;
+}
+
+void PatchCanvas::chooseFromAddModuleMenu(int result)
+{
+    if (const auto* desc = moduleDescs->getModuleByIndex(result - addModuleMenuBase))
+        beginAddModuleGhost(desc->index, desc->name);
+}
+
+void PatchCanvas::showCanvasMenu(std::optional<juce::Point<int>> cell)
+{
+    if (patch == nullptr || moduleDescs == nullptr)
+        return;
+
+    juce::PopupMenu menu;
+    menu.addSubMenu("Add Module", buildAddModuleMenu());
+
+    if (!clipboard.empty())
+    {
+        menu.addSeparator();
+        menu.addItem(1, "Paste");
+    }
+
+    menu.addSeparator();
+    menu.addItem(4, "Add Comment");
+
+    menu.addSeparator();
+    menu.addItem(2, "Shake Cables");
+    menu.addItem(3, "Reset Cables");
+
+    if (canvasMenuExtras)
+    {
+        menu.addSeparator();
+        canvasMenuExtras(menu);
+    }
+
+    menu.showMenuAsync(menuOptions(),
+        forThisPatch([this, cell](int result)
+        {
+            // Opened from a button it is about the whole patch, not about the area that was clicked
+            const auto onCables = [this, cell](auto&& change)
+            {
+                for (auto* c : liveCanvases)
+                    if (c == this || (!cell.has_value() && c != nullptr && c->patch == patch))
+                        change(*c);
+            };
+
+            if (result == 1)
+            {
+                beginPasteGhost();
+            }
+            else if (result == 4)
+            {
+                if (!cell.has_value())
+                    beginAddCommentGhost();
+                else if (commentAddCallback)
+                    commentAddCallback(mySection, cell->x, cell->y);
+                repaint();
+            }
+            else if (result == 2)
+            {
+                onCables([](PatchCanvas& c) { c.shakeCables(); });
+            }
+            else if (result == 3)
+            {
+                onCables([](PatchCanvas& c) { c.cableSagOffsets.clear(); c.repaint(); });
+            }
+            else if (result >= addModuleMenuBase)
+            {
+                chooseFromAddModuleMenu(result);
+            }
+        }));
 }
 
 void PatchCanvas::mouseDrag(const juce::MouseEvent& e)

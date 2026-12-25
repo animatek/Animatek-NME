@@ -173,7 +173,7 @@ void PatchCanvas::paint(juce::Graphics& g)
 
         if (patch != nullptr)
         {
-            g.drawText("Press Enter to add modules", placeholderArea(),
+            g.drawText(emptyHint, placeholderArea(),
                        juce::Justification::centred, false);
             return;
         }

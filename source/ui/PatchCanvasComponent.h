@@ -13,6 +13,7 @@
 #include "CableLift.h"
 #include "CanvasText.h"
 #include "ValueSpinner.h"
+#include <optional>
 #include <set>
 #include <vector>
 #include <map>
@@ -113,6 +114,15 @@ public:
     // zoom and place it was at, and give that back on leaving.
     void zoomToFitAll();
     void leaveFitAll();
+    // For PatchCanvasComponent's whole-patch view, which goes further away than the zoom by hand.
+    // The content is the modules and notes of this area, in canvas units, before zoom.
+    struct View { float zoom = 1.0f; juce::Point<int> position; };
+    juce::Rectangle<int> getContentBounds() const;
+    float zoomThatFits(juce::Rectangle<int> content) const;
+    void centreOn(juce::Rectangle<int> content, float zoom);
+    bool isAllInView() const;
+    View getView() const;
+    void setView(View view);
     void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel) override;
     // Trackpad pinch (macOS, and any platform JUCE feeds magnify events from).
     void mouseMagnify(const juce::MouseEvent& e, float scaleFactor) override;
@@ -126,6 +136,15 @@ public:
     void mouseExit(const juce::MouseEvent& e) override;
     bool keyPressed(const juce::KeyPress& key) override;
     void openQuickAddAtMouse();
+    // What a right click on the empty canvas opens. `cell`: the one that was clicked, where a comment
+    // goes; without it, opened from a button, the comment hangs from the pointer.
+    void showCanvasMenu(std::optional<juce::Point<int>> cell = {});
+    // Rows that whoever carries the canvas adds to that menu, each with an action of its own.
+    void setCanvasMenuExtras(std::function<void(juce::PopupMenu&)> cb) { canvasMenuExtras = std::move(cb); }
+    // "Add Module" in the right-click menu of a module too: in a small window there is little else to click.
+    void setAddModuleOnModules(bool on) { addModuleOnModules = on; }
+    // What an area with nothing in it says.
+    void setEmptyHint(const juce::String& text) { emptyHint = text; repaint(); }
 
     void setPatch(Patch* p, const ModuleDescriptions* md, const ThemeData* td = nullptr);
     // One module redrawn: something outside the canvas moved a value of it (a DAW's automation).
@@ -647,6 +666,12 @@ private:
     /** Starts dragging everything that is selected, modules and notes alike. */
     void beginMultiMove(juce::Point<int> pos);
     void showSelectionContextMenu();
+    juce::PopupMenu buildAddModuleMenu() const;
+    void chooseFromAddModuleMenu(int result);
+    static constexpr int addModuleMenuBase = 1000;
+    std::function<void(juce::PopupMenu&)> canvasMenuExtras;
+    bool addModuleOnModules = false;
+    juce::String emptyHint { "Press Enter to add modules" };
     void deleteSelection();
     void duplicateSelection(bool withCables);
     void copySelectionToClipboard();
@@ -808,6 +833,8 @@ private:
     {
         return { juce::roundToInt(p.x / zoomLevel), juce::roundToInt(p.y / zoomLevel) };
     }
+    // 0.75 by hand; from the whole-patch view, further away, one comes closer little by little
+    float lowestZoom() const { return juce::jmin(zoomMin, zoomLevel); }
     void updateSizeForZoom();
     void zoomToRect(int minX, int minY, int maxX, int maxY, float fill);
     // Zooms to `newZoom`, keeping the canvas point under the pointer where it
@@ -1038,6 +1065,21 @@ public:
         commonCanvas.setDialogParent(c);
     }
 
+    // See PatchCanvas. Opened from here, the menu is about both areas.
+    void showCanvasMenu() { polyCanvas.showCanvasMenu(); }
+    void setCanvasMenuExtras(std::function<void(juce::PopupMenu&)> cb)
+    { toBothCanvases(&PatchCanvas::setCanvasMenuExtras, std::move(cb)); }
+    void setAddModuleOnModules(bool on)
+    {
+        polyCanvas.setAddModuleOnModules(on);
+        commonCanvas.setAddModuleOnModules(on);
+    }
+    void setEmptyHint(const juce::String& text)
+    {
+        polyCanvas.setEmptyHint(text);
+        commonCanvas.setEmptyHint(text);
+    }
+
     void setPresetLibrary(ModulePresetLibrary* library)
     {
         polyCanvas.setPresetLibrary(library);
@@ -1122,6 +1164,18 @@ public:
         polyCanvas.leaveFitAll();
         commonCanvas.leaveFitAll();
     }
+    // Both areas whole at the same zoom, sharing the height as they need it; leaving goes back to
+    // the zooms, the places and the divider of before, except what was changed by hand since.
+    // Resizing refits it, and the next patch is shown whole too. Zoomed or scrolled until something
+    // is out of sight, it is no longer shown.
+    void showWholePatch();
+    void leaveWholePatch();
+    bool isWholePatchShown() const;
+    // The one set by hand, which is the one it goes back to from the whole-patch view.
+    float getZoomByHand() const
+    {
+        return whole.has_value() && juce::exactlyEqual(whole->zoom, getZoomLevel()) ? whole->polyBefore.zoom : getZoomLevel();
+    }
     void toggleZoomToSelection()
     {
         polyCanvas.toggleZoomToSelection();
@@ -1148,6 +1202,23 @@ private:
 
     static constexpr int labelHeight = 18;   // "POLY" / "COMMON" header strip
     static constexpr int resizerThick = 6;
+    static constexpr int minAreaHeight = 60;
+
+    // The whole-patch view, and what it goes back to. The shares of the height, poly and common, are
+    // the layout manager's: negative.
+    struct WholePatch
+    {
+        float zoom = 0.0f;
+        std::pair<double, double> shares, sharesBefore;
+        PatchCanvas::View polyBefore, commonBefore;
+    };
+    static constexpr float wholeZoomMax = 2.0f;
+    std::optional<WholePatch> whole;
+    bool showNextWhole = false;
+    juce::Rectangle<int> laidOutSize;
+    void layOutAreas();
+    std::pair<double, double> getAreaShares() const;
+    void setAreaShares(std::pair<double, double> shares);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PatchCanvasComponent)
 };

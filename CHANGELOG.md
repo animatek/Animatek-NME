@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Quien lleve el lienzo dentro puede enseñar el patch entero, y añadir lo suyo al botón derecho** (2026-12-25, Claude,
+  para AG1TEK, a petición de Javier; rama `ag1tek-host`). `PatchCanvasComponent::showWholePatch()` enseña las dos zonas
+  enteras con el mismo zoom y reparte la altura según lo que ocupa cada una; `leaveWholePatch()` devuelve el zoom, el sitio
+  y el divisor de antes, menos lo que se haya cambiado a mano mientras tanto. Se vuelve a ajustar al cambiar de tamaño, y
+  el patch siguiente también sale entero. El menú del hueco es ahora una función, `showCanvasMenu()`, para abrirlo también
+  desde un botón, con sitio para filas de fuera (`setCanvasMenuExtras()`); «Add Module» puede salir también en el menú de
+  un módulo (`setAddModuleOnModules()`), y se puede cambiar lo que dice una zona vacía (`setEmptyHint()`). En NME, todo
+  igual: nadie llama a nada de esto. Comprobado: `nme_tests` normal y con ASan/UBSan; con ratón y teclado en una pantalla
+  oculta, el NME de antes y este con los mismos gestos (menús, un módulo puesto, zoom a los dos topes y a la selección, Zen,
+  Performance y cambio de tamaño): las fotos, iguales punto por punto; y los mismos gestos con ASan/UBSan, sin avisos.
 - **Elegir el controlador MIDI en una cajita con buscador, sin la lista de 120** (2026-12-25, Claude; pedido por
   Javier): al hacer clic derecho en un knob en la mitad de abajo de la pantalla, el menú se abre hacia arriba y su
   última fila, "MIDI Controller", quedaba junto al ratón: su submenú de 120 filas se abría solo y tapaba la pantalla,

@@ -614,8 +614,7 @@ PatchCanvasComponent::PatchCanvasComponent()
     addAndMakeVisible(commonViewport);
 
     // StretchableLayout: [polyViewport | resizerBar | commonViewport]
-    // Initial 50/50 split
-    layout.setItemLayout(0, 60, -1.0, -0.9);   // poly  (min 60px, preferred 90%)
+    layout.setItemLayout(0, minAreaHeight, -1.0, -0.9);   // poly  (preferred 90%)
     layout.setItemLayout(1, resizerThick, resizerThick, resizerThick);  // resizer
-    layout.setItemLayout(2, 60, -1.0, -0.1);   // common (min 60px, preferred 10%)
+    layout.setItemLayout(2, minAreaHeight, -1.0, -0.1);   // common (preferred 10%)
 }

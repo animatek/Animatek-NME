@@ -123,7 +123,7 @@ void PatchCanvas::updateSizeForZoom()
 
 void PatchCanvas::setZoomLevel(float z, juce::Point<int> /*anchor*/)
 {
-    z = juce::jlimit(zoomMin, zoomMax, z);
+    z = juce::jlimit(lowestZoom(), zoomMax, z);
     if (std::abs(z - zoomLevel) < 0.001f)
         return;
     zoomedToSelection = false;   // zoomed by hand: Z starts over
@@ -240,35 +240,27 @@ void PatchCanvas::zoomToRect(int minX, int minY, int maxX, int maxY, float fill)
     repaint();
 }
 
+juce::Rectangle<int> PatchCanvas::getContentBounds() const
+{
+    juce::Rectangle<int> content;
+    if (patch == nullptr)
+        return content;
+
+    const auto add = [&content](juce::Rectangle<int> r) { content = content.isEmpty() ? r : content.getUnion(r); };
+    const auto& container = (mySection == 1) ? patch->getPolyVoiceArea() : patch->getCommonArea();
+    for (const auto& m : container.getModules())
+        add({ m->getPosition().x * gridX, m->getPosition().y * gridY, gridX,
+              m->getDescriptor() ? m->getDescriptor()->height * gridY : 60 });
+    for (const auto& c : patch->getComments())
+        if (c.section == mySection)
+            add(getCommentBounds(c));
+    return content;
+}
+
 void PatchCanvas::zoomToFitAll()
 {
-    if (patch == nullptr)
-        return;
-
-    int minX = 999999, minY = 999999, maxX = 0, maxY = 0;
-    auto& container = (mySection == 1) ? patch->getPolyVoiceArea() : patch->getCommonArea();
-    for (const auto& modulePtr : container.getModules())
-    {
-        const auto gpos = modulePtr->getPosition();
-        const int px = gpos.x * gridX;
-        const int py = gpos.y * gridY;
-        const int ph = modulePtr->getDescriptor() ? modulePtr->getDescriptor()->height * gridY : 60;
-        minX = juce::jmin(minX, px);
-        minY = juce::jmin(minY, py);
-        maxX = juce::jmax(maxX, px + gridX);
-        maxY = juce::jmax(maxY, py + ph);
-    }
-    for (const auto& c : patch->getComments())
-    {
-        if (c.section != mySection)
-            continue;
-        const auto r = getCommentBounds(c);
-        minX = juce::jmin(minX, r.getX());
-        minY = juce::jmin(minY, r.getY());
-        maxX = juce::jmax(maxX, r.getRight());
-        maxY = juce::jmax(maxY, r.getBottom());
-    }
-    if (maxX <= minX || maxY <= minY)
+    const auto content = getContentBounds();
+    if (content.isEmpty())
         return;   // an empty area has nothing to fit
 
     // Where it was before, for leaveFitAll(). Fitting again keeps the first place.
@@ -278,7 +270,7 @@ void PatchCanvas::zoomToFitAll()
         zoomBeforeSelection = zoomLevel;
         viewBeforeSelection = vp != nullptr ? vp->getViewPosition() : juce::Point<int>();
     }
-    zoomToRect(minX, minY, maxX, maxY, 0.97f);
+    zoomToRect(content.getX(), content.getY(), content.getRight(), content.getBottom(), 0.97f);
     zoomedToSelection = true;
 }
 
@@ -287,6 +279,44 @@ void PatchCanvas::leaveFitAll()
     if (!zoomedToSelection)
         return;   // zoomed by hand since: leave it where the user put it
     toggleZoomToSelection();
+}
+
+float PatchCanvas::zoomThatFits(juce::Rectangle<int> content) const
+{
+    const auto* vp = findParentComponentOfClass<juce::Viewport>();
+    if (vp == nullptr || content.isEmpty())
+        return zoomMax;
+    return juce::jmin(zoomMax, (float) vp->getMaximumVisibleWidth() / (float) content.getWidth(),
+                      (float) vp->getMaximumVisibleHeight() / (float) content.getHeight());
+}
+
+PatchCanvas::View PatchCanvas::getView() const
+{
+    const auto* vp = findParentComponentOfClass<juce::Viewport>();
+    return { zoomLevel, vp != nullptr ? vp->getViewPosition() : juce::Point<int>() };
+}
+
+void PatchCanvas::setView(View view)
+{
+    zoomedToSelection = false;   // Z starts over
+    zoomLevel = view.zoom;
+    updateSizeForZoom();
+    if (auto* vp = findParentComponentOfClass<juce::Viewport>())
+        vp->setViewPosition(view.position);
+    repaint();
+}
+
+void PatchCanvas::centreOn(juce::Rectangle<int> content, float zoom)
+{
+    if (const auto* vp = findParentComponentOfClass<juce::Viewport>())
+        setView({ zoom, (content.toFloat() * zoom).getCentre().toInt()
+                            - juce::Point<int>(vp->getMaximumVisibleWidth(), vp->getMaximumVisibleHeight()) / 2 });
+}
+
+bool PatchCanvas::isAllInView() const
+{
+    const auto* vp = findParentComponentOfClass<juce::Viewport>();
+    return vp != nullptr && vp->getViewArea().contains((getContentBounds().toFloat() * zoomLevel).toNearestInt());
 }
 
 void PatchCanvas::setSection(int s)
@@ -1000,6 +1030,15 @@ bool PatchCanvasComponent::keyPressed(const juce::KeyPress& key)
 
 void PatchCanvasComponent::resized()
 {
+    // The divider asks for this too, and what the user drags is theirs
+    const bool refit = std::exchange(laidOutSize, getLocalBounds()) != getLocalBounds() && isWholePatchShown();
+    layOutAreas();
+    if (refit)
+        showWholePatch();
+}
+
+void PatchCanvasComponent::layOutAreas()
+{
     auto area = getLocalBounds();
     juce::Component* comps[] = { &polyViewport, &resizerBar, &commonViewport };
     layout.layOutComponents(comps, 3,
@@ -1011,6 +1050,11 @@ void PatchCanvasComponent::resized()
 
 void PatchCanvasComponent::setPatch(Patch* p, const ModuleDescriptions* md, const ThemeData* td)
 {
+    // Shown whole, the next patch is shown whole too, also when there is none for a moment in between
+    const bool showWhole = isWholePatchShown() || showNextWhole;
+    leaveWholePatch();
+    showNextWhole = showWhole && p == nullptr;
+
     polyCanvas.setPatch(p, md, td);
     commonCanvas.setPatch(p, md, td);
 
@@ -1028,7 +1072,72 @@ void PatchCanvasComponent::setPatch(Patch* p, const ModuleDescriptions* md, cons
         };
         scrollTo(polyViewport,   p->getPolyVoiceArea());
         scrollTo(commonViewport, p->getCommonArea());
+        if (showWhole)
+            showWholePatch();
     }
+}
+
+void PatchCanvasComponent::showWholePatch()
+{
+    leaveWholePatch();
+    const auto poly = polyCanvas.getContentBounds(), common = commonCanvas.getContentBounds();
+    if (getLocalBounds().isEmpty() || (poly.isEmpty() && common.isEmpty()))
+        return;
+
+    WholePatch now;
+    now.polyBefore = polyCanvas.getView();
+    now.commonBefore = commonCanvas.getView();
+    now.sharesBefore = getAreaShares();
+
+    // Each area as tall as what it holds: that is where the zoom at which both fit is the largest
+    const double share = juce::jlimit(0.01, 0.99, poly.getHeight() / (double) (poly.getHeight() + common.getHeight()));
+    now.shares = { -share, share - 1.0 };
+    setAreaShares(now.shares);
+
+    now.zoom = juce::jmax(0.02f, 0.97f * juce::jmin(wholeZoomMax, polyCanvas.zoomThatFits(poly), commonCanvas.zoomThatFits(common)));
+    if (!poly.isEmpty())
+        polyCanvas.centreOn(poly, now.zoom);
+    if (!common.isEmpty())   // an empty one has nothing to show but its hint, which has to be readable
+        commonCanvas.centreOn(common, now.zoom);
+    whole = now;
+}
+
+void PatchCanvasComponent::leaveWholePatch()
+{
+    if (!whole.has_value())
+        return;
+    const auto was = *std::exchange(whole, std::nullopt);
+    if (getAreaShares() == was.shares)
+        setAreaShares(was.sharesBefore);
+    if (juce::exactlyEqual(polyCanvas.getZoomLevel(), was.zoom))
+        polyCanvas.setView(was.polyBefore);
+    if (juce::exactlyEqual(commonCanvas.getZoomLevel(), was.zoom))
+        commonCanvas.setView(was.commonBefore);
+}
+
+bool PatchCanvasComponent::isWholePatchShown() const
+{
+    if (!whole.has_value())
+        return false;
+    const bool hasPoly = !polyCanvas.getContentBounds().isEmpty(), hasCommon = !commonCanvas.getContentBounds().isEmpty();
+    const auto fits = [this](const PatchCanvas& c) { return juce::exactlyEqual(c.getZoomLevel(), whole->zoom) && c.isAllInView(); };
+    return (hasPoly || hasCommon) && (!hasPoly || fits(polyCanvas)) && (!hasCommon || fits(commonCanvas));
+}
+
+std::pair<double, double> PatchCanvasComponent::getAreaShares() const
+{
+    std::pair<double, double> shares;
+    double least = 0, most = 0;
+    layout.getItemLayout(0, least, most, shares.first);
+    layout.getItemLayout(2, least, most, shares.second);
+    return shares;
+}
+
+void PatchCanvasComponent::setAreaShares(std::pair<double, double> shares)
+{
+    layout.setItemLayout(0, minAreaHeight, -1.0, shares.first);
+    layout.setItemLayout(2, minAreaHeight, -1.0, shares.second);
+    layOutAreas();
 }
 
 // ============================================================
