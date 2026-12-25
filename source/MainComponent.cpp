@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "patch/NordLibrary.h"
 #include "ui/FileDrop.h"
 #include "midi/SynthLink.h"
 #include "midi/ComputerKeys.h"
@@ -75,6 +76,14 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   if (auto* st = appProperties.getUserSettings())
     Shortcuts::loadCustomKeys(st->getValue(Shortcuts::settingsKey));
   AppTheme::setPalette(ThemeRegistry::get(editorOptions.uiThemeIndex).app);
+  // The library is shared with AG1TEK (NordLibrary): what was last chosen in either, or the one
+  // AG1TEK made in Documents when this editor has none yet.
+  if (auto shared = NordLibrary::chosen(); shared != juce::File())
+    editorOptions.presetLibraryRoot = shared;
+  else if (editorOptions.presetLibraryRoot != juce::File())
+    NordLibrary::choose(editorOptions.presetLibraryRoot);
+  else if (NordLibrary::defaultRoot().isDirectory())
+    editorOptions.presetLibraryRoot = NordLibrary::defaultRoot();
   editorOptions.ensureLibraryFolders();
   applyInterfaceScale(editorOptions.uiScale);
   PatchCanvas::setCableStyle   (static_cast<int>(editorOptions.cableStyle));
@@ -1123,7 +1132,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   struct ExtrasTimer : public juce::Timer {
     MainComponent& mc;
     explicit ExtrasTimer(MainComponent& m) : mc(m) {}
-    void timerCallback() override { mc.flushAllExtras(); }
+    void timerCallback() override { mc.flushAllExtras(); mc.followSharedLibrary(); }
   };
   extrasFlushTimer = std::make_unique<ExtrasTimer>(*this);
   extrasFlushTimer->startTimer(3000);
@@ -2793,7 +2802,7 @@ juce::File MainComponent::suggestedSaveFileForSlot(int slot, const juce::File& f
 void MainComponent::saveSlotPatchAs(int slot) {
   if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr) return;
 
-  auto startFolder = editorOptions.getPatchesFolder();
+  auto startFolder = editorOptions.getUserPatchesFolder();
   auto chooser = std::make_shared<juce::FileChooser>(
       "Save Patch As", suggestedSaveFileForSlot(slot, startFolder), "*.pch");
 
@@ -3550,6 +3559,8 @@ void MainComponent::applyEditorOptions(const EditorOptions& opts) {
     editorOptions.setRenderStyle(ThemeRegistry::switchRender(
         before.renderStyle(), editorOptions.renderBeforeTheme, ThemeRegistry::get(opts.uiThemeIndex).render));
   auto libraryOk = editorOptions.ensureLibraryFolders();
+  if (opts.presetLibraryRoot != before.presetLibraryRoot && opts.presetLibraryRoot != juce::File())
+    NordLibrary::choose(opts.presetLibraryRoot);
   editorOptions.save(appProperties.getUserSettings());
   // Pointing the library somewhere else moves where presets are read and written.
   modulePresets.setFolder(presetsFolder());
@@ -4408,6 +4419,7 @@ void MainComponent::choosePresetLibraryFolder() {
 
         auto folder = fc.getResult();
         if (folder == juce::File()) return;
+        folder = NordLibrary::rootFor(folder);
 
         auto opts = safeThis->editorOptions;
         opts.presetLibraryRoot = folder;
@@ -4416,6 +4428,17 @@ void MainComponent::choosePresetLibraryFolder() {
         if (safeThis->presetBrowserWindow)
           safeThis->presetBrowserWindow->setLibraryRoot(folder);
       });
+}
+
+void MainComponent::followSharedLibrary() {
+  const auto shared = NordLibrary::chosen();
+  if (shared == juce::File() || shared == editorOptions.presetLibraryRoot || editorOptionsDialog != nullptr)
+    return;
+  auto opts = editorOptions;
+  opts.presetLibraryRoot = shared;
+  applyEditorOptions(opts);
+  if (presetBrowserWindow)
+    presetBrowserWindow->setLibraryRoot(shared);
 }
 
 juce::MemoryBlock MainComponent::captureSessionState() {

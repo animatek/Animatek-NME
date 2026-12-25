@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **La carpeta de los patches, compartida con AG1TEK** (2026-12-25, Claude; pedido por Javier): los dos programas miran la
+  misma, y elegir otra en uno la cambia en el otro, también con los dos abiertos. La elección va en un archivo que no es de
+  ninguno (`Nord Modular/library.txt`, en los datos de aplicaciones); quien ya tenía una se queda con ella. Si aún no hay
+  ninguna y AG1TEK ya ha creado `Documentos/Nord Modular`, se usa esa. Dentro de `Patches` hay ahora una carpeta `User`, y
+  "Save Patch As" empieza en ella con un patch que no viene de un archivo. Elegir por error la carpeta `Patches` de una
+  librería vale por la librería. `source/patch/NordLibrary.h`.
 - **El plugin, limpio en los validadores** (2026-12-25, Claude): un proyecto guardado sin haber
   abierto nunca la ventana guardaba un estado de cero bytes, que en CLAP no se puede volver a cargar y el DAW recibía un
   error; ahora guarda una marca que al cargar significa "sin sesión". Y el único programa del VST3 ya tiene nombre. Pasa

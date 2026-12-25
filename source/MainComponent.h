@@ -238,6 +238,7 @@ private:
     void refreshModsForActiveSynth();
     void saveSnippet(SnipData snip);
     void choosePresetLibraryFolder();
+    void followSharedLibrary();   // AG1TEK, open at the same time, may choose another folder
     void applyEditorOptions(const EditorOptions& opts);
 #if NME_MCP_BRIDGE
     void setMcpBridgeEnabled(bool enabled);

@@ -90,6 +90,7 @@ struct EditorOptions
     static EditorOptions load(juce::PropertiesFile* props);
     void save(juce::PropertiesFile* props) const;
     juce::File getPatchesFolder() const;
+    juce::File getUserPatchesFolder() const;   // where the patches you make are saved
     juce::File getSnippetsFolder() const;
     juce::File getBanksFolder() const;
     juce::File getSetsFolder() const;
