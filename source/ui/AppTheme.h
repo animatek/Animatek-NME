@@ -48,6 +48,9 @@ namespace AppTheme
     // Chains like any FontOptions: AppTheme::uiFont(11.0f).withStyle("Bold").
     juce::FontOptions uiFont(float points);
 
+    // For what has words inside: a measure that grows with them, itself at the editor's own scale.
+    int uiSize(int px);
+
     // Ink for text that sits on top of a morph/macro colour, or next to it. The
     // four macro colours span light and dark, so painting a label in its own
     // colour left green Macro 2 unreadable on the light Nord Classic chrome.

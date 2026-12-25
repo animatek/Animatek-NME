@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Las cajas con buscador crecen con su letra y nunca se salen de donde se abren** (2026-12-25, Claude, para AG1TEK; rama
+  `ag1tek-host`). Quick Add y la del controlador MIDI medían siempre lo mismo, y con una letra mayor
+  (`AppTheme::setUiFontScale()`) cortaban nombres como "Modulation Wheel". Sus medidas salen ahora de `AppTheme::uiSize()`, y
+  si la ventana que las lleva es más baja que la lista, enseñan menos filas. En NME, todo igual: su letra es la de siempre.
+  Comprobado: `nme_tests`; en una pantalla oculta, las dos cajas iguales punto por punto a las de `main`; y en AG1TEK, dentro
+  de REAPER, también con la ventana en su tamaño más pequeño.
 - **Quien lleve el lienzo dentro puede enseñar el patch entero, y añadir lo suyo al botón derecho** (2026-12-25, Claude,
   para AG1TEK, a petición de Javier; rama `ag1tek-host`). `PatchCanvasComponent::showWholePatch()` enseña las dos zonas
   enteras con el mismo zoom y reparte la altura según lo que ocupa cada una; `leaveWholePatch()` devuelve el zoom, el sitio

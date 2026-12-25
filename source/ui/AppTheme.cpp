@@ -62,7 +62,8 @@ namespace
 // 1.15 rather than a round 1.25: the chrome is laid out in fixed row heights and
 // label boxes, and a bigger jump starts clipping descenders in the tightest of
 // them (the header bar's macro captions, the status bar).
-float uiFontScaleValue = 1.15f;
+constexpr float defaultUiFontScale = 1.15f;
+float uiFontScaleValue = defaultUiFontScale;
 }
 
 AppThemeId AppTheme::currentTheme()
@@ -83,6 +84,11 @@ void AppTheme::setUiFontScale(float scale)
 juce::FontOptions AppTheme::uiFont(float points)
 {
     return juce::FontOptions(points * uiFontScaleValue);
+}
+
+int AppTheme::uiSize(int px)
+{
+    return juce::roundToInt(static_cast<float>(px) * uiFontScaleValue / defaultUiFontScale);
 }
 
 juce::Colour AppTheme::macroLabelInk()

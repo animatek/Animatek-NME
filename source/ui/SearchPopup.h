@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AppTheme.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 // A search field with a list under it, opened where the pointer is: type to filter, arrows or hover
@@ -37,8 +38,8 @@ public:
     void grabFocusNow() { searchField.grabKeyboardFocus(); }
 
 protected:
-    static constexpr int popupWidth = 400;
-    static constexpr int rowHeight  = 30;
+    const int popupWidth = AppTheme::uiSize(400);
+    const int rowHeight  = AppTheme::uiSize(30);
 
     // `hint`: what the empty field says. `nothingFound`: what the list says when no row is left.
     SearchPopup(const juce::String& hint, const juce::String& nothingFound, int maxVisibleRows);
@@ -64,15 +65,15 @@ private:
     // A plugin's window may be closed with the popup open inside it
     void componentBeingDeleted(juce::Component&) override { delete this; }
 
-    static constexpr int fieldHeight = 48;
+    const int fieldHeight = AppTheme::uiSize(48);
 
     void confirmSelection();
     void dismiss();
-    int totalHeight() const;
+    int totalHeight(int rows) const;
     int rowIndexAt(juce::Point<int> localPos) const;  // -1 if not on a row
 
     const juce::String hint, nothingFound;
-    const int maxVisible;
+    int maxVisible;
     juce::TextEditor searchField;
     int selectedIdx = -1;
     int scrollOffset = 0;  // index of the first visible row

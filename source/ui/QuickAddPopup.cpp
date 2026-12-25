@@ -32,19 +32,19 @@ void QuickAddPopup::paintRow(juce::Graphics& g, int index, juce::Rectangle<int> 
     // Category (dim, left)
     g.setColour(AppTheme::palette().textMuted);
     g.setFont(juce::Font(AppTheme::uiFont(11.5f)));
-    g.drawText(entry.category, row.withTrimmedLeft(18).withWidth(86),
+    g.drawText(entry.category, row.withTrimmedLeft(AppTheme::uiSize(18)).withWidth(AppTheme::uiSize(86)),
                juce::Justification::centredLeft);
 
     // Module fullname
     g.setColour(isSelected ? AppTheme::palette().textPrimary : AppTheme::palette().textSecondary);
     g.setFont(juce::Font(AppTheme::uiFont(14.0f)));
-    g.drawText(entry.desc->fullname, row.withTrimmedLeft(110).withTrimmedRight(84),
+    g.drawText(entry.desc->fullname, row.withTrimmedLeft(AppTheme::uiSize(110)).withTrimmedRight(AppTheme::uiSize(84)),
                juce::Justification::centredLeft);
 
     // DSP cost, so the pick can be made on price as well as name (issue #31)
     g.setColour(AppTheme::palette().textMuted);
     g.setFont(juce::Font(AppTheme::uiFont(11.5f)));
-    g.drawText(formatDspCost(entry.desc->cycles), row.withTrimmedRight(36),
+    g.drawText(formatDspCost(entry.desc->cycles), row.withTrimmedRight(AppTheme::uiSize(36)),
                juce::Justification::centredRight);
 
     // Favorite star: gold when favorite, outline hint on the selected row
@@ -54,7 +54,7 @@ void QuickAddPopup::paintRow(juce::Graphics& g, int index, juce::Rectangle<int> 
         g.setColour(fav ? juce::Colour(0xffe8c84a) : AppTheme::palette().textSecondary);
         g.setFont(juce::Font(AppTheme::uiFont(15.0f)));
         g.drawText(juce::String::fromUTF8(fav ? "\xe2\x98\x85" : "\xe2\x98\x86"),
-                   row.removeFromRight(30).withTrimmedRight(10),
+                   row.removeFromRight(AppTheme::uiSize(30)).withTrimmedRight(10),
                    juce::Justification::centred);
     }
 }
@@ -107,7 +107,7 @@ void QuickAddPopup::choose(int row)
 // The star at the right end of a row
 bool QuickAddPopup::clickInRow(int row, juce::Point<int> pos)
 {
-    if (pos.x < popupWidth - 26)
+    if (pos.x < popupWidth - AppTheme::uiSize(26))
         return false;
 
     toggleFavorite(filtered[(size_t)row].desc->name);

@@ -90,11 +90,11 @@ void CcPicker::paintRow(juce::Graphics& g, int index, juce::Rectangle<int> row, 
     const int cc = rows[(size_t)index];
     const bool pickable = canChoose(index);
 
-    row = row.withTrimmedLeft(18).withTrimmedRight(18);
+    row = row.reduced(AppTheme::uiSize(18), 0);
     g.setFont(juce::Font(AppTheme::uiFont(14.0f)));
     g.setColour(!pickable ? pal.textMuted : isSelected ? pal.textPrimary : pal.textSecondary);
-    g.drawText(juce::String(cc), row.removeFromLeft(44), juce::Justification::centredLeft);
-    g.drawText(MidiControllers::name(cc), row.removeFromLeft(150), juce::Justification::centredLeft);
+    g.drawText(juce::String(cc), row.removeFromLeft(AppTheme::uiSize(44)), juce::Justification::centredLeft);
+    g.drawText(MidiControllers::name(cc), row.removeFromLeft(AppTheme::uiSize(150)), juce::Justification::centredLeft);
 
     if (cc == current)
     {

@@ -49,6 +49,13 @@ void SearchPopup::openAt(juce::Point<int> screenPos, juce::Component* parent)
             display = displays.getPrimaryDisplay();
         room = display ? display->userArea : juce::Rectangle<int>(0, 0, 1920, 1080);
     }
+
+    // Never more rows than fit there: a plugin's window can be smaller than the whole list
+    if (const int fit = (room.getHeight() - totalHeight(0)) / rowHeight; fit < maxVisible)
+    {
+        maxVisible = juce::jmax(1, fit);
+        refilter();
+    }
     int px = juce::jlimit(room.getX(), juce::jmax(room.getX(), room.getRight()  - getWidth()),  screenPos.x);
     int py = juce::jlimit(room.getY(), juce::jmax(room.getY(), room.getBottom() - getHeight()), screenPos.y);
     setTopLeftPosition(px, py);
@@ -59,9 +66,9 @@ void SearchPopup::openAt(juce::Point<int> screenPos, juce::Component* parent)
     juce::Desktop::getInstance().addGlobalMouseListener(this);
 }
 
-int SearchPopup::totalHeight() const
+int SearchPopup::totalHeight(int rows) const
 {
-    return fieldHeight + juce::jlimit(1, maxVisible, rowCount()) * rowHeight + 4;
+    return fieldHeight + rows * rowHeight + 4;
 }
 
 void SearchPopup::refilter()
@@ -70,7 +77,7 @@ void SearchPopup::refilter()
     if (selectedIdx >= 0 && (selectedIdx >= rowCount() || !canChoose(selectedIdx)))
         selectedIdx = -1;
     scrollOffset = juce::jlimit(0, juce::jmax(0, rowCount() - maxVisible), selectedIdx - maxVisible / 2);
-    setSize(popupWidth, totalHeight());
+    setSize(popupWidth, totalHeight(juce::jlimit(1, maxVisible, rowCount())));
     repaint();
 }
 
