@@ -103,4 +103,57 @@ namespace NordLibrary
             ok = root.getChildFile(name).createDirectory().wasOk() && ok;
         return ok;
     }
+
+    // --- A patch AG1TEK hands to NME ----------------------------------------------------------
+    //
+    // Two more files next to the choice. NME leaves in editor.txt where it is, every time it
+    // starts. AG1TEK writes in open.txt the patch it wants opened, and NME, running or just
+    // started for this, takes it: the file gone is the answer. JUCE's own way, a second start
+    // that passes its files on, does nothing on Linux.
+
+    inline juce::File editorFile()  { return choiceFile().getSiblingFile("editor.txt"); }
+    inline juce::File requestFile() { return choiceFile().getSiblingFile("open.txt"); }
+
+    // For NME, as it starts.
+    inline void leaveEditorPath()
+    {
+        auto app = juce::File::getSpecialLocation(juce::File::currentApplicationFile);
+#if JUCE_LINUX || JUCE_BSD
+        // In an AppImage the program itself is in a folder that goes when it quits.
+        const auto image = juce::SystemStats::getEnvironmentVariable("APPIMAGE", {});
+        const auto mount = juce::SystemStats::getEnvironmentVariable("APPDIR", {});
+        if (juce::File::isAbsolutePath(image) && juce::File::isAbsolutePath(mount) && app.isAChildOf(juce::File(mount)))
+            app = juce::File(image);
+#endif
+        const auto file = editorFile();
+        const auto path = app.getFullPathName();
+        if (file.loadFileAsString().trim() != path && file.getParentDirectory().createDirectory().wasOk())
+            file.replaceWithText(path + "\n");
+    }
+
+    // Where NME is, or none if it has not run yet or is no longer there.
+    inline juce::File editor()
+    {
+        const auto path = editorFile().loadFileAsString().trim();
+        const juce::File app(juce::File::isAbsolutePath(path) ? juce::File(path) : juce::File());
+        return app.exists() ? app : juce::File();
+    }
+
+    inline bool requestOpen(const juce::File& patch)
+    {
+        const auto file = requestFile();
+        return file.getParentDirectory().createDirectory().wasOk() && file.replaceWithText(patch.getFullPathName() + "\n");
+    }
+
+    // The patch asked for, once. One nobody took in a minute is of no interest any more.
+    inline juce::File takeRequest()
+    {
+        const auto file = requestFile();
+        if (!file.existsAsFile())
+            return {};
+        const auto path = file.loadFileAsString().trim();
+        const bool old = juce::Time::getCurrentTime() - file.getLastModificationTime() > juce::RelativeTime::minutes(1);
+        file.deleteFile();
+        return !old && juce::File::isAbsolutePath(path) ? juce::File(path) : juce::File();
+    }
 }
