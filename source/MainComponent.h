@@ -238,6 +238,15 @@ private:
     void refreshModsForActiveSynth();
     void saveSnippet(SnipData snip);
     void choosePresetLibraryFolder();
+    // A patch AG1TEK asked to be opened here (NordLibrary::requestOpen). It goes to a slot of the
+    // editor and never to the synth: saving it is what takes it back.
+    void takeHandedPatch();
+    void openHandedPatch(const juce::File& file);
+    bool synthsSettling();
+    juce::String slotContent(int slot);   // its .pch, without the id of its extras
+    juce::File handedPatch;
+    juce::uint32 startedAt = 0;
+    std::unique_ptr<juce::Timer> handedPatchTimer;
     void followSharedLibrary();   // AG1TEK, open at the same time, may choose another folder
     void applyEditorOptions(const EditorOptions& opts);
 #if NME_MCP_BRIDGE
@@ -455,6 +464,7 @@ private:
     // stale instead of pushing the wrong sound at the synth.
     int slotPatchGeneration[numSlots] {};
     juce::File slotPatchFiles[numSlots];
+    juce::String slotFileContent[numSlots];   // slotContent, when that file was last read or written
     std::unique_ptr<PatchSynchronizer> slotSynchronizers[numSlots];
     juce::UndoManager slotUndoManagers[numSlots];
     std::unique_ptr<UndoContext> slotUndoContexts[numSlots];

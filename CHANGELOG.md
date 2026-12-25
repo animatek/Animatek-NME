@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Editar aquí el patch que se tiene en AG1TEK** (2026-12-25, Claude; pedido por Javier): el botón "Open in Animatek NME"
+  del plugin lo abre en un slot libre, solo en el editor (no se manda al G1), y al guardarlo con Ctrl+S el plugin vuelve a
+  leerlo. Si no hay slot libre, pregunta en cuál; si ya estaba abierto y con cambios sin guardar, pregunta antes de
+  perderlos. NME deja escrito al arrancar dónde está, para que el plugin pueda abrirlo si está cerrado.
 - **La carpeta de los patches, compartida con AG1TEK** (2026-12-25, Claude; pedido por Javier): los dos programas miran la
   misma, y elegir otra en uno la cambia en el otro, también con los dos abiertos. La elección va en un archivo que no es de
   ninguno (`Nord Modular/library.txt`, en los datos de aplicaciones); quien ya tenía una se queda con ella. Si aún no hay

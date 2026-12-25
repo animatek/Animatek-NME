@@ -1137,6 +1137,18 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   extrasFlushTimer = std::make_unique<ExtrasTimer>(*this);
   extrasFlushTimer->startTimer(3000);
 
+  if (juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_DIR", {}).isEmpty()) {
+    startedAt = juce::Time::getMillisecondCounter();
+    NordLibrary::leaveEditorPath();
+    struct HandedPatchTimer : public juce::Timer {
+      MainComponent& mc;
+      explicit HandedPatchTimer(MainComponent& m) : mc(m) {}
+      void timerCallback() override { mc.takeHandedPatch(); }
+    };
+    handedPatchTimer = std::make_unique<HandedPatchTimer>(*this);
+    handedPatchTimer->startTimer(500);
+  }
+
   // Up to 0.21.0, OK in MIDI Setup saved every port whose emulator had gone as switched off by
   // hand (its device was no longer in the lists, which read as a change), and the editor never
   // gave those ports to an emulator again: after a few emulators came and went, all of them
@@ -1280,6 +1292,7 @@ MainComponent::~MainComponent() {
 
   // Last chance to write out comments and variations: the timer that normally
   // does it is about to stop, and the patches are about to be destroyed.
+  handedPatchTimer.reset();
   if (extrasFlushTimer)
     extrasFlushTimer->stopTimer();
   flushAllExtras();
@@ -2935,6 +2948,7 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
   }
 
   setSlotLocal(activeSlot, localOnly || !synthHub.isConnectedSlot(activeSlot));
+  slotFileContent[activeSlot] = slotContent(activeSlot);
 
   undoManager().clearUndoHistory();
   rebuildUndoContext(activeSlot);
@@ -3356,6 +3370,7 @@ bool MainComponent::saveSlotPatchToFile(int slot, const juce::File &file) {
   PchFileIO io(moduleDescs);
   if (!io.writeFile(*slotPatches[slot], file))
     return false;
+  slotFileContent[slot] = slotContent(slot);
 
   auto& vars = variations[slot];
   vars.mutationExcluded.clear();
@@ -4427,6 +4442,109 @@ void MainComponent::choosePresetLibraryFolder() {
         safeThis->mainLayout->getDiskPresetBrowser().setLibraryRoot(folder);
         if (safeThis->presetBrowserWindow)
           safeThis->presetBrowserWindow->setLibraryRoot(folder);
+      });
+}
+
+juce::String MainComponent::slotContent(int slot) {
+  if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr)
+    return {};
+  const auto text = PchFileIO(moduleDescs).writeText(*slotPatches[slot]);
+  // The extras library gives a patch its id some seconds after it is opened: not a change.
+  const int from = text.indexOf("[NME]\n"), to = text.indexOf("[/NME]\n");
+  return from >= 0 && to > from ? text.substring(0, from) + text.substring(to + 7) : text;
+}
+
+// Just started with a synth on, its patches are still coming and would take the slot the handed
+// one had gone to.
+bool MainComponent::synthsSettling() {
+  const auto age = juce::Time::getMillisecondCounter() - startedAt;
+  if (age < 2500)
+    return true;
+  bool settling = false;
+  if (age < 12000)
+    forEachSynth([&](int s, ConnectionManager& cm) {
+      const auto state = cm.getStatus().state;
+      settling |= state == ConnectionManager::State::Connecting;
+      if (state == ConnectionManager::State::Connected)
+        for (int l = 0; l < cm.slotCount(); ++l)
+          settling |= cm.isSlotEnabled(l) && slotPatches[SynthSlot::global(s, l)] == nullptr;
+    });
+  return settling;
+}
+
+void MainComponent::takeHandedPatch() {
+  if (const auto file = NordLibrary::takeRequest(); file.existsAsFile())
+    handedPatch = file;
+  if (handedPatch == juce::File() || synthsSettling())
+    return;
+  const auto file = std::exchange(handedPatch, juce::File());
+  openHandedPatch(file);
+}
+
+void MainComponent::openHandedPatch(const juce::File& file) {
+  if (auto* window = dynamic_cast<juce::DocumentWindow*>(getTopLevelComponent())) {
+    window->setMinimised(false);
+    window->toFront(true);
+  }
+
+  juce::Component::SafePointer<MainComponent> safeThis(this);
+  const auto open = [safeThis, file](int slot) {
+    if (!safeThis)
+      return;
+    safeThis->loadPatchFromFile(file, slot, /*localOnly=*/true);
+    if (safeThis->slotPatchFiles[slot] == file)
+      safeThis->mainLayout->getStatusBar().showMessage(
+          file.getFileName() + ", from AG1TEK: save it and AG1TEK picks it up", 6000);
+  };
+
+  // Open already: what is in the file, unless there is something here that would be lost.
+  for (int slot = 0; slot < numSlots; ++slot) {
+    if (slotPatches[slot] == nullptr || slotPatchFiles[slot] != file)
+      continue;
+    PchFileIO io(moduleDescs);
+    const auto now = slotContent(slot);
+    if (const auto inFile = io.readFile(file); inFile != nullptr) {
+      const auto text = io.writeText(*inFile);
+      const int from = text.indexOf("[NME]\n"), to = text.indexOf("[/NME]\n");
+      if ((from >= 0 && to > from ? text.substring(0, from) + text.substring(to + 7) : text) == now)
+        return switchToSlot(slot);
+    }
+    if (now == slotFileContent[slot])
+      return open(slot);
+    switchToSlot(slot);
+    auto* dialog = new juce::AlertWindow("Patch from AG1TEK",
+        file.getFileName() + " is open here with changes that are not saved.\nLoad it from AG1TEK and lose them?",
+        juce::MessageBoxIconType::WarningIcon);
+    dialog->addButton("Load It", 1, juce::KeyPress(juce::KeyPress::returnKey));
+    dialog->addButton("Keep Mine", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    dialog->enterModalState(true, juce::ModalCallbackFunction::create([open, slot](int result) {
+      if (result == 1)
+        open(slot);
+    }), true);
+    return;
+  }
+
+  // A slot with nothing in it, the one on screen first; with none, the person says which.
+  const int synth = SynthSlot::synthOf(activeSlot);
+  const auto isFree = [this](int slot) {
+    return slotPatches[slot] == nullptr
+        || (slotPatches[slot]->getContainer(0).getModules().empty() && slotPatches[slot]->getContainer(1).getModules().empty());
+  };
+  if (isFree(activeSlot))
+    return open(activeSlot);
+  for (int l = 0; l < synthHub.active().slotCount(); ++l)
+    if (const int slot = SynthSlot::global(synth, l); isFree(slot))
+      return open(slot);
+
+  std::array<juce::String, 4> names;
+  for (int l = 0; l < kSlotsPerSynth; ++l)
+    if (const auto& patch = slotPatches[SynthSlot::global(synth, l)])
+      names[static_cast<size_t>(l)] = patch->getName();
+  SlotSelectDialog::show(this, "Edit \"" + file.getFileNameWithoutExtension() + "\" from AG1TEK in place of...",
+      names, synth, SynthSlot::localOf(activeSlot),
+      [open, synth](const SlotSelectDialog::Result& r) {
+        if (r.confirmed)
+          open(SynthSlot::global(synth, r.slot));
       });
 }
 

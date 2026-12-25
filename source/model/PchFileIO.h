@@ -13,6 +13,7 @@ public:
 
     std::unique_ptr<Patch> readFile(const juce::File& file);
     bool writeFile(const Patch& patch, const juce::File& file);
+    juce::String writeText(const Patch& patch);   // the same, without the file
 
     // Nord Modular 2.10 text patches declare themselves in a Version= line
     // near the top of the file. Shared by readFile dispatch and the preset

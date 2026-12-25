@@ -42,6 +42,19 @@ public:
         o.osxLibrarySubFolder = "Application Support";
         expect(NordLibrary::nmeSettingsFile() == o.getDefaultFile());
 
+        beginTest("a patch is handed over once, and not when it is old");
+        const auto request = NordLibrary::requestFile();
+        if (!request.existsAsFile())   // someone's real one is left alone
+        {
+            expect(NordLibrary::requestOpen(patch));
+            expect(NordLibrary::takeRequest() == patch);
+            expect(NordLibrary::takeRequest() == juce::File());
+            expect(NordLibrary::requestOpen(patch));
+            request.setLastModificationTime(juce::Time::getCurrentTime() - juce::RelativeTime::minutes(5));
+            expect(NordLibrary::takeRequest() == juce::File());
+            expect(!request.exists());
+        }
+
         dir.deleteRecursively();
     }
 };

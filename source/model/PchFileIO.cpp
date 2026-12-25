@@ -943,6 +943,11 @@ void PchFileIO::parseNameDump(const juce::StringArray& lines, Patch& patch)
 
 bool PchFileIO::writeFile(const Patch& patch, const juce::File& file)
 {
+    return file.replaceWithText(writeText(patch));
+}
+
+juce::String PchFileIO::writeText(const Patch& patch)
+{
     juce::String out;
 
     writeHeader(out, patch);
@@ -978,7 +983,7 @@ bool PchFileIO::writeFile(const Patch& patch, const juce::File& file)
     if (patch.patchNotes.isNotEmpty())
         writeNotes(out, patch);
 
-    return file.replaceWithText(out);
+    return out;
 }
 
 // --- Header ---
