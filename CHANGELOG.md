@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **El plugin, limpio en los validadores** (2026-12-25, Claude): un proyecto guardado sin haber
+  abierto nunca la ventana guardaba un estado de cero bytes, que en CLAP no se puede volver a cargar y el DAW recibía un
+  error; ahora guarda una marca que al cargar significa "sin sesión". Y el único programa del VST3 ya tiene nombre. Pasa
+  pluginval a nivel 10 y el validador de Steinberg (537 de 537); en clap-validator queda un fallo que es del propio
+  validador (divide por cero porque el plugin no tiene parámetros). Solo en Linux.
 - **Elegir el controlador MIDI en una cajita con buscador, sin la lista de 120** (2026-12-25, Claude; pedido por
   Javier): al hacer clic derecho en un knob en la mitad de abajo de la pantalla, el menú se abre hacia arriba y su
   última fila, "MIDI Controller", quedaba junto al ratón: su submenú de 120 filas se abría solo y tapaba la pantalla,
