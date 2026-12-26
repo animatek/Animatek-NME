@@ -3,6 +3,8 @@
 #include "format/ValueFormatters.h"
 #include "protocol/ParameterEncoder.h"
 #include "midi/ConnectionManager.h"
+#include "model/Patch.h"
+#include <algorithm>
 #include <set>
 
 // The G1-Mods layer (data/mods-modules.xml): module types only a modified OS has, loaded on top
@@ -106,6 +108,63 @@ TEST_CASE("on, a (mods) category holds only modules that are not Clavia's")
             INFO(cat << ": " << d->name << " (" << d->index << ")");
             CHECK(ModuleDescriptions::isModsCategory(cat) == isFreeType(d->wireType()));
         }
+}
+
+TEST_CASE("each G1-Mods module is shown in one Clavia category, and only while they are shown")
+{
+    const auto on = withLayer(true), off = withLayer(false);
+    std::multiset<juce::String> shown;
+    for (const auto& family : clavias().getCategories())
+    {
+        CHECK(off.getModsInFamily(family).empty());
+        for (const auto* d : on.getModsInFamily(family))
+        {
+            INFO(family << ": " << d->name);
+            CHECK(d->layer);
+            shown.insert(d->name);
+        }
+    }
+    int offered = 0;
+    for (const auto& d : on.getAllModules())
+        if (d.layer && d.instantiable)
+        {
+            INFO(d.name << " (" << d.category << ")");
+            CHECK(shown.count(d.name) == 1);
+            ++offered;
+        }
+    CHECK(offered == 54);
+    // the G1 has no MIDI family
+    const auto inOut = on.getModsInFamily("In/Out");
+    CHECK(std::any_of(inOut.begin(), inOut.end(), [](const auto* d) { return d->name == "NoteOut"; }));
+    // both spellings of the sequencers' category
+    CHECK(on.getModsInFamily("Seqencer").size() == on.getModsInFamily("Sequencer").size());
+    CHECK_FALSE(on.getModsInFamily("Sequencer").empty());
+    CHECK(ModuleDescriptions::familyOf("Oscillator (mods)") == "Oscillator");
+    CHECK(ModuleDescriptions::familyOf("Oscillator") == "Oscillator");
+}
+
+TEST_CASE("a refused patch names every module the synth has not got, each once")
+{
+    const auto descs = withLayer(true);
+    Patch patch;
+    int row = 0;
+    const auto add = [&](int section, const char* name)
+    {
+        const auto* d = descs.getModuleByName(name);
+        REQUIRE(d != nullptr);
+        REQUIRE(patch.createModule(section, d->index, 0, row += 12, d->name, descs) != nullptr);
+    };
+    ConnectionManager clavia, modified;
+    modified.setModsOs(true);
+    add(1, "OscA");
+    CHECK(clavia.modulesRefused(patch).isEmpty());
+    add(1, "Swarm");
+    add(1, "Swarm");
+    add(0, "Reverb");
+    CHECK(clavia.modulesRefused(patch).size() == 2);
+    CHECK(clavia.modulesRefused(patch).contains("Swarm"));
+    CHECK(clavia.modulesRefused(patch).contains("Reverb"));
+    CHECK(modified.modulesRefused(patch).isEmpty());
 }
 
 TEST_CASE("the encoder's switch knows none of the layer's types: their widths come from data")

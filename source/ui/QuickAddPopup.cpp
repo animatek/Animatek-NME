@@ -31,7 +31,7 @@ void QuickAddPopup::paintRow(juce::Graphics& g, int index, juce::Rectangle<int> 
     // Category (dim, left)
     g.setColour(AppTheme::palette().textMuted);
     g.setFont(juce::Font(AppTheme::uiFont(11.5f)));
-    g.drawText(entry.category, row.withTrimmedLeft(18).withWidth(86),
+    g.drawText(ModuleDescriptions::familyOf(entry.category), row.withTrimmedLeft(18).withWidth(86),
                juce::Justification::centredLeft);
 
     // Module fullname

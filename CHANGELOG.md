@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Los mods, dentro de las categorías de Clavia, en una segunda fila** (2026-12-26, Claude; pedido por Javier, que lo eligió
+  en dos maquetas): ya no hay pestañas «Osc mods», «MIDI mods» y demás. Están las de siempre, con los módulos de Clavia en la
+  fila de arriba y los de G1-Mods en la de abajo, con el color secundario del theme (`knobArc`), su nombre corto y la
+  descripción al pasar el ratón. Los de MIDI van en In/Out. La fila sale solo si el sinte tiene ese OS.
+  En una sola fila, detrás de un separador, quedaban fuera más de una docena de módulos en Osc y en Audio.
+- **Si los nombres de una categoría no caben en la barra, pasan a los cortos** (2026-12-26, Claude; pedido por Javier):
+  «Expander» en vez de «Stereo Expander/Gate», con el entero al pasar el ratón. También con un OS de Clavia. A 1300 px
+  caben Osc y Audio sin desplazar.
+  Comprobado en Linux: suite entera (282) e imágenes a 1770, 1500 y 1300 px con Animatek, Nord Classic y Nord.
+  En el menú Add Module y en el buscador rápido, los mods van también con su familia.
+- **Los módulos que el sinte no tiene salen en gris, y un aviso los nombra todos** (2026-12-26, Claude; pedido por Javier):
+  un patch con módulos de G1-Mods en un G1 sin ese OS se abre entero, con esos módulos apagados y «Not in this synth», y
+  una franja arriba dice cuántos son, que no se enviará y, con «Show which», cuáles. Antes solo se nombraba el primero, unos
+  segundos y abajo del todo. Solo con un sinte conectado: sin él no se sabe qué falta.
+  Comprobado: dos tests nuevos, la suite entera (282) e imágenes de NME en Linux con un sinte simulado. El menú del botón
+  derecho, sin mirar en pantalla. Sin probar con un G1 real, ni en Windows o macOS.
 - **F1 en los módulos de G1-Mods, en español y en inglés** (2026-12-26, Claude; pedido por Javier): los 54 tienen ya su
   ayuda: qué es, cómo empezar y qué hace cada control, entrada y salida. En la ventana hay dos botones, EN y ES, y NME
   recuerda el último; la primera vez va en el idioma del sistema. Antes F1 no enseñaba nada en ellos, o la ayuda de un

@@ -426,6 +426,20 @@ void PatchCanvas::paintModules(juce::Graphics& g, const ModuleContainer& contain
         else
             paintModuleFallback(g, m, rect);
 
+        // One this synth's OS has not got: faded into the background, and said so
+        if (moduleMissing != nullptr && moduleMissing(*m.getDescriptor()))
+        {
+            g.setColour(activeScheme_.gridBackground.withSaturation(0.0f).withAlpha(0.72f));
+            g.fillRect(rect);
+            g.setFont(juce::Font(AppTheme::uiFont(11.0f).withStyle("Bold")));
+            const juce::String label("Not in this synth");
+            const int w = static_cast<int>(juce::Font(AppTheme::uiFont(11.0f).withStyle("Bold")).getStringWidthFloat(label)) + 12;
+            const juce::Rectangle<int> tag(rect.getRight() - w - 3, rect.getY() + 3, w, juce::jmin(15, rect.getHeight() - 4));
+            g.setColour(MissingModulesBar::amber);
+            g.fillRoundedRectangle(tag.toFloat(), 3.0f);
+            g.setColour(juce::Colours::black);
+            g.drawText(label, tag, juce::Justification::centred, false);
+        }
     }
 }
 

@@ -970,13 +970,14 @@ bool ConnectionManager::takesModule(const ModuleDescriptor& d) const
     return modsOs || !ModuleDescriptions::isModsCategory(d.category);
 }
 
-juce::String ConnectionManager::firstModuleRefused(const Patch& patch) const
+juce::StringArray ConnectionManager::modulesRefused(const Patch& patch) const
 {
+    juce::StringArray refused;
     for (int section = 0; section < 2; ++section)
         for (const auto& m : patch.getContainer(section).getModules())
             if (const auto* d = m->getDescriptor(); d != nullptr && !takesModule(*d))
-                return d->fullname;
-    return {};
+                refused.addIfNotAlreadyThere(d->name);   // a mod's full name is a sentence
+    return refused;
 }
 
 void ConnectionManager::uploadPatch(int slot, const Patch& patch)
@@ -998,9 +999,9 @@ void ConnectionManager::startUpload(int slot, const Patch& patch, int bankSectio
 
     const bool toBank = bankSection >= 0;
 
-    if (const auto refused = firstModuleRefused(patch); refused.isNotEmpty())
+    if (const auto refused = modulesRefused(patch); !refused.isEmpty())
     {
-        std::cout << "[CONN] upload refused: " << refused << " needs an OS with G1-Mods" << std::endl;
+        std::cout << "[CONN] upload refused: " << refused.joinIntoString(", ") << " needs an OS with G1-Mods" << std::endl;
         if (refusedCallback)
             refusedCallback(slot, refused);
         if (toBank)

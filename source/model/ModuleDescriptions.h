@@ -28,6 +28,12 @@ public:
     // family, so they never mix with Clavia's and are easy to find while testing.
     static juce::String modsCategoryFor(const juce::String& category) { return category + " (mods)"; }
     static bool isModsCategory(const juce::String& category) { return category.endsWith(" (mods)"); }
+    // What the user sees: one tab and one menu a family, Clavia's, with Clavia's modules first and
+    // the G1-Mods ones after a separator. The Clavia category a module is shown in: its own, or
+    // for "<family> (mods)" that family. The G1 has no MIDI family; those go in In/Out.
+    static juce::String familyOf(const juce::String& category);
+    // The offered G1-Mods modules shown in that Clavia category (none while they are not shown).
+    std::vector<const ModuleDescriptor*> getModsInFamily(const juce::String& family) const;
 
     // They are only offered (categories, menus, the MCP's list) while the user has asked for
     // them: off, NME offers exactly Clavia's modules. A patch with one still opens either way.

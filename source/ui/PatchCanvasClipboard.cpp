@@ -609,6 +609,8 @@ PatchCanvasComponent::PatchCanvasComponent()
     commonViewport.setViewedComponent(&commonCanvas, false);
     commonViewport.setScrollBarsShown(true, true);
 
+    addChildComponent(missingBar);
+    missingBar.onHeightChanged = [this] { resized(); };
     addAndMakeVisible(polyViewport);
     addAndMakeVisible(resizerBar);
     addAndMakeVisible(commonViewport);

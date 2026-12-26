@@ -12,6 +12,7 @@
 #include "ColorScheme.h"
 #include "CableLift.h"
 #include "ValueSpinner.h"
+#include "MissingModulesBar.h"
 #include <set>
 #include <vector>
 #include <map>
@@ -712,6 +713,10 @@ private:
     inline static CableLift::Mode cableDragMode = CableLift::Mode::Nme; // Editor Options > Cables > Cable drag
 
 public:
+    /** Says which modules the synth of this canvas has not got; null: none is missing. */
+    using ModuleMissing = std::function<bool(const ModuleDescriptor&)>;
+    void setModuleMissing(ModuleMissing f) { moduleMissing = std::move(f); repaint(); }
+
     // Edit-menu commands. The keyboard has always had these; the menu needs to
     // ask whether they apply before offering them (issue #42).
     // A selected text note counts as a selection everywhere the edit commands
@@ -792,6 +797,7 @@ public:
     }
 
 private:
+    ModuleMissing moduleMissing;
     static constexpr float zoomMin = 0.75f;
     static constexpr float zoomMax = 3.0f;
     static constexpr float zoomStep = 0.1f;
@@ -834,6 +840,11 @@ public:
     bool keyPressed(const juce::KeyPress& key) override;
 
     void setPatch(Patch* p, const ModuleDescriptions* md, const ThemeData* td = nullptr);
+
+    /** The modules this canvas's synth has not got: greyed out, with a notice over the patch. */
+    void setModuleMissing(PatchCanvas::ModuleMissing f);
+    /** Counts them again: after an edit, or when a synth connects or leaves. */
+    void refreshMissingModules();
     void clearModuleSelection()
     {
         polyCanvas.clearModuleSelection();
@@ -1046,11 +1057,13 @@ public:
     void setTheme(const ColorScheme& cs)
     {
         polyCanvas.setTheme(cs);
+        missingBar.repaint();
         commonCanvas.setTheme(cs);
     }
     void setTheme(const ColorScheme& cs, ThemeId id)
     {
         polyCanvas.setTheme(cs, id);
+        missingBar.repaint();
         commonCanvas.setTheme(cs, id);
     }
     const ColorScheme& getTheme() const { return polyCanvas.getTheme(); }
@@ -1096,6 +1109,9 @@ public:
 
 private:
     // Poly (section 1) area — top panel
+    MissingModulesBar missingBar;
+    PatchCanvas::ModuleMissing moduleMissing;
+    Patch* shownPatch = nullptr;   // what setPatch() was last given
     juce::Viewport polyViewport;
     PatchCanvas polyCanvas;
 

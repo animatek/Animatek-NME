@@ -1765,18 +1765,18 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                 }
         };
 
-        // Each family's submenu, and right under it the modules a modified OS adds to that
-        // family (G1-Mods: "<family> (mods)" in modules.xml), if there are any.
+        // Each family's submenu: Clavia's modules, and after them, under a "Mods" heading, the
+        // ones a modified OS adds to that family (G1-Mods), if there are any.
         auto addSubMenuIfNotEmpty = [this, &addMenu](const juce::String& title, juce::PopupMenu& subMenu,
                                                     const juce::String& category)
         {
+            const auto mods = moduleDescs->getModsInFamily(category);
+            if (!mods.empty())
+                subMenu.addSectionHeader("Mods");
+            for (const auto* desc : mods)
+                subMenu.addItem(1000 + desc->index, desc->name + " (" + formatDspCost(desc->cycles) + ")");
             if (subMenu.getNumItems() > 0)
                 addMenu.addSubMenu(title, subMenu);
-            juce::PopupMenu mods;
-            for (const auto* desc : moduleDescs->getModulesInCategory(ModuleDescriptions::modsCategoryFor(category)))
-                mods.addItem(1000 + desc->index, desc->fullname + " (" + formatDspCost(desc->cycles) + ")");
-            if (mods.getNumItems() > 0)
-                addMenu.addSubMenu(title + " (mods)", mods);
         };
 
         {
@@ -1956,8 +1956,6 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
             addModuleItem(sub, "EventSeq", "Event Sequencer");
             addModuleItem(sub, "NoteSeqB", "Note Sequencer B");
             addModuleItem(sub, "CtrlSeq", "Control Sequencer");
-            // the loader spells the family "Sequencer" (modules.xml has "Seqencer"), and so
-            // does the G1-Mods category, "Sequencer (mods)"
             addSubMenuIfNotEmpty("SEQUENCER", sub, "Sequencer");
         }
 

@@ -191,6 +191,30 @@ juce::StringArray ModuleDescriptions::getCategories() const
     return cats;
 }
 
+// modules.xml has been spelled both ways: nmedit's original has "Seqencer".
+static juce::String spelt(const juce::String& category)
+{
+    return category == "Seqencer" ? juce::String("Sequencer") : category;
+}
+
+juce::String ModuleDescriptions::familyOf(const juce::String& category)
+{
+    if (!isModsCategory(category))
+        return category;
+    const auto family = category.dropLastCharacters(juce::String(" (mods)").length());
+    return family == "MIDI" ? juce::String("In/Out") : family;
+}
+
+std::vector<const ModuleDescriptor*> ModuleDescriptions::getModsInFamily(const juce::String& family) const
+{
+    std::vector<const ModuleDescriptor*> result;
+    for (const auto& cat : getCategories())
+        if (isModsCategory(cat) && spelt(familyOf(cat)) == spelt(family))
+            for (const auto* d : getModulesInCategory(cat))
+                result.push_back(d);
+    return result;
+}
+
 // The order the original editor lays each category's modules out in (issue
 // #81), as its own menu builder lays them out (G1originaleditor/notes/
 // 02-orden-real-barra-modulos.md). modules.xml runs by module id, which is

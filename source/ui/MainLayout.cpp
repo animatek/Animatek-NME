@@ -450,6 +450,7 @@ MainLayout::MainLayout(ModuleDescriptions& moduleDescs)
     addAndMakeVisible(leftColumn);
     addAndMakeVisible(headerBar);
     moduleIconBar.setModuleDescriptions(&moduleDescs);
+    moduleIconBar.onPreferredHeightChanged = [this] { resized(); };
     addAndMakeVisible(moduleIconBar);
     addAndMakeVisible(patchArea);
     addAndMakeVisible(rightBrowserTabs);
@@ -499,7 +500,7 @@ void MainLayout::resized()
         statusBar.setBounds(area.removeFromBottom(statusBarHeight));
     headerBar.setBounds(area.removeFromTop(headerBarHeight));
     if (moduleIconBarVisible)
-        moduleIconBar.setBounds(area.removeFromTop(ModuleIconBar::preferredHeight));
+        moduleIconBar.setBounds(area.removeFromTop(moduleIconBar.getPreferredHeight()));
 
     juce::Component* comps[] = {
         &leftColumn, &resizerBar1, &patchArea, &resizerBar2, &rightBrowserTabs

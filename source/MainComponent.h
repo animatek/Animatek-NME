@@ -236,6 +236,7 @@ private:
     bool slotTakesTypes(int slot, const std::vector<int>& typeIds);
     // The module bar and menus offer them while the active synth has that OS.
     void refreshModsForActiveSynth();
+    void refreshMissingModules();   // every canvas's greyed modules and its notice
     void saveSnippet(SnipData snip);
     void choosePresetLibraryFolder();
     // A patch AG1TEK asked to be opened here (NordLibrary::requestOpen). It goes to a slot of the

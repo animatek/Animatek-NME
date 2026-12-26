@@ -61,8 +61,8 @@ public:
     void setModsOs(bool on) { modsOs = on; }   // what the IAm said; tests set it by hand
     bool hasModsOs() const { return modsOs; }
     bool takesModule(const ModuleDescriptor& d) const;
-    juce::String firstModuleRefused(const Patch& patch) const;   // empty: it takes them all
-    using RefusedCallback = std::function<void(int slot, const juce::String& module)>;
+    juce::StringArray modulesRefused(const Patch& patch) const;   // each once; empty: it takes them all
+    using RefusedCallback = std::function<void(int slot, const juce::StringArray& modules)>;
     void setRefusedCallback(RefusedCallback cb) { refusedCallback = std::move(cb); }
     // A Micro Modular answered: one slot, one DSP, and its own panel (Nord Micro Modular).
     // How many slots the synth on this connection has: the Micro's one, or the rack's four.

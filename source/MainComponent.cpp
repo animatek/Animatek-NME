@@ -1015,15 +1015,15 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   // G1-Mods: what is said when a patch with one of their modules is not sent to a synth whose OS
   // lacks them (it did not say 3.09 on connecting).
   forEachSynth([this](int s, ConnectionManager& cm) {
-    cm.setRefusedCallback([this, s](int, const juce::String& module) {
+    cm.setRefusedCallback([this, s](int, const juce::StringArray& modules) {
       // A named SafePointer, as everywhere else in this file: MSVC reads `this` in an init-capture
       // of a lambda inside a lambda as the outer lambda, and the Windows build refused it.
       juce::Component::SafePointer<MainComponent> safeThis(this);
-      juce::MessageManager::callAsync([safeThis, s, module] {
+      juce::MessageManager::callAsync([safeThis, s, modules] {
         if (safeThis)
           safeThis->mainLayout->getStatusBar().showMessage(
-              "Not sent: " + module + " is a G1-Mods module, and synth " + juce::String(s + 1)
-              + "'s OS has none (it is not a G1-Mods build)", 8000);
+              "Not sent: synth " + juce::String(s + 1) + "'s OS has no G1-Mods modules, and this patch uses "
+              + modules.joinIntoString(", "), 8000);
       });
     });
   });
@@ -1255,6 +1255,11 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
           safeThis->getTopLevelComponent()->setSize(w, h);
       });
 
+    // NME_SNAPSHOT_MODS=shown|missing: the pictures of a synth with the G1-Mods OS, or without it
+    if (juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_MODS", {}) == "shown") {
+      moduleDescs.setModsShown(true);
+      mainLayout->getModuleIconBar().setModuleDescriptions(&moduleDescs);
+    }
     // NME_SNAPSHOT_PATCH=<file.pch>: the picture-taking run opens that patch (editor only) first, so the
     // inspector, the knobs and the floaters have something to show
     if (const auto snapPatch = juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_PATCH", {}); snapPatch.isNotEmpty())
@@ -2402,6 +2407,11 @@ void MainComponent::refreshModsForActiveSynth() {
     mainLayout->getModuleIconBar().setModuleDescriptions(&moduleDescs);   // its tabs again
 }
 
+void MainComponent::refreshMissingModules() {
+  mainLayout->getPatchArea().forEachCanvas(
+      [](int, PatchCanvasComponent& c) { c.refreshMissingModules(); });
+}
+
 bool MainComponent::slotTakesTypes(int slot, const std::vector<int>& typeIds) {
   if (!SynthSlot::valid(slot)) return true;
   const auto& cm = synthHub.forSlot(slot);
@@ -3392,9 +3402,9 @@ bool MainComponent::storeSlotPatchToBank(int slot, int bankSection, int position
   // A patch this synth's OS cannot take (G1-Mods modules without the G1-Mods OS) is refused
   // before anything is armed: the store waits on the upload's ACK, and a refused upload left
   // it waiting for the next one, whatever patch that turned out to be.
-  if (const auto refused = synthHub.forSlot(slot).firstModuleRefused(*slotPatches[slot]);
-      refused.isNotEmpty()) {
-    error = "This synth cannot take " + refused + ": it needs an OS with G1-Mods";
+  if (const auto refused = synthHub.forSlot(slot).modulesRefused(*slotPatches[slot]);
+      !refused.isEmpty()) {
+    error = "This synth cannot take " + refused.joinIntoString(", ") + ": it needs an OS with G1-Mods";
     return false;
   }
 
@@ -5445,6 +5455,13 @@ void MainComponent::wireSlotView(int slot) {
 
   canvas.setPresetLibrary(&modulePresets);
 
+  // Greyed out, with a notice over the patch: the modules this slot's synth has not got. Only
+  // while one is connected; with none, nothing is known to be missing.
+  canvas.setModuleMissing([this, slot](const ModuleDescriptor& d) {
+    static const bool pretend = juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_MODS", {}) == "missing";
+    return d.layer && (pretend || (synthHub.isConnectedSlot(slot) && !slotTakesModule(slot, d)));
+  });
+
   // Canvas -> synth (live parameter changes)
   canvas.setParameterChangeCallback([this, slot](int section, int moduleId, int parameterId, int value) {
     synthHub.sendParameterFromUser(slot, section, moduleId, parameterId, value);
@@ -5743,6 +5760,7 @@ void MainComponent::onConnectionStatusChanged(
   const bool isActive = (synth == synthHub.activeSynth());
   if (isActive)
     refreshModsForActiveSynth();   // a G1-Mods OS says so on connecting
+  refreshMissingModules();
   // A Micro Modular has one slot: its row in the slot bar shows one button.
   mainLayout->getSlotBar().setSlotCount(synth, slotsOfSynth(synth));
   {
@@ -7418,6 +7436,8 @@ float MainComponent::synthDspLoad(int synth) const {
 void MainComponent::updateDspLoadDisplay() {
   for (int synth = 0; synth < kMaxSynths; ++synth)
     mainLayout->getSlotBar().setLoad(synth, synthDspLoad(synth));
+
+  activeCanvas().refreshMissingModules();   // a module added or removed
 
   if (currentPatch() == nullptr) {
     mainLayout->getHeaderBar().setLoadValues(-1.0f, -1.0f);
