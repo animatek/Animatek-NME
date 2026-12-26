@@ -792,12 +792,15 @@ void ConnectionManager::replayPanelAssignments()
     const int slot = uploadSlot & 0x03;
     const int pid = getPatchId(slot);
 
+    // One at a time, each on the ACK of the one before: the G1 answers every one of them (6 ms),
+    // and all together it keeps only the first ten or so. The rest were lost, and with them a
+    // Store right behind, which took one of their ACKs for its own (2026-12-26).
     for (const auto& a : uploadKnobAssignments)
-        sendRawSysEx(KnobAssignmentMessage::assign(pid, a.index, a.section,
-                                                   a.module, a.param, slot));
+        sendAckedSysEx(KnobAssignmentMessage::assign(pid, a.index, a.section,
+                                                     a.module, a.param, slot));
     for (const auto& a : uploadCtrlAssignments)
-        sendRawSysEx(MidiCtrlAssignmentMessage::assign(pid, a.index, a.section,
-                                                       a.module, a.param, slot));
+        sendAckedSysEx(MidiCtrlAssignmentMessage::assign(pid, a.index, a.section,
+                                                         a.module, a.param, slot));
 
     std::cout << "[UPLOAD] Panel assignments replayed: "
               << uploadKnobAssignments.size() << " knob(s), "
@@ -1525,6 +1528,8 @@ void ConnectionManager::drainAckedQueue()
 
     ackedQueueWaiting = true;
     ackedQueueWaitingAllowsNewPatchInSlot = msg.allowNewPatchInSlotReply;
+    ackedQueueWaitingSlot = msg.slot;
+    ackedQueueWaitingIsStore = msgCc == 0x17 && msg.bytes.size() > 5 && msg.bytes[4] == 0x41 && msg.bytes[5] == 0x0b;
     int generation = ++ackedQueueGeneration;
     sendRawSysEx(msg.bytes);
 
@@ -1689,12 +1694,15 @@ void ConnectionManager::onAckReceived(const AckMessage& msg)
     // Plain ACKs carry the synth's pid for the focused patch. Resync before
     // unblocking queued structural edits, otherwise the next queued message may
     // be sent with the stale pid that caused the previous patch generation.
-    if (msg.type == 0x7f && msg.pid1 != currentPatchId)
+    // The pid is the slot's the queued message was for, which may not be the focused one.
+    const int ackSlot = (ackedQueueWaiting ? ackedQueueWaitingSlot : currentSlot) & 0x03;
+    if (msg.type == 0x7f && msg.pid1 != slotPatchIds[static_cast<size_t>(ackSlot)])
     {
-        std::cout << "[SYNC] Patch id resynced from ACK: " << currentPatchId
-                  << " -> " << msg.pid1 << std::endl;
-        currentPatchId = msg.pid1;
-        slotPatchIds[static_cast<size_t>(currentSlot & 0x03)] = msg.pid1;
+        std::cout << "[SYNC] Patch id of slot " << ackSlot << " resynced from ACK: "
+                  << slotPatchIds[static_cast<size_t>(ackSlot)] << " -> " << msg.pid1 << std::endl;
+        slotPatchIds[static_cast<size_t>(ackSlot)] = msg.pid1;
+        if (ackSlot == (currentSlot & 0x03))
+            currentPatchId = msg.pid1;
     }
 
     // Unblock the acked queue — any pending edit messages can now be sent
@@ -1943,6 +1951,14 @@ void ConnectionManager::onPatchListReceived(const AckMessage& msg)
                     finishStoreConfirmation(true);
                     break;
                 }
+        }
+        // It is that answer, and no plain ACK, that ends the Store: without this the queue
+        // stood still for its 3 s timeout, and a knob turned after a Store with it.
+        if (ackedQueueWaiting && ackedQueueWaitingIsStore)
+        {
+            ackedQueueWaiting = false;
+            ackedQueueWaitingAllowsNewPatchInSlot = false;
+            drainAckedQueue();
         }
         return;
     }

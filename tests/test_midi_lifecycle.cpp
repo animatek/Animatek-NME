@@ -522,3 +522,44 @@ TEST_CASE("Nothing edited in a LOCAL slot reaches the synth, and the other slots
     connection.sendParameter(1, 1, 2, 0, 42);
     CHECK(frames.size() == 1);
 }
+
+// The G1 answers each assignment, and of 18 sent together it kept ten and dropped the Store right
+// behind them: one Store in three was lost with a patch full of knobs (2026-12-26).
+TEST_CASE("After an upload its knob assignments go out one by one, and a Store waits for them")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    receive(connection.getProtocol(), NmCmd::ACK, {3, 0x7f, 3});   // the focused slot, A, has pid 3
+    Patch patch;
+    for (int k = 0; k < 3; ++k)
+        patch.knobAssignments[static_cast<size_t>(k)] = { true, 1, k + 1, 0 };
+    const auto store = SysEx::encode(0x17, 2, {0x41, 0x0b, 2, 8, 60});
+    connection.setUploadCompleteCallback([&] { connection.sendAckedSysEx(store); });
+    connection.uploadPatch(2, patch);
+    receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+    frames.clear();
+    dispatchFor(200);
+    REQUIRE_FALSE(connection.isUploadingPatch());
+
+    for (int k = 0; k < 3; ++k)
+    {
+        REQUIRE(frames.size() == static_cast<size_t>(k + 1));
+        CHECK(frames.back()[4] == 5);
+        CHECK(frames.back()[5] == 0x25);
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+    }
+    REQUIRE(frames.size() == 4);
+    CHECK(frames.back() == store);
+    CHECK(connection.getPatchId(2) == 5);
+    CHECK(connection.getPatchId(0) == 3);   // not slot C's
+
+    // What ends the Store is the entry it wrote, not an ACK: then the next edit goes out.
+    const auto next = SysEx::encode(0x17, 2, {5, 0x25, 1, 0, 0x20});
+    connection.sendAckedSysEx(next);
+    CHECK(frames.size() == 4);
+    std::vector<uint8_t> entry {1, 0x13, 0x4e, 0x05, 0x16, 0x00, 0x03, 8, 60, 'A', 'l', 'f', 'a', 0, 5};
+    receive(connection.getProtocol(), NmCmd::ACK, entry);
+    REQUIRE(frames.size() == 5);
+    CHECK(frames.back() == next);
+}

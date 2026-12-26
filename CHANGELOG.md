@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Stores que se perdían, y luces de knobs que no se encendían** (2026-12-26, Claude; pedido por Javier): con un patch con
+  muchos knobs asignados, uno de cada tres Store no se guardaba (NME avisaba con "NOT confirmed"). Tras subir un patch, NME
+  mandaba de golpe todas sus asignaciones; el G1 contesta a cada una, y de 18 juntas atendía unas diez y tiraba el resto y
+  el Store que iba detrás. Ahora van de una en una (unos 9 ms cada una en un G1 real). Además, NME esperaba 3 segundos
+  después de cada Store antes de mandar otra edición, porque no reconocía la respuesta; y la respuesta a una edición de un
+  slot sin foco se apuntaba al que lo tenía. Comprobado: test nuevo en `tests/test_midi_lifecycle.cpp`, la suite entera
+  (también con ASan/UBSan), seis Store seguidos con el G1 emulado (antes fallaban dos), y las asignaciones con un G1 real.
+  Sin probar el Store en un G1 real, ni en Windows o macOS.
 - **Cuatro maneras de perder un patch, cerradas** (2026-12-25, Claude, con una revisión de Codex; pedido por Javier):
   - **Store con un clic** guardaba un patch abierto de disco en la posición del banco del patch anterior, sin preguntar.
     Al abrir un archivo, el slot olvida esa posición y Store pregunta dónde.
@@ -14,8 +22,8 @@
   - **Los cambios sin guardar** parecían guardados tras escribir una copia en otro sitio: lo hacía el plugin cada dos
     segundos con el proyecto, y el MCP. Abrir otra vez ese patch desde AG1TEK los perdía sin avisar.
   Comprobado: test nuevo en `tests/test_midi_lifecycle.cpp`, la suite entera (también con ASan/UBSan), y el NME de antes y
-  este contra un G1 emulado con los mismos pasos: el de antes falla en los cuatro y este en ninguno. Sin probar con un G1
-  real, ni el plugin dentro de un DAW, ni en Windows o macOS.
+  este contra un G1 emulado con los mismos pasos: el de antes falla en los cuatro y este en ninguno. LOCAL, también con un
+  G1 real (2026-12-26). Sin probar el plugin dentro de un DAW, ni en Windows o macOS.
 - **Editar aquí el patch que se tiene en AG1TEK** (2026-12-25, Claude; pedido por Javier): el botón "Open in Animatek NME"
   del plugin lo abre en un slot libre, solo en el editor (no se manda al G1), y al guardarlo con Ctrl+S el plugin vuelve a
   leerlo. Si no hay slot libre, pregunta en cuál; si ya estaba abierto y con cambios sin guardar, pregunta antes de

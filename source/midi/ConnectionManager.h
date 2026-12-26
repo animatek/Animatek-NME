@@ -650,6 +650,8 @@ private:
     std::deque<QueuedSysEx> ackedQueue;
     bool ackedQueueWaiting = false;       // True while awaiting ACK for in-flight message
     bool ackedQueueWaitingAllowsNewPatchInSlot = false;
+    int ackedQueueWaitingSlot = 0;   // the slot of the message waiting for its ACK
+    bool ackedQueueWaitingIsStore = false;   // a Store: its answer is a bank entry
     int ackedQueueGeneration = 0;         // Incremented each time a message is sent; invalidates old timeouts
     static constexpr int ackedTimeoutMs = 3000;  // 3 s timeout per message
     void drainAckedQueue();              // Send next from queue if not already waiting
