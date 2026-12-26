@@ -1590,8 +1590,8 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                             dialog->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
                             placeDialog(*dialog);
 
-                            dialog->enterModalState(true, juce::ModalCallbackFunction::create(
-                                [dialog, accept = forThisPatch([this, dialog, modPtr, sec](int) {
+                            // Named first, not written inside the capture below: MSVC loses `this` there
+                            auto accept = forThisPatch([this, dialog, modPtr, sec](int) {
                                     juce::String newName = dialog->getTextEditorContents("name").trim();
                                     juce::String oldName = modPtr->getTitle();
                                     if (newName.isNotEmpty() && newName != oldName)
@@ -1604,7 +1604,9 @@ void PatchCanvas::mouseDown(const juce::MouseEvent& e)
                                             modPtr->setTitle(newName);
                                         repaint();
                                     }
-                                })](int r) {
+                                });
+                            dialog->enterModalState(true, juce::ModalCallbackFunction::create(
+                                [dialog, accept](int r) {
                                     accept(r);
                                     delete dialog;
                                 }), true);
@@ -3306,12 +3308,15 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
             }
             else if (result == CcPicker::chooseId)
             {
+                // Copied first, not in the capture: MSVC loses `this` there
+                const juce::Component::SafePointer<PatchCanvas> safe(this);
+                const int number = patchNumber, module = m.getContainerIndex(), id = pd2->index;
+                const int area = section;
                 CcPicker::open(patch, currentMidiCtrl, clickedAt,
-                    [safe = juce::Component::SafePointer<PatchCanvas>(this), number = patchNumber,
-                     section, module = m.getContainerIndex(), id = pd2->index](int cc)
+                    [safe, number, area, module, id](int cc)
                     {
                         if (safe != nullptr && safe->patchNumber == number && safe->midiCtrlAssignCallback)
-                            safe->midiCtrlAssignCallback(section, module, id, cc);
+                            safe->midiCtrlAssignCallback(area, module, id, cc);
                     }, dialogParent);
             }
         }));
