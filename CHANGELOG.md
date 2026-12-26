@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **F1 en los módulos de G1-Mods, en español y en inglés** (2026-12-26, Claude; pedido por Javier): los 54 tienen ya su
+  ayuda: qué es, cómo empezar y qué hace cada control, entrada y salida. En la ventana hay dos botones, EN y ES, y NME
+  recuerda el último; la primera vez va en el idioma del sistema. Antes F1 no enseñaba nada en ellos, o la ayuda de un
+  módulo de Clavia con un nombre parecido. Los textos son `data/mods-help.json`, que escribe `tools/make_nme_data.py` de
+  G1-Mods con el resto de la capa. La ayuda de los módulos de Clavia no cambia. Comprobado: test nuevo
+  (`tests/test_mods_help.cpp`: los 54, los dos idiomas), la suite entera y una imagen de cada ventana en los dos idiomas.
+  Sin probar en Windows ni macOS.
 - **Stores que se perdían, y luces de knobs que no se encendían** (2026-12-26, Claude; pedido por Javier): con un patch con
   muchos knobs asignados, uno de cada tres Store no se guardaba (NME avisaba con "NOT confirmed"). Tras subir un patch, NME
   mandaba de golpe todas sus asignaciones; el G1 contesta a cada una, y de 18 juntas atendía unas diez y tiraba el resto y

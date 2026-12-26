@@ -2,6 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "ModuleHelpData.h"
+#include "ModsHelp.h"
 #include "../ui/FlatCloseButton.h"
 
 /**
@@ -26,7 +27,18 @@ public:
     static ModuleHelpPopup* show(const juce::String& moduleFullname,
                                  juce::Component* relativeTo);
 
+    /** The same for a module of the G1-Mods layer, by its editor index: its help is in English and
+     *  Spanish, with a button for each in the title bar. */
+    static ModuleHelpPopup* showMods(int moduleIndex, juce::Component* relativeTo);
+
+    /** Shows the other text of a module that has two, and remembers the choice. */
+    void setLanguage(ModsHelp::Language language);
+
 private:
+    void setHelp(const NordHelp::ModuleHelp& help);
+    juce::Rectangle<int> languageArea(ModsHelp::Language language) const;
+
+    int modsIndex = -1;   // the module whose help is in two languages, or -1
     juce::Label      titleLabel;
     FlatCloseButton  closeButton;
     juce::Viewport   viewport;

@@ -17,6 +17,7 @@
 #include "ui/PatchLocationDialog.h"
 #include "ui/AboutDialog.h"
 #include "help/ModuleHelpPopup.h"
+#include "help/ModsHelp.h"
 #include "ui/ThemesDialog.h"
 #include "ui/ThemesLook.h"
 #include "ui/ShortcutsDialog.h"
@@ -142,6 +143,9 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   if (BinaryData::modsmodules_xmlSize > 0) {
     moduleDescs.addFromXmlString(juce::String::createStringFromData(
         BinaryData::modsmodules_xml, BinaryData::modsmodules_xmlSize));
+    ModsHelp::loadFromJson(juce::String::fromUTF8(
+        BinaryData::modshelp_json, BinaryData::modshelp_jsonSize));
+    ModsHelp::setSharedSettings(appProperties.getUserSettings());
     for (const auto& d : moduleDescs.getAllModules()) {
       if (!ModuleDescriptions::isModsCategory(d.category)) continue;
       std::vector<std::pair<int, int>> byIndex;   // (index, width) of each real parameter
@@ -3928,6 +3932,18 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
         help->removeFromDesktop();
         delete help;
       }
+      // Every module of the G1-Mods layer, in both languages
+      for (const auto& d : safeThis->moduleDescs.getAllModules())
+        if (auto* help = ModuleHelpPopup::showMods(d.index, safeThis.getComponent()))
+        {
+          for (auto l : { ModsHelp::Language::english, ModsHelp::Language::spanish })
+          {
+            help->setLanguage(l);
+            shoot(*help, "help-mods-" + d.name + (l == ModsHelp::Language::spanish ? "-es" : "-en"));
+          }
+          help->removeFromDesktop();
+          delete help;
+        }
     }
     {
       // Quick Add, with a search typed, and a tooltip drawn the way the editor draws them

@@ -27,9 +27,11 @@ public:
             // not real controls (issue #57).
             if (p.name.startsWith("$"))
                 continue;
+            const bool section = p.description.isEmpty();   // "Inputs", in the G1-Mods help
             auto* nl = names.add(std::make_unique<juce::Label>());
-            nl->setFont(juce::Font(AppTheme::uiFont(13.5f)).boldened());
-            nl->setColour(juce::Label::textColourId,       AppTheme::palette().accentActive);
+            nl->setFont(juce::Font(AppTheme::uiFont(section ? 15.0f : 13.5f)).boldened());
+            nl->setColour(juce::Label::textColourId,       section ? AppTheme::palette().textPrimary
+                                                                   : AppTheme::palette().accentActive);
             nl->setColour(juce::Label::backgroundColourId, juce::Colours::transparentBlack);
             nl->setText(p.name, juce::dontSendNotification);
             nl->setJustificationType(juce::Justification::topLeft);
@@ -68,9 +70,14 @@ public:
             y += 14; // space for divider
             for (int i = 0; i < names.size(); ++i)
             {
-                int nh = textHeight(names[i]->getText(), innerW, 13.5f, true);
+                const bool section = descs[i]->getText().isEmpty();
+                if (section && i > 0)
+                    y += 8;
+                int nh = textHeight(names[i]->getText(), innerW, section ? 15.0f : 13.5f, true);
                 names[i]->setBounds(pad, y, innerW, nh);
-                y += nh + 2;
+                y += nh + (section ? 6 : 2);
+                if (section)
+                    continue;
 
                 int ph = textHeight(descs[i]->getText(), innerW, 13.5f, false);
                 descs[i]->setBounds(pad, y, innerW, ph);
@@ -121,36 +128,20 @@ ModuleHelpPopup::ModuleHelpPopup(const NordHelp::ModuleHelp& help,
 {
     setOpaque(true);
 
-    // The title is drawn by paint(); the label only carries the text
-    titleLabel.setText(help.name, juce::dontSendNotification);
-
     closeButton.onClick = [this]() { removeFromDesktop(); delete this; };
     addAndMakeVisible(closeButton);
 
-    // Scrollable content
-    auto* content = new HelpContent(help);
-    viewport.setViewedComponent(content, true);
     viewport.setScrollBarsShown(true, false);
     viewport.setColour(juce::ScrollBar::thumbColourId, AppTheme::palette().borderColor);
     addAndMakeVisible(viewport);
-
-    // Size: lay out content at target width first
-    const int popupW = 520;
-    const int titleH = 40;
-    const int maxContentH = 520;
-
-    int prefH = content->layout(popupW);
-    content->setSize(popupW, prefH);
-
-    int contentH = juce::jmin(prefH, maxContentH);
-    setSize(popupW, titleH + contentH);
+    setHelp(help);
 
     // Position: centred on the top-level window
     if (relativeTo != nullptr)
     {
         auto* top = relativeTo->getTopLevelComponent();
         auto screen = top->localAreaToGlobal(top->getLocalBounds());
-        int x = screen.getX() + (screen.getWidth()  - popupW) / 2;
+        int x = screen.getX() + (screen.getWidth()  - getWidth()) / 2;
         int y = screen.getY() + (screen.getHeight() - getHeight()) / 2;
         setTopLeftPosition(x, y);
     }
@@ -159,6 +150,40 @@ ModuleHelpPopup::ModuleHelpPopup(const NordHelp::ModuleHelp& help,
     setVisible(true);
     toFront(true);
     grabKeyboardFocus();
+}
+
+void ModuleHelpPopup::setHelp(const NordHelp::ModuleHelp& help)
+{
+    // The title is drawn by paint(); the label only carries the text
+    titleLabel.setText(help.name, juce::dontSendNotification);
+
+    // Size: lay out content at target width first
+    const int popupW = 520;
+    const int titleH = 40;
+    const int maxContentH = 520;
+
+    auto* content = new HelpContent(help);
+    int prefH = content->layout(popupW);
+    content->setSize(popupW, prefH);
+    viewport.setViewedComponent(content, true);
+
+    int contentH = juce::jmin(prefH, maxContentH);
+    setSize(popupW, titleH + contentH);
+}
+
+juce::Rectangle<int> ModuleHelpPopup::languageArea(ModsHelp::Language language) const
+{
+    return { getWidth() - 44 - 34 * (language == ModsHelp::Language::spanish ? 1 : 2), 8, 32, 24 };
+}
+
+void ModuleHelpPopup::setLanguage(ModsHelp::Language language)
+{
+    const auto* help = ModsHelp::find(modsIndex, language);
+    if (help == nullptr)
+        return;
+    ModsHelp::setLanguage(language);
+    setHelp(*help);
+    repaint();
 }
 
 void ModuleHelpPopup::resized()
@@ -172,6 +197,19 @@ void ModuleHelpPopup::paint(juce::Graphics& g)
 {
     // The same title bar as every dialog; the text sits on the panel colour below it
     AppTheme::drawDialogChrome(g, getLocalBounds(), titleLabel.getText(), 40, 0);
+
+    if (modsIndex < 0)
+        return;
+    for (auto l : { ModsHelp::Language::english, ModsHelp::Language::spanish })
+    {
+        const auto area = languageArea(l).toFloat();
+        const bool shown = l == ModsHelp::language();
+        g.setColour(shown ? AppTheme::palette().accentActive : AppTheme::palette().borderColor);
+        g.drawRoundedRectangle(area.reduced(0.5f), 4.0f, 1.0f);
+        g.setColour(shown ? AppTheme::palette().accentActive : AppTheme::palette().textSecondary);
+        g.setFont(juce::Font(AppTheme::uiFont(13.0f)).boldened());
+        g.drawText(l == ModsHelp::Language::spanish ? "ES" : "EN", area, juce::Justification::centred);
+    }
 }
 
 void ModuleHelpPopup::paintOverChildren(juce::Graphics& g)
@@ -192,6 +230,11 @@ bool ModuleHelpPopup::keyPressed(const juce::KeyPress& key)
 
 void ModuleHelpPopup::mouseDown(const juce::MouseEvent& e)
 {
+    if (modsIndex >= 0)
+        for (auto l : { ModsHelp::Language::english, ModsHelp::Language::spanish })
+            if (languageArea(l).contains(e.getPosition()))
+                return setLanguage(l);
+
     if (e.getPosition().getY() < 40)
         dragger.startDraggingComponent(this, e);
 }
@@ -201,6 +244,20 @@ void ModuleHelpPopup::mouseDrag(const juce::MouseEvent& e)
     // only a drag that began on the title bar moves the window
     if (e.getMouseDownPosition().getY() < 40)
         dragger.dragComponent(this, e, nullptr);
+}
+
+// static
+ModuleHelpPopup* ModuleHelpPopup::showMods(int moduleIndex, juce::Component* relativeTo)
+{
+    const auto* help = ModsHelp::find(moduleIndex, ModsHelp::language());
+    if (help == nullptr)
+    {
+        std::cout << "[HELP] No G1-Mods help for module " << moduleIndex << std::endl;
+        return nullptr;
+    }
+    auto* popup = new ModuleHelpPopup(*help, relativeTo);
+    popup->modsIndex = moduleIndex;
+    return popup;
 }
 
 // static

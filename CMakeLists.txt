@@ -197,6 +197,7 @@ set(NME_SHARED_SOURCES
     # Help system
     source/help/ModuleHelpData.cpp
     source/help/ModuleHelpPopup.cpp
+    source/help/ModsHelp.cpp
 )
 
 # --- Source hygiene ---
@@ -289,6 +290,7 @@ juce_add_binary_data(NmeData SOURCES
     data/classic-theme.xml
     data/mods-modules.xml
     data/mods-theme.xml
+    data/mods-help.json
     data/credits.txt
     data/images/single/decoration-1.png
     data/images/single/decoration-2.png

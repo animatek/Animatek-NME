@@ -2913,7 +2913,11 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
             // can try each — e.g. "12/18/24dB Classic Low Pass Filter|FilterF"
             juce::String helpQuery = target->getDescriptor()->fullname
                                    + "|" + target->getDescriptor()->name;
-            ModuleHelpPopup::show(helpQuery, this);
+            // A module of the G1-Mods layer has its own help; its name may be one of Clavia's too
+            if (target->getDescriptor()->layer)
+                ModuleHelpPopup::showMods(target->getDescriptor()->index, this);
+            else
+                ModuleHelpPopup::show(helpQuery, this);
         }
 
         return true;
