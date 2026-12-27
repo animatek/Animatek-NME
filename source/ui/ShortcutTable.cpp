@@ -154,6 +154,7 @@ const std::vector<Entry>& entries()
         doc ("Floaters", "A W S E D F T G Y H U J K O L P ;",
              "C up to the E of the next octave (; is the key right of L)"),
         doc ("Floaters", "Z / X", "Octave down / up, while Caps Lock is on"),
+        doc ("Floaters", "Other letters, digits and signs", "Nothing, while Caps Lock is on (Shift+Z still resets the zoom)"),
 
         // Patch Mutator. Shift goes through: the letters have always matched in either case.
         { A::MutatorFocus1, M, "Mutator", "Focus Mother",  { k ('1', 0, true) } },

@@ -1,5 +1,6 @@
 #include "PatchCanvasComponent.h"
 #include "ShortcutTable.h"
+#include "CapsLock.h"
 #include "QuickAddPopup.h"
 #include "CcPicker.h"
 #include "KnobDrag.h"
@@ -2714,6 +2715,9 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
 {
     if (computerKeyCallback && computerKeyCallback(key))
         return true;
+    // In a plugin those keys are the host's, which has its own Caps Lock keyboard (#127)
+    if (!juce::JUCEApplicationBase::isStandaloneApp() && CapsLock::silences(key))
+        return false;
 
     // The keys of the actions are in ui/ShortcutTable (#110). Escape, Enter, the arrows and the
     // + / - steps are fixed and tested for here, as they depend on what is going on.

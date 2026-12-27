@@ -129,6 +129,10 @@ it is, its keys light up as they sound. Text fields still take what you type.
 | `A W S E D F T G Y H U J K O L P ;` | C up to the E of the next octave (`;` is `Ñ` on a Spanish layout) |
 | `Z` / `X` | Octave down / up |
 
+While Caps Lock is on, the other letters, the digits and signs such as `+` and `-` do nothing, so a
+slip while playing does not run a shortcut. `Shift+Z` (reset zoom), the F keys, the arrows, `Esc`,
+`Enter`, `Del` and every `Ctrl` or `Alt` chord work as always.
+
 ## Sub-window (the one with focus)
 
 All of these act on that window's own slot and selection.

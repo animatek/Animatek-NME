@@ -44,4 +44,16 @@ namespace ComputerKeys
             default:  return -1;
         }
     }
+
+    // While Caps Lock plays, no key that types a character is a shortcut (#127): the keys next
+    // to the notes changed the Mutator's children or hid the cables. Shift counts as bare, as
+    // the Mutator's letters match with it too; only Shift+Z stays, Reset Zoom. The keys that
+    // type nothing (F keys, arrows, Escape, Enter, Delete, Space) and every Ctrl, Cmd or Alt
+    // chord go on working. JUCE's codes for those are below the space or above 0xFF.
+    inline bool silencesShortcut(int keyCode, bool shift, bool ctrlCmdOrAlt)
+    {
+        if (ctrlCmdOrAlt || keyCode <= ' ' || keyCode == 0x7F || keyCode > 0xFF)
+            return false;
+        return !(shift && offsetForKey(keyCode) == octaveDown);
+    }
 }
