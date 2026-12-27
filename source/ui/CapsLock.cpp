@@ -1,6 +1,5 @@
 #include "CapsLock.h"
-
-#include <juce_core/juce_core.h>
+#include "midi/ComputerKeys.h"
 
 #if JUCE_WINDOWS
  #include <windows.h>
@@ -78,4 +77,12 @@ bool CapsLock::isOn()
    #else
     return false;
    #endif
+}
+
+bool CapsLock::silences(const juce::KeyPress& key)
+{
+    const auto mods = key.getModifiers();
+    return ComputerKeys::silencesShortcut(key.getKeyCode(), mods.isShiftDown(),
+                                          mods.isCommandDown() || mods.isCtrlDown() || mods.isAltDown())
+        && isOn();
 }

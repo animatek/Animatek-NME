@@ -1414,6 +1414,9 @@ bool MainComponent::keyPressed(const juce::KeyPress& key) {
 
   if (playComputerKey(key))
     return true;
+  // In a plugin those keys are the host's, which has its own Caps Lock keyboard (#127)
+  if (!juce::JUCEApplicationBase::isStandaloneApp() && CapsLock::silences(key))
+    return false;
 
   // Escape leaves Zen or Performance mode (issue #118): a fixed key, not in the table.
   if (key == juce::KeyPress::escapeKey && viewMode != ViewMode::Normal) {
@@ -5189,18 +5192,18 @@ void MainComponent::ensureKeyboardFloater() {
 // apply; open, it lights the keys as they sound. Text fields take their keys first, so
 // typing a name with Caps Lock on still types.
 bool MainComponent::playComputerKey(const juce::KeyPress& key) {
-  if (!juce::JUCEApplicationBase::isStandaloneApp()
-      || ComputerKeys::offsetForKey(key.getKeyCode()) == -1)
+  if (!juce::JUCEApplicationBase::isStandaloneApp())
     return false;
-  if (!keyboardFloaterWindow) {
-    if (!CapsLock::isOn())
-      return false;
-    ensureKeyboardFloater();
-  }
-  if (!keyboardFloaterWindow->playComputerKey(key)) {
-    computerKeysAnnounced = false;  // Caps Lock off: say it again next time
+  if (!CapsLock::silences(key)) {
+    if (ComputerKeys::offsetForKey(key.getKeyCode()) != -1 && !CapsLock::isOn())
+      computerKeysAnnounced = false;  // Caps Lock off: say it again next time
     return false;
   }
+  // The other letters and the digits do nothing: a slip while playing is not a shortcut (#127)
+  if (ComputerKeys::offsetForKey(key.getKeyCode()) == -1)
+    return true;
+  ensureKeyboardFloater();
+  keyboardFloaterWindow->playComputerKey(key);
   if (!computerKeysAnnounced && mainLayout) {
     mainLayout->getStatusBar().showMessage(
         "Caps Lock: the computer keyboard plays the synth (A-W-S... notes, Z/X octave)", 4000);

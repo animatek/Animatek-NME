@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Con Bloq Mayús, ninguna tecla suelta es un atajo (#127)** (2026-12-27, Claude; pedido por Javier):
+  el arreglo de la 0.29 solo cubría las teclas que tocan. `I` y `N` seguían cambiando los hijos del Mutator, `1`-`8`
+  el foco y `C` ocultaba los cables. Ahora las demás letras, los números y los signos (también `+` y `-`) no hacen nada.
+  Siguen `Shift+Z`, las F, las flechas, Esc, Enter, Supr y todo lo que lleva Ctrl, Cmd o Alt. En un plugin, el lienzo
+  suelta esas teclas en vez de usarlas. Comprobado en Linux: test nuevo y la suite entera (283), y las teclas, por Javier en la Release.
+  Sin probar en Windows ni macOS.
 - **Los mods, dentro de las categorías de Clavia, en una segunda fila** (2026-12-26, Claude; pedido por Javier, que lo eligió
   en dos maquetas): ya no hay pestañas «Osc mods», «MIDI mods» y demás. Están las de siempre, con los módulos de Clavia en la
   fila de arriba y los de G1-Mods en la de abajo, con el color secundario del theme (`knobArc`), su nombre corto y la

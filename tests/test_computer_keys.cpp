@@ -1,5 +1,6 @@
 #include <doctest.h>
 #include "midi/ComputerKeys.h"
+#include <initializer_list>
 
 // Issue #124: with Caps Lock on, the computer keyboard plays the floater.
 
@@ -32,4 +33,25 @@ TEST_CASE("Z and X shift the octave; other keys play nothing")
     CHECK(offsetForKey('Q') == -1);
     CHECK(offsetForKey('1') == -1);
     CHECK(offsetForKey(' ') == -1);
+}
+
+// Issue #127: while Caps Lock plays, a slip onto a key next to the notes is not a shortcut.
+TEST_CASE("the keys that type are not shortcuts while Caps Lock plays")
+{
+    using ComputerKeys::silencesShortcut;
+    for (int c : std::initializer_list<int> { 'I', 'n', 'C', 'S', 'Z', '1', '8', '+', '-', ';', 0xF1 })
+    {
+        CAPTURE(c);
+        CHECK(silencesShortcut(c, false, false));
+        CHECK_FALSE(silencesShortcut(c, false, true));   // Ctrl, Cmd or Alt with it
+    }
+    CHECK(silencesShortcut('I', true, false));           // the Mutator takes its letters with Shift too
+    CHECK(silencesShortcut('X', true, false));
+    CHECK_FALSE(silencesShortcut('Z', true, false));     // Reset Zoom
+
+    for (int c : { 8, 9, 13, 27, 32, 0x7F, 0x1000FFBE, 0x10025, 0xF700 })   // Backspace, Tab, Enter, Esc, Space, Del, F1, arrows
+    {
+        CAPTURE(c);
+        CHECK_FALSE(silencesShortcut(c, false, false));
+    }
 }
