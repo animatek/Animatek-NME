@@ -299,6 +299,7 @@ void ConnectionManager::forgetSynthState(const char* _why)
         clearSlotBankLocation(slot);
     slotDetected = false;
     slotDetectGeneration++;
+    initialFetchPending = false;
     // Slot state can change while we're away — relearn it on reconnect
     slotEnableMaskKnown = false;
     slotEnabled.fill(false);
@@ -449,6 +450,8 @@ void ConnectionManager::sendPatchRequest(int slot)
         return;
 
     --patchRequestAttemptsLeft;
+    if (slot == currentSlot)
+        initialFetchPending = false;
     if (slot >= 0 && slot < 4)
         autoFetchPending[static_cast<size_t>(slot)] = false;
 
@@ -1776,6 +1779,10 @@ void ConnectionManager::resumePatchListIfInterrupted()
 void ConnectionManager::startEnabledSlotPrefetch()
 {
     slotPrefetchQueue.clear();
+    // The slot on screen goes first, if nothing has asked for it yet: not every
+    // synth announces its focused slot after the handshake.
+    if (initialFetchPending && !slotModelDelivered[static_cast<size_t>(currentSlot)])
+        slotPrefetchQueue.push_back(currentSlot);
     for (int i = 0; i < 4; ++i)
         if (slotEnabled[static_cast<size_t>(i)] && i != currentSlot
             && !slotModelDelivered[static_cast<size_t>(i)])
@@ -1813,9 +1820,9 @@ void ConnectionManager::continueSlotPrefetchQueue()
     int slot = slotPrefetchQueue.front();
     slotPrefetchQueue.erase(slotPrefetchQueue.begin());
 
-    if (slot == currentSlot || slotModelDelivered[static_cast<size_t>(slot)])
+    if ((slot == currentSlot && !initialFetchPending) || slotModelDelivered[static_cast<size_t>(slot)])
     {
-        // Became the focused slot, or got delivered by something else
+        // Became the focused slot (its own path fetches it), or got delivered by something else
         // (a manual browser load, say) while it sat in the queue.
         continueSlotPrefetchQueue();
         return;
@@ -2807,22 +2814,34 @@ void ConnectionManager::cancelHandshakeTimeout()
 
 void ConnectionManager::startSlotDetectionFallback()
 {
-    int generation = slotDetectGeneration;
+    initialFetchPending = true;
+    runSlotDetectionFallback(slotDetectGeneration, 3000);
+}
 
+void ConnectionManager::runSlotDetectionFallback(int generation, int delayMs)
+{
     auto aliveFlag = alive;
-    juce::Timer::callAfterDelay(3000, [this, generation, aliveFlag]()
+    juce::Timer::callAfterDelay(delayMs, [this, generation, aliveFlag]()
     {
         if (!*aliveFlag) return;
         // Only fire if no SlotActivated/NewPatchInSlot arrived and we're still connected
-        if (generation == slotDetectGeneration && !slotDetected && isConnected()
-            && !waitingForPatchAck && !collectingSections)
+        if (generation != slotDetectGeneration || slotDetected || !isConnected() || !initialFetchPending
+            || slotModelDelivered[static_cast<size_t>(currentSlot)])
+            return;
+
+        // Another slot's prefetch is usually on the wire about now. Giving up here
+        // left the slot on screen empty until the user switched away and back.
+        if (waitingForPatchAck || collectingSections || waitingForUploadAck)
         {
-            // currentSlot may already hold the real focus (seeded from the
-            // extended synth settings); fall back to it rather than slot 0.
-            std::cout << "[SLOT] No SlotActivated received, fetching slot "
-                      << static_cast<char>('A' + currentSlot) << std::endl;
-            requestPatch(currentSlot);
+            runSlotDetectionFallback(generation, 300);
+            return;
         }
+
+        // currentSlot may already hold the real focus (seeded from the
+        // extended synth settings); fall back to it rather than slot 0.
+        std::cout << "[SLOT] No SlotActivated received, fetching slot "
+                  << static_cast<char>('A' + currentSlot) << std::endl;
+        requestPatch(currentSlot);
     });
 }
 

@@ -349,13 +349,14 @@ private:
     void notifyUploadFailed(const juce::String& reason);
     void cancelHandshakeTimeout();
     void startSlotDetectionFallback();
+    void runSlotDetectionFallback(int generation, int delayMs);
     void sendGetPatchMessages(int patchId, int slot);
     void startPatchTimeout();
     void startSectionStaleTimeout();
     void retryMissingSections();
     void finalizePatch();
     void storeLoadedSlotToBank(int slot, int section, int position, std::function<void()> afterStoreQueued = {});
-    void startEnabledSlotPrefetch();   // Queue every enabled-but-unfocused slot after connect
+    void startEnabledSlotPrefetch();   // Queue the focused slot, then every other enabled one, after connect
     void continueSlotPrefetchQueue();  // Fetch the next queued slot once the wire is free
     void sendPatchRequest(int slot);   // One RequestPatch attempt, under the retry budget
     void serviceDeferredAutoFetch();   // Run a fetch the wire was too busy to take
@@ -581,6 +582,7 @@ private:
     // Slot detection: synth sends SlotActivated after handshake
     bool slotDetected = false;
     int slotDetectGeneration = 0;  // Invalidate fallback timer when slot is detected
+    bool initialFetchPending = false;  // Connected, and nothing has asked for the focused slot's patch yet
 
     // Phase 2: prefetch every enabled-but-not-focused slot right after
     // connecting (mirrors the original Nomad editor's `if (slot.isEnabled())

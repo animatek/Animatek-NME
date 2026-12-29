@@ -563,3 +563,54 @@ TEST_CASE("After an upload its knob assignments go out one by one, and a Store w
     REQUIRE(frames.size() == 5);
     CHECK(frames.back() == next);
 }
+
+// How many times the patch of `slot` was asked for (RequestPatch, not its sections).
+static int patchAsksFor(const Frames& frames, int slot)
+{
+    int asks = 0;
+    for (const auto& frame : frames)
+    {
+        const auto decoded = SysEx::decode(frame.data(), frame.size());
+        if (decoded.cc == NmCmd::PatchHandling && decoded.slot == slot && decoded.payload.size() >= 2
+            && decoded.payload[0] == 0x41 && decoded.payload[1] == 0x35)
+            ++asks;
+    }
+    return asks;
+}
+
+TEST_CASE("The slot on screen is read after connecting, though the synth never announces it")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connection.setPatchDataCallback([](const auto&, int) {});
+    connectRecorder(connection, frames);
+    auto& protocol = connection.getProtocol();
+
+    SUBCASE("the synth's settings put it first in the queue")
+    {
+        // A G1's settings reply (test_synth_settings_clock.cpp), slot A in focus.
+        receive(protocol, 0x1f, { 0x01, 0x01, 0x40, 0x1f, 0x77, 0x44, 0x0c, 0x01, 0x40, 0x26, 0x5b, 0x6c, 0x47,
+                                  0x2b, 0x31, 0x42, 0x72, 0x00, 0x00, 0x03, 0x30, 0x08, 0x6c, 0x04, 0x1b, 0x01,
+                                  0x46, 0x60, 0x70, 0x40, 0x24, 0x00, 0x05, 0x00, 0x40, 0x00, 0x00, 0x00 });
+        REQUIRE(connection.getCurrentSlot() == 0);
+        CHECK(patchAsksFor(frames, 0) == 1);
+        // And the 3-second fallback does not ask again.
+        dispatchFor(200);
+        CHECK(patchAsksFor(frames, 0) == 1);
+    }
+    SUBCASE("another slot is on the wire when the fallback comes round")
+    {
+        dispatchFor(2600);
+        connection.requestPatch(1);
+        receive(protocol, NmCmd::ACK, { 0x0b, 0x36, 0x0b });
+        dispatchFor(700);
+        CHECK(patchAsksFor(frames, 1) == 1);
+        CHECK(patchAsksFor(frames, 0) == 0);
+
+        for (int i = 0; i < GetPatchMessage::NumSections; ++i)
+            receive(protocol, 0x1f, { 0x0b, 0x7f, 0x7f });
+        REQUIRE_FALSE(connection.isFetchingPatch());
+        dispatchFor(500);
+        CHECK(patchAsksFor(frames, 0) == 1);
+    }
+}

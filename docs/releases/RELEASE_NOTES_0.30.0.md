@@ -43,6 +43,8 @@ If you built an OS with all the modules and NME 0.29 showed only some of them, t
 - **A new module no longer takes the custom values** (an OscA's frequency unit, for instance) of a deleted
   one.
 - **Taking a parameter out of a morph** reaches the synth.
+- **The slot on screen is read when you connect.** With all four slots on, it could stay at "No patch open"
+  until you went to another slot and back.
 
 ## Editing
 

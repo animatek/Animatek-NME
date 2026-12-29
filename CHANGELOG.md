@@ -6,6 +6,12 @@
 
 Notas en `docs/releases/RELEASE_NOTES_0.30.0.md`.
 
+- **El slot en pantalla se lee siempre al conectar** (2026-12-29, Claude; visto por Javier con su G1): con los cuatro slots
+  encendidos salían B, C y D, y A se quedaba en «No patch open» hasta cambiar de slot y volver. NME esperaba que el sinte
+  anunciara su slot; si no lo hacía, lo pedía a los 3 s, pero solo con el cable libre, y a esa hora suele estar leyendo B.
+  Ahora el slot en pantalla va el primero de la cola, y ese aviso de los 3 s insiste mientras el cable esté ocupado. Venía de
+  antes (los registros de la 0.29 hacen lo mismo). Test nuevo, que falla con el código anterior. Comprobado por Javier al conectar en Linux.
+
 - **La caja del controlador MIDI compila en Windows** (2026-12-29, Claude): MSVC perdía el `this` dentro de la captura de
   dos funciones y el paquete de Windows no salía. Se copia antes; no cambia lo que hace. La CI de los push solo compila en Linux.
 
