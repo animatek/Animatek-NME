@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.30.0 — 2026-12-29
+
+Notas en `docs/releases/RELEASE_NOTES_0.30.0.md`.
+
 - **Con Bloq Mayús, ninguna tecla suelta es un atajo (#127)** (2026-12-27, Claude; pedido por Javier):
   el arreglo de la 0.29 solo cubría las teclas que tocan. `I` y `N` seguían cambiando los hijos del Mutator, `1`-`8`
   el foco y `C` ocultaba los cables. Ahora las demás letras, los números y los signos (también `+` y `-`) no hacen nada.
