@@ -3268,12 +3268,15 @@ void PatchCanvas::showParameterContextMenu(Module& m, int section, Parameter& pa
             }
             else if (result == CcPicker::chooseId)
             {
+                // Copied first, not in the capture: MSVC loses `this` there
+                const juce::Component::SafePointer<PatchCanvas> safe(this);
+                const auto* forPatch = patch;
+                const int area = section, module = m.getContainerIndex(), id = pd2->index;
                 CcPicker::open(patch, currentMidiCtrl, clickedAt,
-                    [safe = juce::Component::SafePointer<PatchCanvas>(this), forPatch = patch,
-                     section, module = m.getContainerIndex(), id = pd2->index](int cc)
+                    [safe, forPatch, area, module, id](int cc)
                     {
                         if (safe != nullptr && safe->patch == forPatch && safe->midiCtrlAssignCallback)
-                            safe->midiCtrlAssignCallback(section, module, id, cc);
+                            safe->midiCtrlAssignCallback(area, module, id, cc);
                     });
             }
         });
