@@ -1127,7 +1127,10 @@ void ConnectionManager::sendSynthSettings(const SynthSettings& settings)
 
     const auto slot = juce::jlimit(0, 3, currentSlot);
     auto sysex = SysEx::encode(0x1f, slot, payload, /*addChecksum=*/true);
-    sendRawSysEx(sysex);
+    // Through the queue, which waits for a patch upload to end: raw, it landed between two of the
+    // upload's packets when an emulator was given its name, and the synth rejected the patch
+    // with code 6 (G1-Emu #81).
+    protocol.sendMessage(0x1f, slot, payload, /*expectsReply=*/false, /*addChecksum=*/true);
 
     std::cout << "[SYNTH] Sent synth settings: name=\"" << settings.name << "\""
               << " slot=" << slot
