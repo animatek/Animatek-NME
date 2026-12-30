@@ -110,4 +110,10 @@ Use `/nomad` with subcommands for quick reference:
 
 ## When you finish
 
+Every change a user would notice gets **one sentence** in `CHANGELOG.md` (two at most), in the same commit: what changes
+for them, with the issue number and credit to outside contributors. No function names, no test reports, no "Claude" nor
+"requested by": the why, how it was checked and what is still untested go in the commit message. Documentation, tests and
+internal cleanup get no entry. Everything before 2027 is in `docs/CHANGELOG-2026.md`.
+The changelog is in Spanish, under `Unreleased` until a release takes it.
+
 On top of this repo's `CHANGELOG.md`: in the maintainer's workspace, one line in the shared log (in Spanish), not one per step: `cambios apuntar "NME" "<what changed, verification, commit>" -a <agent>`. Never edit `/mnt/SPEED/CODE/CHANGELOG.md` by hand (it is a link).
