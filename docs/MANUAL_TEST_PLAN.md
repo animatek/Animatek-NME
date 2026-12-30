@@ -11,7 +11,7 @@ needs the Nord.
 ## Setup
 
 ```bash
-cd /mnt/SPEED/CODE/Nomad2026
+cd /mnt/SPEED/CODE/Animatek-NME
 cmake --build build -j$(nproc)
 ./build/AnimatekNME_artefacts/Debug/AnimatekNME
 ```

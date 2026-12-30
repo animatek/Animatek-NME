@@ -19,7 +19,7 @@ cmake --build build   # 10 jobs via CMAKE_BUILD_PARALLEL_LEVEL in ~/.zshenv; -j$
 ./build/AnimatekNME_artefacts/Debug/AnimatekNME
 
 # Run original Java editor (for reference/comparison)
-cd nomad-0-3_2 && ../jdk8u482-b08/bin/java -jar nomad.jar
+cd /mnt/SPEED/ARCHIVE/Nomad-original/nomad-0-3_2 && ../jdk8u482-b08/bin/java -jar nomad.jar
 ```
 
 ```bash
@@ -95,7 +95,7 @@ All reverse-engineering docs live in `docs/RESEARCH.md` — protocol spec, patch
 - Filesystem is NTFS at `/mnt/SPEED` — shell scripts need `bash -c` wrappers, no exec bit support
 - The Write tool may produce CRLF line endings on this filesystem — verify with `xxd` when binary-sensitive
 - Fish shell escapes `!` in shebangs — use python or heredocs when generating shell scripts
-- `nmedit/`, `nomad-0-3_2/`, and `jdk8u482-b08/` are gitignored (local reference only)
+- `nmedit/` is gitignored (local reference only); the original editor and its JDK 8 live in `/mnt/SPEED/ARCHIVE/Nomad-original/`
 
 ## Slash Commands
 
