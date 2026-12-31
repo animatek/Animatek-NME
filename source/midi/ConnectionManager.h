@@ -61,8 +61,8 @@ public:
     void setModsOs(bool on) { modsOs = on; }   // what the IAm said; tests set it by hand
     bool hasModsOs() const { return modsOs; }
     bool takesModule(const ModuleDescriptor& d) const;
-    juce::String firstModuleRefused(const Patch& patch) const;   // empty: it takes them all
-    using RefusedCallback = std::function<void(int slot, const juce::String& module)>;
+    juce::StringArray modulesRefused(const Patch& patch) const;   // each once; empty: it takes them all
+    using RefusedCallback = std::function<void(int slot, const juce::StringArray& modules)>;
     void setRefusedCallback(RefusedCallback cb) { refusedCallback = std::move(cb); }
     // A Micro Modular answered: one slot, one DSP, and its own panel (Nord Micro Modular).
     // How many slots the synth on this connection has: the Micro's one, or the rack's four.
@@ -125,6 +125,14 @@ public:
     // (the synth drops an edit for a module it does not have yet). Parameters go the same way
     // (sendParameter).
     void sendEdit(const std::vector<uint8_t>& sysex);
+
+    // A LOCAL slot: the editor's patch there is not the one the synth holds in it, so no edit of
+    // it goes out (parameters, titles, sendEdit) until a patch is uploaded or fetched. Here and
+    // not in each control: the inspector, the canvas, undo, the variations and the MCP all come
+    // through these. Uploads, fetches and stores are not edits, and go as always.
+    void setSlotDetached(int slot, bool detached)
+    { if (slot >= 0 && slot < 4) slotDetached[static_cast<size_t>(slot)] = detached; }
+    bool isSlotDetached(int slot) const { return slotDetached[static_cast<size_t>(slot & 0x03)]; }
 
     // OS update (OsUpdate.h). A synth in its boot ROM's update utility answers the greeting
     // but is not connected: it takes nothing an editor sends but the update, which goes out
@@ -341,13 +349,14 @@ private:
     void notifyUploadFailed(const juce::String& reason);
     void cancelHandshakeTimeout();
     void startSlotDetectionFallback();
+    void runSlotDetectionFallback(int generation, int delayMs);
     void sendGetPatchMessages(int patchId, int slot);
     void startPatchTimeout();
     void startSectionStaleTimeout();
     void retryMissingSections();
     void finalizePatch();
     void storeLoadedSlotToBank(int slot, int section, int position, std::function<void()> afterStoreQueued = {});
-    void startEnabledSlotPrefetch();   // Queue every enabled-but-unfocused slot after connect
+    void startEnabledSlotPrefetch();   // Queue the focused slot, then every other enabled one, after connect
     void continueSlotPrefetchQueue();  // Fetch the next queued slot once the wire is free
     void sendPatchRequest(int slot);   // One RequestPatch attempt, under the retry budget
     void serviceDeferredAutoFetch();   // Run a fetch the wire was too busy to take
@@ -509,6 +518,7 @@ private:
     // Pid per slot: patch generations advance independently per slot, and a
     // background slot's fetch/NewPatchInSlot must not contaminate the pid
     // used for the focused slot (or vice versa for queued structural edits).
+    std::array<bool, 4> slotDetached { false, false, false, false };
     std::array<int, 4> slotPatchIds { 0, 0, 0, 0 };
     // True when the editor holds a model for the slot that matches the synth
     // (set by a complete fetch delivery or a finished editor upload). While
@@ -572,6 +582,7 @@ private:
     // Slot detection: synth sends SlotActivated after handshake
     bool slotDetected = false;
     int slotDetectGeneration = 0;  // Invalidate fallback timer when slot is detected
+    bool initialFetchPending = false;  // Connected, and nothing has asked for the focused slot's patch yet
 
     // Phase 2: prefetch every enabled-but-not-focused slot right after
     // connecting (mirrors the original Nomad editor's `if (slot.isEnabled())
@@ -641,6 +652,8 @@ private:
     std::deque<QueuedSysEx> ackedQueue;
     bool ackedQueueWaiting = false;       // True while awaiting ACK for in-flight message
     bool ackedQueueWaitingAllowsNewPatchInSlot = false;
+    int ackedQueueWaitingSlot = 0;   // the slot of the message waiting for its ACK
+    bool ackedQueueWaitingIsStore = false;   // a Store: its answer is a bank entry
     int ackedQueueGeneration = 0;         // Incremented each time a message is sent; invalidates old timeouts
     static constexpr int ackedTimeoutMs = 3000;  // 3 s timeout per message
     void drainAckedQueue();              // Send next from queue if not already waiting

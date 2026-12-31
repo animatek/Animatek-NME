@@ -1,6 +1,10 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+// What a project keeps while no editor has ever been open. Saving nothing would do, but in CLAP
+// a state of no bytes does not load back: the host is told that the project's state is broken.
+static const char kNoSession[] = "NME: no session yet";
+
 NmePluginProcessor::NmePluginProcessor()
     : AudioProcessor(BusesProperties()
                          .withOutput("Output", juce::AudioChannelSet::stereo(), true))  // Stereo out so DAWs see it as an instrument
@@ -65,6 +69,8 @@ void NmePluginProcessor::getStateInformation(juce::MemoryBlock& destData)
         if (auto block = captureHook(); block.getSize() > 0)   // empty = the editor cannot say yet
             keepSessionBlock(block);
     destData = getSessionBlock();
+    if (destData.isEmpty())
+        destData.append(kNoSession, sizeof(kNoSession));
 }
 
 void NmePluginProcessor::setStateInformation(const void* data, int sizeInBytes)
@@ -72,6 +78,12 @@ void NmePluginProcessor::setStateInformation(const void* data, int sizeInBytes)
     if (data == nullptr || sizeInBytes <= 0)
         return;
     juce::MemoryBlock block(data, static_cast<size_t>(sizeInBytes));
+    if (block.matches(kNoSession, sizeof(kNoSession)))
+    {
+        const juce::ScopedLock lock(sessionLock);
+        sessionBlock.reset();
+        return;
+    }
     {
         const juce::ScopedLock lock(sessionLock);
         sessionBlock = block;

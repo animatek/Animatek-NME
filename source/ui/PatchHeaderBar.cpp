@@ -1224,11 +1224,15 @@ void PatchHeaderBar::showMorphKnobContextMenu(int morphIndex)
             }
             else if (result == CcPicker::chooseId)
             {
+                // Copied first, not in the capture: MSVC loses `this` there
+                const juce::Component::SafePointer<PatchHeaderBar> safe(this);
+                const auto* forPatch = patch;
+                const int morph = morphIndex;
                 CcPicker::open(patch, currentMidiCtrl, clickedAt,
-                    [safe = juce::Component::SafePointer<PatchHeaderBar>(this), forPatch = patch, morphIndex](int cc)
+                    [safe, forPatch, morph](int cc)
                     {
                         if (safe != nullptr && safe->patch == forPatch && safe->midiCtrlAssignCallback)
-                            safe->midiCtrlAssignCallback(ms, mm, morphIndex, cc);
+                            safe->midiCtrlAssignCallback(ms, mm, morph, cc);
                     });
             }
             // Keyboard assignment (400=disable, 401=velocity, 402=note)

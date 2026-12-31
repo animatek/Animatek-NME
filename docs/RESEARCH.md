@@ -545,11 +545,11 @@ parsing via `switch` and optional fields via `?` prefix.
 
 ### Running Original (v0.3)
 ```bash
-cd /mnt/SPEED/CODE/Nomad2026/nomad-0-3_2
-/mnt/SPEED/CODE/Nomad2026/jdk8u482-b08/bin/java -jar nomad.jar
+cd /mnt/SPEED/ARCHIVE/Nomad-original/nomad-0-3_2
+/mnt/SPEED/ARCHIVE/Nomad-original/jdk8u482-b08/bin/java -jar nomad.jar
 ```
 - Requires Java 8 (JPF 1.5.1 incompatible with Java 9+)
-- JDK 8 portable installed at: `jdk8u482-b08/`
+- JDK 8 portable installed at: `/mnt/SPEED/ARCHIVE/Nomad-original/jdk8u482-b08/`
 
 ### Original Build System
 - C/C++ libraries: Autotools (configure, make)

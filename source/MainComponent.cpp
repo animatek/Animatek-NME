@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "patch/NordLibrary.h"
 #include "ui/FileDrop.h"
 #include "midi/SynthLink.h"
 #include "midi/ComputerKeys.h"
@@ -16,6 +17,7 @@
 #include "ui/PatchLocationDialog.h"
 #include "ui/AboutDialog.h"
 #include "help/ModuleHelpPopup.h"
+#include "help/ModsHelp.h"
 #include "ui/ThemesDialog.h"
 #include "ui/ThemesLook.h"
 #include "ui/ShortcutsDialog.h"
@@ -74,6 +76,14 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   if (auto* st = appProperties.getUserSettings())
     Shortcuts::loadCustomKeys(st->getValue(Shortcuts::settingsKey));
   AppTheme::setPalette(ThemeRegistry::get(editorOptions.uiThemeIndex).app);
+  // The library is shared with AG1TEK (NordLibrary): what was last chosen in either, or the one
+  // AG1TEK made in Documents when this editor has none yet.
+  if (auto shared = NordLibrary::chosen(); shared != juce::File())
+    editorOptions.presetLibraryRoot = shared;
+  else if (editorOptions.presetLibraryRoot != juce::File())
+    NordLibrary::choose(editorOptions.presetLibraryRoot);
+  else if (NordLibrary::defaultRoot().isDirectory())
+    editorOptions.presetLibraryRoot = NordLibrary::defaultRoot();
   editorOptions.ensureLibraryFolders();
   applyInterfaceScale(editorOptions.uiScale);
   PatchCanvas::setCableStyle   (static_cast<int>(editorOptions.cableStyle));
@@ -132,6 +142,9 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   if (BinaryData::modsmodules_xmlSize > 0) {
     moduleDescs.addFromXmlString(juce::String::createStringFromData(
         BinaryData::modsmodules_xml, BinaryData::modsmodules_xmlSize));
+    ModsHelp::loadFromJson(juce::String::fromUTF8(
+        BinaryData::modshelp_json, BinaryData::modshelp_jsonSize));
+    ModsHelp::setSharedSettings(appProperties.getUserSettings());
     for (const auto& d : moduleDescs.getAllModules()) {
       if (!ModuleDescriptions::isModsCategory(d.category)) continue;
       std::vector<std::pair<int, int>> byIndex;   // (index, width) of each real parameter
@@ -595,6 +608,21 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
               p->patchNotes = safeThis->slotPatches[targetSlot]->patchNotes;
           }
 
+          // Another patch than the one that was here: Ctrl+S must not write it into that one's
+          // file. The same one read again (the synth may list its cables in another order) keeps it.
+          if (safeThis->slotPatchFiles[targetSlot] != juce::File()) {
+            const auto lines = [&](const Patch& patch) {
+              auto l = juce::StringArray::fromLines(safeThis->patchContent(patch));
+              l.sort(false);
+              return l;
+            };
+            const auto& old = safeThis->slotPatches[targetSlot];
+            if (old == nullptr || p == nullptr || lines(*old) != lines(*p)) {
+              safeThis->slotPatchFiles[targetSlot] = juce::File();
+              safeThis->slotFileContent[targetSlot] = {};
+            }
+          }
+
           safeThis->slotPatches[targetSlot] = std::move(p);
           ++safeThis->slotPatchGeneration[targetSlot];
           if (safeThis->slotPatches[targetSlot]) {
@@ -743,7 +771,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
       [this](int morphIndex, int keyboard) {
         if (!currentPatch()) return;
         currentPatch()->morphKeyboard[static_cast<size_t>(morphIndex)] = keyboard;
-        if (synthHub.isConnectedSlot(activeSlot)) {
+        if (synthHub.isConnectedSlot(activeSlot) && !slotIsLocal[activeSlot]) {
           // Must address activeSlot, not the hardware-focused slot — every
           // sibling callback here was already updated to do this; this one
           // was missed (found in code review).
@@ -784,7 +812,9 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
       [this, voiceUploadGen = std::make_shared<int>(0)](int voices) {
         if (!currentPatch()) return;
         mainLayout->getStatusBar().showMessage("Voices: " + juce::String(voices), 2000);
-        if (!synthHub.active().isConnected()) return;
+        // This slot's, and not the one with focus on the synth: a slot is not always followed there.
+        const int slot = activeSlot;
+        if (!synthHub.isConnectedSlot(slot) || slotIsLocal[slot]) return;
 
         const int gen = ++(*voiceUploadGen);
         auto capturedGen = voiceUploadGen;
@@ -796,16 +826,15 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
         // cycle is released as soon as a terminal branch runs (upload sent, or
         // superseded/disconnected — no further timer scheduled).
         auto attempt = std::make_shared<std::function<void()>>();
-        *attempt = [safeThis, capturedGen, gen, attempt]() {
+        *attempt = [safeThis, capturedGen, gen, slot, attempt]() {
           if (!safeThis || *capturedGen != gen) return;  // superseded by a newer press
-          if (!safeThis->synthHub.active().isConnected() || !safeThis->currentPatch()) return;
-          if (safeThis->synthHub.active().isUploadingPatch()) {
+          if (!safeThis->synthHub.isConnectedSlot(slot) || !safeThis->slotPatches[slot] || safeThis->slotIsLocal[slot]) return;
+          if (safeThis->synthHub.isUploadingPatch(slot)) {
             // An upload (this slot's or another's) is mid-flight — try again shortly.
             juce::Timer::callAfterDelay(80, *attempt);
             return;
           }
-          safeThis->synthHub.uploadPatch(
-              safeThis->synthHub.getCurrentSlot(), *safeThis->currentPatch());
+          safeThis->synthHub.uploadPatch(slot, *safeThis->slotPatches[slot]);
         };
         juce::Timer::callAfterDelay(200, *attempt);
       });
@@ -985,15 +1014,15 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   // G1-Mods: what is said when a patch with one of their modules is not sent to a synth whose OS
   // lacks them (it did not say 3.09 on connecting).
   forEachSynth([this](int s, ConnectionManager& cm) {
-    cm.setRefusedCallback([this, s](int, const juce::String& module) {
+    cm.setRefusedCallback([this, s](int, const juce::StringArray& modules) {
       // A named SafePointer, as everywhere else in this file: MSVC reads `this` in an init-capture
       // of a lambda inside a lambda as the outer lambda, and the Windows build refused it.
       juce::Component::SafePointer<MainComponent> safeThis(this);
-      juce::MessageManager::callAsync([safeThis, s, module] {
+      juce::MessageManager::callAsync([safeThis, s, modules] {
         if (safeThis)
           safeThis->mainLayout->getStatusBar().showMessage(
-              "Not sent: " + module + " is a G1-Mods module, and synth " + juce::String(s + 1)
-              + "'s OS has none (it is not a G1-Mods build)", 8000);
+              "Not sent: synth " + juce::String(s + 1) + "'s OS has no G1-Mods modules, and this patch uses "
+              + modules.joinIntoString(", "), 8000);
       });
     });
   });
@@ -1122,10 +1151,22 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   struct ExtrasTimer : public juce::Timer {
     MainComponent& mc;
     explicit ExtrasTimer(MainComponent& m) : mc(m) {}
-    void timerCallback() override { mc.flushAllExtras(); }
+    void timerCallback() override { mc.flushAllExtras(); mc.followSharedLibrary(); }
   };
   extrasFlushTimer = std::make_unique<ExtrasTimer>(*this);
   extrasFlushTimer->startTimer(3000);
+
+  if (juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_DIR", {}).isEmpty()) {
+    startedAt = juce::Time::getMillisecondCounter();
+    NordLibrary::leaveEditorPath();
+    struct HandedPatchTimer : public juce::Timer {
+      MainComponent& mc;
+      explicit HandedPatchTimer(MainComponent& m) : mc(m) {}
+      void timerCallback() override { mc.takeHandedPatch(); }
+    };
+    handedPatchTimer = std::make_unique<HandedPatchTimer>(*this);
+    handedPatchTimer->startTimer(500);
+  }
 
   // Up to 0.21.0, OK in MIDI Setup saved every port whose emulator had gone as switched off by
   // hand (its device was no longer in the lists, which read as a change), and the editor never
@@ -1213,6 +1254,11 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
           safeThis->getTopLevelComponent()->setSize(w, h);
       });
 
+    // NME_SNAPSHOT_MODS=shown|missing: the pictures of a synth with the G1-Mods OS, or without it
+    if (juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_MODS", {}) == "shown") {
+      moduleDescs.setModsShown(true);
+      mainLayout->getModuleIconBar().setModuleDescriptions(&moduleDescs);
+    }
     // NME_SNAPSHOT_PATCH=<file.pch>: the picture-taking run opens that patch (editor only) first, so the
     // inspector, the knobs and the floaters have something to show
     if (const auto snapPatch = juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_PATCH", {}); snapPatch.isNotEmpty())
@@ -1270,6 +1316,7 @@ MainComponent::~MainComponent() {
 
   // Last chance to write out comments and variations: the timer that normally
   // does it is about to stop, and the patches are about to be destroyed.
+  handedPatchTimer.reset();
   if (extrasFlushTimer)
     extrasFlushTimer->stopTimer();
   flushAllExtras();
@@ -2362,6 +2409,11 @@ void MainComponent::refreshModsForActiveSynth() {
     mainLayout->getModuleIconBar().setModuleDescriptions(&moduleDescs);   // its tabs again
 }
 
+void MainComponent::refreshMissingModules() {
+  mainLayout->getPatchArea().forEachCanvas(
+      [](int, PatchCanvasComponent& c) { c.refreshMissingModules(); });
+}
+
 bool MainComponent::slotTakesTypes(int slot, const std::vector<int>& typeIds) {
   if (!SynthSlot::valid(slot)) return true;
   const auto& cm = synthHub.forSlot(slot);
@@ -2572,9 +2624,8 @@ bool MainComponent::replacePatchInSlot(int slot, std::unique_ptr<Patch> patch,
   ++slotPatchGeneration[slot];
   slotPatchFiles[slot] = sourceFile;
   // Whatever bank location this slot held belongs to the patch just replaced.
-  synthHub.clearSlotBankLocation(slot);
-  slotBankCandidates[slot].clear();
-  slotPatchFromSynth[slot] = false;
+  forgetBankLocation(slot);
+  slotFileContent[slot] = sourceFile.existsAsFile() ? slotContent(slot) : juce::String();
 
   // Re-point this slot's canvas immediately, before anything else can lay it
   // out or paint it: the Patch it was showing has just been destroyed by the
@@ -2724,7 +2775,8 @@ void MainComponent::newPatch() {
     knobFloaterWindow->setPatch(currentPatch().get());
   if (patchNotesFloaterWindow)
     patchNotesFloaterWindow->setPatch(currentPatch().get());
-  synthHub.clearSlotBankLocation(activeSlot);
+  slotFileContent[activeSlot] = {};
+  forgetBankLocation(activeSlot);
   updateStoreLocationDisplay();
   mainLayout->getSlotBar().setSlotName(activeSlot, currentPatch()->getName());
   mainLayout->getStatusBar().setConnectionStatus("New Patch", false);
@@ -2735,6 +2787,7 @@ void MainComponent::newPatch() {
     synthHub.uploadPatch(activeSlot, *currentPatch());
     currentSynchronizer() = std::make_unique<PatchSynchronizer>(*currentPatch(), synthHub.forSlot(activeSlot), SynthHub::local(activeSlot));
   }
+  setSlotLocal(activeSlot, !synthHub.isConnectedSlot(activeSlot));
 
   undoManager().clearUndoHistory();
   rebuildUndoContext(activeSlot);
@@ -2795,7 +2848,7 @@ juce::File MainComponent::suggestedSaveFileForSlot(int slot, const juce::File& f
 void MainComponent::saveSlotPatchAs(int slot) {
   if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr) return;
 
-  auto startFolder = editorOptions.getPatchesFolder();
+  auto startFolder = editorOptions.getUserPatchesFolder();
   auto chooser = std::make_shared<juce::FileChooser>(
       "Save Patch As", suggestedSaveFileForSlot(slot, startFolder), "*.pch");
 
@@ -2808,7 +2861,10 @@ void MainComponent::saveSlotPatchAs(int slot) {
         auto file = result.hasFileExtension(".pch") ? result
                                                      : result.withFileExtension("pch");
         bool ok = saveSlotPatchToFile(slot, file);
-        if (ok) slotPatchFiles[slot] = file;
+        if (ok) {
+          slotPatchFiles[slot] = file;
+          slotFileContent[slot] = slotContent(slot);
+        }
         mainLayout->getStatusBar().showMessage(
             ok ? "Saved: " + file.getFileName()
                : "ERROR: Failed to save: " + file.getFileName(),
@@ -2836,6 +2892,10 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
 
   stopInterpolation("disk patch load");
 
+  // A dialog's name still on the synth's display goes back to what it was while the slot is linked.
+  if (synthCaptionSlot == activeSlot)
+    clearSynthCaption();
+
   // CRITICAL: Destroy synchronizer BEFORE replacing patch
   currentSynchronizer().reset();
   // Clear inspector before replacing patch — it points into the old patch, and
@@ -2850,6 +2910,7 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
   currentPatch() = std::move(patch);
   ++slotPatchGeneration[activeSlot];
   currentPatchFile() = file;
+  forgetBankLocation(activeSlot);   // or Quick Store would write this one over the last one's
   clearSnapshots(activeSlot);
 
   // Load variations sidecar if present (keeps the .pch itself 100% standard)
@@ -2871,6 +2932,7 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
   if (patchNotesFloaterWindow)
     patchNotesFloaterWindow->setPatch(currentPatch().get());
   mainLayout->getSlotBar().setSlotName(activeSlot, currentPatch()->getName());
+  updateStoreLocationDisplay();
   mainLayout->getStatusBar().showMessage("Loaded: " + file.getFileName(), 3000);
   updateDspLoadDisplay();
 
@@ -2928,6 +2990,7 @@ void MainComponent::loadPatchFromFile(const juce::File &file, int targetSlot, bo
   }
 
   setSlotLocal(activeSlot, localOnly || !synthHub.isConnectedSlot(activeSlot));
+  slotFileContent[activeSlot] = slotContent(activeSlot);
 
   undoManager().clearUndoHistory();
   rebuildUndoContext(activeSlot);
@@ -3070,8 +3133,23 @@ void MainComponent::setSlotLocal(int slot, bool local) {
   if (slot < 0 || slot >= numSlots)
     return;
   slotIsLocal[slot] = local;
+  synthHub.forSlot(slot).setSlotDetached(SynthHub::local(slot), local);
   mainLayout->getSlotBar().setSlotLocal(slot, local);
   mainLayout->getPatchArea().getView(slot).setLocal(local);
+}
+
+void MainComponent::linkSlotToSynth(int slot) {
+  if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr || !slotIsLocal[slot])
+    return;
+  slotSynchronizers[slot] = std::make_unique<PatchSynchronizer>(
+      *slotPatches[slot], synthHub.forSlot(slot), SynthHub::local(slot));
+  setSlotLocal(slot, false);   // a failed upload makes it LOCAL again (setUploadFailedCallback)
+}
+
+void MainComponent::forgetBankLocation(int slot) {
+  synthHub.clearSlotBankLocation(slot);
+  slotBankCandidates[slot].clear();
+  slotPatchFromSynth[slot] = false;
 }
 
 // Fetch a patch out of the synth's banks into one slot. Double-clicking in the
@@ -3208,14 +3286,17 @@ void MainComponent::sendStoreToBank(int slot, int section, int position) {
   // answer says the patch is in flash (the original editor waits for it too). It is asked
   // for before the Store goes out, so a quick answer is not missed.
   synthHub.forSlot(slot).expectStoreConfirmation(section, position,
-      [safeThis, slot, section, position, location, name](bool confirmed) {
+      [safeThis, slot, section, position, location, name, generation = slotPatchGeneration[slot]](bool confirmed) {
         if (safeThis == nullptr) return;
         auto* self = safeThis.getComponent();
         if (confirmed) {
           // The patch lives here now, which is what the next store offers by default,
           // and the shortlist of same-named positions stops mattering.
-          self->synthHub.setSlotBankLocation(slot, section, position);
-          self->slotBankCandidates[slot].clear();
+          // Unless the slot has been given another patch since.
+          if (self->slotPatchGeneration[slot] == generation) {
+            self->synthHub.setSlotBankLocation(slot, section, position);
+            self->slotBankCandidates[slot].clear();
+          }
           self->synthHub.forSlot(slot).setPatchListName(section, position, name);
           if (slot == self->activeSlot)
             self->updateStoreLocationDisplay();
@@ -3323,9 +3404,9 @@ bool MainComponent::storeSlotPatchToBank(int slot, int bankSection, int position
   // A patch this synth's OS cannot take (G1-Mods modules without the G1-Mods OS) is refused
   // before anything is armed: the store waits on the upload's ACK, and a refused upload left
   // it waiting for the next one, whatever patch that turned out to be.
-  if (const auto refused = synthHub.forSlot(slot).firstModuleRefused(*slotPatches[slot]);
-      refused.isNotEmpty()) {
-    error = "This synth cannot take " + refused + ": it needs an OS with G1-Mods";
+  if (const auto refused = synthHub.forSlot(slot).modulesRefused(*slotPatches[slot]);
+      !refused.isEmpty()) {
+    error = "This synth cannot take " + refused.joinIntoString(", ") + ": it needs an OS with G1-Mods";
     return false;
   }
 
@@ -3339,6 +3420,7 @@ bool MainComponent::storeSlotPatchToBank(int slot, int bankSection, int position
         safeThis->sendStoreToBank(slot, bankSection, position);
       });
   synthHub.uploadPatch(slot, *slotPatches[slot]);
+  linkSlotToSynth(slot);   // the synth's slot holds this patch now
   return true;
 }
 
@@ -3349,6 +3431,8 @@ bool MainComponent::saveSlotPatchToFile(int slot, const juce::File &file) {
   PchFileIO io(moduleDescs);
   if (!io.writeFile(*slotPatches[slot], file))
     return false;
+  if (file == slotPatchFiles[slot])   // a copy elsewhere (a project's, the MCP's) leaves the file as it was
+    slotFileContent[slot] = slotContent(slot);
 
   auto& vars = variations[slot];
   vars.mutationExcluded.clear();
@@ -3406,7 +3490,7 @@ void MainComponent::showPatchSettingsDialog() {
         mainLayout->getStatusBar().showMessage("Patch settings updated", 2000);
 
         // Upload full patch to synth if connected
-        if (synthHub.isConnectedSlot(slot))
+        if (synthHub.isConnectedSlot(slot) && !slotIsLocal[slot])
           synthHub.uploadPatch(slot, *slotPatches[slot]);
       });
   patchSettingsDialog = dynamic_cast<PatchSettingsDialog*>(patchSettings);
@@ -3552,6 +3636,8 @@ void MainComponent::applyEditorOptions(const EditorOptions& opts) {
     editorOptions.setRenderStyle(ThemeRegistry::switchRender(
         before.renderStyle(), editorOptions.renderBeforeTheme, ThemeRegistry::get(opts.uiThemeIndex).render));
   auto libraryOk = editorOptions.ensureLibraryFolders();
+  if (opts.presetLibraryRoot != before.presetLibraryRoot && opts.presetLibraryRoot != juce::File())
+    NordLibrary::choose(opts.presetLibraryRoot);
   editorOptions.save(appProperties.getUserSettings());
   // Pointing the library somewhere else moves where presets are read and written.
   modulePresets.setFolder(presetsFolder());
@@ -3858,6 +3944,18 @@ void MainComponent::saveSnapshotsAndQuit(const juce::File& dir)
         help->removeFromDesktop();
         delete help;
       }
+      // Every module of the G1-Mods layer, in both languages
+      for (const auto& d : safeThis->moduleDescs.getAllModules())
+        if (auto* help = ModuleHelpPopup::showMods(d.index, safeThis.getComponent()))
+        {
+          for (auto l : { ModsHelp::Language::english, ModsHelp::Language::spanish })
+          {
+            help->setLanguage(l);
+            shoot(*help, "help-mods-" + d.name + (l == ModsHelp::Language::spanish ? "-es" : "-en"));
+          }
+          help->removeFromDesktop();
+          delete help;
+        }
     }
     {
       // Quick Add, with a search typed, and a tooltip drawn the way the editor draws them
@@ -4410,6 +4508,7 @@ void MainComponent::choosePresetLibraryFolder() {
 
         auto folder = fc.getResult();
         if (folder == juce::File()) return;
+        folder = NordLibrary::rootFor(folder);
 
         auto opts = safeThis->editorOptions;
         opts.presetLibraryRoot = folder;
@@ -4418,6 +4517,124 @@ void MainComponent::choosePresetLibraryFolder() {
         if (safeThis->presetBrowserWindow)
           safeThis->presetBrowserWindow->setLibraryRoot(folder);
       });
+}
+
+juce::String MainComponent::slotContent(int slot) {
+  if (slot < 0 || slot >= numSlots || slotPatches[slot] == nullptr)
+    return {};
+  return patchContent(*slotPatches[slot]);
+}
+
+juce::String MainComponent::patchContent(const Patch& patch) const {
+  const auto text = PchFileIO(moduleDescs).writeText(patch);
+  // The extras library gives a patch its id some seconds after it is opened: not a change.
+  const int from = text.indexOf("[NME]\n"), to = text.indexOf("[/NME]\n");
+  return from >= 0 && to > from ? text.substring(0, from) + text.substring(to + 7) : text;
+}
+
+// Just started with a synth on, its patches are still coming and would take the slot the handed
+// one had gone to.
+bool MainComponent::synthsSettling() {
+  const auto age = juce::Time::getMillisecondCounter() - startedAt;
+  if (age < 2500)
+    return true;
+  bool settling = false;
+  if (age < 12000)
+    forEachSynth([&](int s, ConnectionManager& cm) {
+      const auto state = cm.getStatus().state;
+      settling |= state == ConnectionManager::State::Connecting;
+      if (state == ConnectionManager::State::Connected)
+        for (int l = 0; l < cm.slotCount(); ++l)
+          settling |= cm.isSlotEnabled(l) && slotPatches[SynthSlot::global(s, l)] == nullptr;
+    });
+  return settling;
+}
+
+void MainComponent::takeHandedPatch() {
+  if (const auto file = NordLibrary::takeRequest(); file.existsAsFile())
+    handedPatch = file;
+  if (handedPatch == juce::File() || synthsSettling())
+    return;
+  const auto file = std::exchange(handedPatch, juce::File());
+  openHandedPatch(file);
+}
+
+void MainComponent::openHandedPatch(const juce::File& file) {
+  if (auto* window = dynamic_cast<juce::DocumentWindow*>(getTopLevelComponent())) {
+    window->setMinimised(false);
+    window->toFront(true);
+  }
+
+  juce::Component::SafePointer<MainComponent> safeThis(this);
+  const auto open = [safeThis, file](int slot) {
+    if (!safeThis)
+      return;
+    safeThis->loadPatchFromFile(file, slot, /*localOnly=*/true);
+    if (safeThis->slotPatchFiles[slot] == file)
+      safeThis->mainLayout->getStatusBar().showMessage(
+          file.getFileName() + ", from AG1TEK: save it and AG1TEK picks it up", 6000);
+  };
+
+  // Open already: what is in the file, unless there is something here that would be lost.
+  for (int slot = 0; slot < numSlots; ++slot) {
+    if (slotPatches[slot] == nullptr || slotPatchFiles[slot] != file)
+      continue;
+    PchFileIO io(moduleDescs);
+    const auto now = slotContent(slot);
+    if (const auto inFile = io.readFile(file); inFile != nullptr) {
+      const auto text = io.writeText(*inFile);
+      const int from = text.indexOf("[NME]\n"), to = text.indexOf("[/NME]\n");
+      if ((from >= 0 && to > from ? text.substring(0, from) + text.substring(to + 7) : text) == now)
+        return switchToSlot(slot);
+    }
+    if (now == slotFileContent[slot])
+      return open(slot);
+    switchToSlot(slot);
+    auto* dialog = new juce::AlertWindow("Patch from AG1TEK",
+        file.getFileName() + " is open here with changes that are not saved.\nLoad it from AG1TEK and lose them?",
+        juce::MessageBoxIconType::WarningIcon);
+    dialog->addButton("Load It", 1, juce::KeyPress(juce::KeyPress::returnKey));
+    dialog->addButton("Keep Mine", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    dialog->enterModalState(true, juce::ModalCallbackFunction::create([open, slot](int result) {
+      if (result == 1)
+        open(slot);
+    }), true);
+    return;
+  }
+
+  // A slot with nothing in it, the one on screen first; with none, the person says which.
+  const int synth = SynthSlot::synthOf(activeSlot);
+  const auto isFree = [this](int slot) {
+    return slotPatches[slot] == nullptr
+        || (slotPatches[slot]->getContainer(0).getModules().empty() && slotPatches[slot]->getContainer(1).getModules().empty());
+  };
+  if (isFree(activeSlot))
+    return open(activeSlot);
+  for (int l = 0; l < synthHub.active().slotCount(); ++l)
+    if (const int slot = SynthSlot::global(synth, l); isFree(slot))
+      return open(slot);
+
+  std::array<juce::String, 4> names;
+  for (int l = 0; l < kSlotsPerSynth; ++l)
+    if (const auto& patch = slotPatches[SynthSlot::global(synth, l)])
+      names[static_cast<size_t>(l)] = patch->getName();
+  SlotSelectDialog::show(this, "Edit \"" + file.getFileNameWithoutExtension() + "\" from AG1TEK in place of...",
+      names, synth, SynthSlot::localOf(activeSlot),
+      [open, synth](const SlotSelectDialog::Result& r) {
+        if (r.confirmed)
+          open(SynthSlot::global(synth, r.slot));
+      });
+}
+
+void MainComponent::followSharedLibrary() {
+  const auto shared = NordLibrary::chosen();
+  if (shared == juce::File() || shared == editorOptions.presetLibraryRoot || editorOptionsDialog != nullptr)
+    return;
+  auto opts = editorOptions;
+  opts.presetLibraryRoot = shared;
+  applyEditorOptions(opts);
+  if (presetBrowserWindow)
+    presetBrowserWindow->setLibraryRoot(shared);
 }
 
 juce::MemoryBlock MainComponent::captureSessionState() {
@@ -5193,6 +5410,13 @@ void MainComponent::wireSlotView(int slot) {
 
   canvas.setPresetLibrary(&modulePresets);
 
+  // Greyed out, with a notice over the patch: the modules this slot's synth has not got. Only
+  // while one is connected; with none, nothing is known to be missing.
+  canvas.setModuleMissing([this, slot](const ModuleDescriptor& d) {
+    static const bool pretend = juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_MODS", {}) == "missing";
+    return d.layer && (pretend || (synthHub.isConnectedSlot(slot) && !slotTakesModule(slot, d)));
+  });
+
   // Canvas -> synth (live parameter changes)
   canvas.setParameterChangeCallback([this, slot](int section, int moduleId, int parameterId, int value) {
     synthHub.sendParameterFromUser(slot, section, moduleId, parameterId, value);
@@ -5491,6 +5715,7 @@ void MainComponent::onConnectionStatusChanged(
   const bool isActive = (synth == synthHub.activeSynth());
   if (isActive)
     refreshModsForActiveSynth();   // a G1-Mods OS says so on connecting
+  refreshMissingModules();
   // A Micro Modular has one slot: its row in the slot bar shows one button.
   mainLayout->getSlotBar().setSlotCount(synth, slotsOfSynth(synth));
   {
@@ -6306,13 +6531,13 @@ void MainComponent::rebuildUndoContext(int slot)
             }
         },
         [this, slot, syncGen = std::make_shared<int>(0)]() {
-            if (!synthHub.isConnectedSlot(slot) || !slotPatches[slot]) return;
+            if (!synthHub.isConnectedSlot(slot) || !slotPatches[slot] || slotIsLocal[slot]) return;
             int gen = ++(*syncGen);
             auto capturedGen = syncGen;
             juce::Component::SafePointer<MainComponent> safeThis(this);
             juce::Timer::callAfterDelay(80, [safeThis, capturedGen, gen, slot]() {
                 if (!safeThis || *capturedGen != gen) return;
-                if (!safeThis->synthHub.isConnectedSlot(slot) || !safeThis->slotPatches[slot]) return;
+                if (!safeThis->synthHub.isConnectedSlot(slot) || !safeThis->slotPatches[slot] || safeThis->slotIsLocal[slot]) return;
                 if (safeThis->slotSynchronizers[slot]) safeThis->slotSynchronizers[slot]->setSuppressed(true);
                 safeThis->synthHub.setUploadCompleteCallback(slot, [safeThis, slot]() {
                     if (!safeThis) return;
@@ -7166,6 +7391,8 @@ float MainComponent::synthDspLoad(int synth) const {
 void MainComponent::updateDspLoadDisplay() {
   for (int synth = 0; synth < kMaxSynths; ++synth)
     mainLayout->getSlotBar().setLoad(synth, synthDspLoad(synth));
+
+  activeCanvas().refreshMissingModules();   // a module added or removed
 
   if (currentPatch() == nullptr) {
     mainLayout->getHeaderBar().setLoadValues(-1.0f, -1.0f);

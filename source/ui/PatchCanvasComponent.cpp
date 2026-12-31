@@ -1040,12 +1040,38 @@ void PatchCanvasComponent::resized()
 void PatchCanvasComponent::layOutAreas()
 {
     auto area = getLocalBounds();
+    missingBar.setBounds(area.removeFromTop(missingBar.heightFor(area.getWidth())));
     juce::Component* comps[] = { &polyViewport, &resizerBar, &commonViewport };
     layout.layOutComponents(comps, 3,
                             area.getX(), area.getY(),
                             area.getWidth(), area.getHeight(),
                             true,   // vertical layout
                             true);
+}
+
+void PatchCanvasComponent::setModuleMissing(PatchCanvas::ModuleMissing f)
+{
+    moduleMissing = f;
+    polyCanvas.setModuleMissing(f);
+    commonCanvas.setModuleMissing(std::move(f));
+    refreshMissingModules();
+}
+
+void PatchCanvasComponent::refreshMissingModules()
+{
+    const auto missing = [this](const ModuleContainer& container)
+    {
+        juce::StringArray names;
+        for (const auto& m : container.getModules())
+            if (const auto* d = m->getDescriptor(); d != nullptr && moduleMissing(*d))
+                names.add(d->name);
+        return names;
+    };
+    if (shownPatch != nullptr && moduleMissing != nullptr)
+        missingBar.setMissing(missing(shownPatch->getPolyVoiceArea()), missing(shownPatch->getCommonArea()));
+    else
+        missingBar.setMissing({}, {});
+    repaintCanvas();
 }
 
 void PatchCanvasComponent::setPatch(Patch* p, const ModuleDescriptions* md, const ThemeData* td)
@@ -1057,6 +1083,8 @@ void PatchCanvasComponent::setPatch(Patch* p, const ModuleDescriptions* md, cons
 
     polyCanvas.setPatch(p, md, td);
     commonCanvas.setPatch(p, md, td);
+    shownPatch = p;
+    refreshMissingModules();
 
     if (p != nullptr)
     {

@@ -299,6 +299,7 @@ void ConnectionManager::forgetSynthState(const char* _why)
         clearSlotBankLocation(slot);
     slotDetected = false;
     slotDetectGeneration++;
+    initialFetchPending = false;
     // Slot state can change while we're away — relearn it on reconnect
     slotEnableMaskKnown = false;
     slotEnabled.fill(false);
@@ -449,6 +450,8 @@ void ConnectionManager::sendPatchRequest(int slot)
         return;
 
     --patchRequestAttemptsLeft;
+    if (slot == currentSlot)
+        initialFetchPending = false;
     if (slot >= 0 && slot < 4)
         autoFetchPending[static_cast<size_t>(slot)] = false;
 
@@ -792,12 +795,15 @@ void ConnectionManager::replayPanelAssignments()
     const int slot = uploadSlot & 0x03;
     const int pid = getPatchId(slot);
 
+    // One at a time, each on the ACK of the one before: the G1 answers every one of them (6 ms),
+    // and all together it keeps only the first ten or so. The rest were lost, and with them a
+    // Store right behind, which took one of their ACKs for its own (2026-12-26).
     for (const auto& a : uploadKnobAssignments)
-        sendRawSysEx(KnobAssignmentMessage::assign(pid, a.index, a.section,
-                                                   a.module, a.param, slot));
+        sendAckedSysEx(KnobAssignmentMessage::assign(pid, a.index, a.section,
+                                                     a.module, a.param, slot));
     for (const auto& a : uploadCtrlAssignments)
-        sendRawSysEx(MidiCtrlAssignmentMessage::assign(pid, a.index, a.section,
-                                                       a.module, a.param, slot));
+        sendAckedSysEx(MidiCtrlAssignmentMessage::assign(pid, a.index, a.section,
+                                                         a.module, a.param, slot));
 
     std::cout << "[UPLOAD] Panel assignments replayed: "
               << uploadKnobAssignments.size() << " knob(s), "
@@ -967,13 +973,14 @@ bool ConnectionManager::takesModule(const ModuleDescriptor& d) const
     return modsOs || !ModuleDescriptions::isModsCategory(d.category);
 }
 
-juce::String ConnectionManager::firstModuleRefused(const Patch& patch) const
+juce::StringArray ConnectionManager::modulesRefused(const Patch& patch) const
 {
+    juce::StringArray refused;
     for (int section = 0; section < 2; ++section)
         for (const auto& m : patch.getContainer(section).getModules())
             if (const auto* d = m->getDescriptor(); d != nullptr && !takesModule(*d))
-                return d->fullname;
-    return {};
+                refused.addIfNotAlreadyThere(d->name);   // a mod's full name is a sentence
+    return refused;
 }
 
 void ConnectionManager::uploadPatch(int slot, const Patch& patch)
@@ -995,9 +1002,9 @@ void ConnectionManager::startUpload(int slot, const Patch& patch, int bankSectio
 
     const bool toBank = bankSection >= 0;
 
-    if (const auto refused = firstModuleRefused(patch); refused.isNotEmpty())
+    if (const auto refused = modulesRefused(patch); !refused.isEmpty())
     {
-        std::cout << "[CONN] upload refused: " << refused << " needs an OS with G1-Mods" << std::endl;
+        std::cout << "[CONN] upload refused: " << refused.joinIntoString(", ") << " needs an OS with G1-Mods" << std::endl;
         if (refusedCallback)
             refusedCallback(slot, refused);
         if (toBank)
@@ -1120,7 +1127,10 @@ void ConnectionManager::sendSynthSettings(const SynthSettings& settings)
 
     const auto slot = juce::jlimit(0, 3, currentSlot);
     auto sysex = SysEx::encode(0x1f, slot, payload, /*addChecksum=*/true);
-    sendRawSysEx(sysex);
+    // Through the queue, which waits for a patch upload to end: raw, it landed between two of the
+    // upload's packets when an emulator was given its name, and the synth rejected the patch
+    // with code 6 (G1-Emu #81).
+    protocol.sendMessage(0x1f, slot, payload, /*expectsReply=*/false, /*addChecksum=*/true);
 
     std::cout << "[SYNTH] Sent synth settings: name=\"" << settings.name << "\""
               << " slot=" << slot
@@ -1150,6 +1160,7 @@ void ConnectionManager::sendParameter(int slot, int section, int moduleId, int p
         DBG("sendParameter: NOT CONNECTED");
         return;
     }
+    if (isSlotDetached(slot)) return;
 
     // Edits made while a full upload is in flight belong to the authoritative
     // editor patch, but must wait until the section stream has completed.
@@ -1195,7 +1206,7 @@ void ConnectionManager::sendParameter(int slot, int section, int moduleId, int p
 
 void ConnectionManager::sendParameterFromUser(int slot, int section, int moduleId, int parameterId, int value)
 {
-    const bool blocked = !isConnected()
+    const bool blocked = !isConnected() || isSlotDetached(slot)
                       || (waitingForUploadAck && slot == uploadSlot)
                       || ((waitingForPatchAck || collectingSections) && slot == pendingPatchSlot);
 
@@ -1223,7 +1234,7 @@ void ConnectionManager::sendParameterFromUser(int slot, int section, int moduleI
 
 void ConnectionManager::queueParameter(int slot, int section, int moduleId, int parameterId, int value)
 {
-    if (!isConnected()) return;
+    if (!isConnected() || isSlotDetached(slot)) return;
 
     // Only the fetched slot's own edits are meaningless (its model is about to be
     // replaced). Another slot's edits must still be queued, matching the slot-scoped
@@ -1345,6 +1356,7 @@ void ConnectionManager::sendModuleTitle(int slot, int section, int moduleIndex,
         DBG("sendModuleTitle: NOT CONNECTED");
         return;
     }
+    if (isSlotDetached(slot)) return;
 
     const int pid = getPatchId(slot);
     SetModuleTitleMessage msg(pid, section, moduleIndex, title);
@@ -1383,7 +1395,7 @@ void ConnectionManager::sendRawSysEx(const std::vector<uint8_t>& sysex)
 
 void ConnectionManager::sendEdit(const std::vector<uint8_t>& sysex)
 {
-    if (!isConnected())
+    if (!isConnected() || (sysex.size() > 2 && isSlotDetached(sysex[2] & 0x03)))
         return;
     if (!queueBehindAckedEdits(sysex))
         sendRawSysEx(sysex);
@@ -1523,6 +1535,8 @@ void ConnectionManager::drainAckedQueue()
 
     ackedQueueWaiting = true;
     ackedQueueWaitingAllowsNewPatchInSlot = msg.allowNewPatchInSlotReply;
+    ackedQueueWaitingSlot = msg.slot;
+    ackedQueueWaitingIsStore = msgCc == 0x17 && msg.bytes.size() > 5 && msg.bytes[4] == 0x41 && msg.bytes[5] == 0x0b;
     int generation = ++ackedQueueGeneration;
     sendRawSysEx(msg.bytes);
 
@@ -1687,12 +1701,15 @@ void ConnectionManager::onAckReceived(const AckMessage& msg)
     // Plain ACKs carry the synth's pid for the focused patch. Resync before
     // unblocking queued structural edits, otherwise the next queued message may
     // be sent with the stale pid that caused the previous patch generation.
-    if (msg.type == 0x7f && msg.pid1 != currentPatchId)
+    // The pid is the slot's the queued message was for, which may not be the focused one.
+    const int ackSlot = (ackedQueueWaiting ? ackedQueueWaitingSlot : currentSlot) & 0x03;
+    if (msg.type == 0x7f && msg.pid1 != slotPatchIds[static_cast<size_t>(ackSlot)])
     {
-        std::cout << "[SYNC] Patch id resynced from ACK: " << currentPatchId
-                  << " -> " << msg.pid1 << std::endl;
-        currentPatchId = msg.pid1;
-        slotPatchIds[static_cast<size_t>(currentSlot & 0x03)] = msg.pid1;
+        std::cout << "[SYNC] Patch id of slot " << ackSlot << " resynced from ACK: "
+                  << slotPatchIds[static_cast<size_t>(ackSlot)] << " -> " << msg.pid1 << std::endl;
+        slotPatchIds[static_cast<size_t>(ackSlot)] = msg.pid1;
+        if (ackSlot == (currentSlot & 0x03))
+            currentPatchId = msg.pid1;
     }
 
     // Unblock the acked queue — any pending edit messages can now be sent
@@ -1765,6 +1782,10 @@ void ConnectionManager::resumePatchListIfInterrupted()
 void ConnectionManager::startEnabledSlotPrefetch()
 {
     slotPrefetchQueue.clear();
+    // The slot on screen goes first, if nothing has asked for it yet: not every
+    // synth announces its focused slot after the handshake.
+    if (initialFetchPending && !slotModelDelivered[static_cast<size_t>(currentSlot)])
+        slotPrefetchQueue.push_back(currentSlot);
     for (int i = 0; i < 4; ++i)
         if (slotEnabled[static_cast<size_t>(i)] && i != currentSlot
             && !slotModelDelivered[static_cast<size_t>(i)])
@@ -1802,9 +1823,9 @@ void ConnectionManager::continueSlotPrefetchQueue()
     int slot = slotPrefetchQueue.front();
     slotPrefetchQueue.erase(slotPrefetchQueue.begin());
 
-    if (slot == currentSlot || slotModelDelivered[static_cast<size_t>(slot)])
+    if ((slot == currentSlot && !initialFetchPending) || slotModelDelivered[static_cast<size_t>(slot)])
     {
-        // Became the focused slot, or got delivered by something else
+        // Became the focused slot (its own path fetches it), or got delivered by something else
         // (a manual browser load, say) while it sat in the queue.
         continueSlotPrefetchQueue();
         return;
@@ -1941,6 +1962,14 @@ void ConnectionManager::onPatchListReceived(const AckMessage& msg)
                     finishStoreConfirmation(true);
                     break;
                 }
+        }
+        // It is that answer, and no plain ACK, that ends the Store: without this the queue
+        // stood still for its 3 s timeout, and a knob turned after a Store with it.
+        if (ackedQueueWaiting && ackedQueueWaitingIsStore)
+        {
+            ackedQueueWaiting = false;
+            ackedQueueWaitingAllowsNewPatchInSlot = false;
+            drainAckedQueue();
         }
         return;
     }
@@ -2788,22 +2817,34 @@ void ConnectionManager::cancelHandshakeTimeout()
 
 void ConnectionManager::startSlotDetectionFallback()
 {
-    int generation = slotDetectGeneration;
+    initialFetchPending = true;
+    runSlotDetectionFallback(slotDetectGeneration, 3000);
+}
 
+void ConnectionManager::runSlotDetectionFallback(int generation, int delayMs)
+{
     auto aliveFlag = alive;
-    juce::Timer::callAfterDelay(3000, [this, generation, aliveFlag]()
+    juce::Timer::callAfterDelay(delayMs, [this, generation, aliveFlag]()
     {
         if (!*aliveFlag) return;
         // Only fire if no SlotActivated/NewPatchInSlot arrived and we're still connected
-        if (generation == slotDetectGeneration && !slotDetected && isConnected()
-            && !waitingForPatchAck && !collectingSections)
+        if (generation != slotDetectGeneration || slotDetected || !isConnected() || !initialFetchPending
+            || slotModelDelivered[static_cast<size_t>(currentSlot)])
+            return;
+
+        // Another slot's prefetch is usually on the wire about now. Giving up here
+        // left the slot on screen empty until the user switched away and back.
+        if (waitingForPatchAck || collectingSections || waitingForUploadAck)
         {
-            // currentSlot may already hold the real focus (seeded from the
-            // extended synth settings); fall back to it rather than slot 0.
-            std::cout << "[SLOT] No SlotActivated received, fetching slot "
-                      << static_cast<char>('A' + currentSlot) << std::endl;
-            requestPatch(currentSlot);
+            runSlotDetectionFallback(generation, 300);
+            return;
         }
+
+        // currentSlot may already hold the real focus (seeded from the
+        // extended synth settings); fall back to it rather than slot 0.
+        std::cout << "[SLOT] No SlotActivated received, fetching slot "
+                  << static_cast<char>('A' + currentSlot) << std::endl;
+        requestPatch(currentSlot);
     });
 }
 

@@ -23,8 +23,11 @@ public:
     static constexpr int chipGap       = 4;
     static constexpr int chipTopGap    = 5;   // the rest falls below, so the bar breathes
     static constexpr int separatorHeight = 1; // hairline between the bar and the canvas
-    /** Height the bar wants: one tab row, one row of chips, and the separator. */
-    static constexpr int preferredHeight = tabRowHeight + chipRowHeight + separatorHeight;
+    /** Height the bar wants: the tab row, a row of chips, a second one for the G1-Mods modules when
+        the synth has them (on every tab, so the canvas does not jump), and the separator. */
+    int getPreferredHeight() const { return tabRowHeight + chipRowHeight * (modsRow ? 2 : 1) + separatorHeight; }
+    /** Fired when that height changes. */
+    std::function<void()> onPreferredHeightChanged;
 
     ModuleIconBar();
 
@@ -50,20 +53,27 @@ public:
 
 private:
     // The chips live in a viewport so a narrow window scrolls rather than
-    // clipping: the oscillator tab alone holds sixteen.
-    class ChipStrip : public juce::Component
+    // clipping, if even the short names do not fit. Clavia's modules are the first row, the
+    // G1-Mods ones the second.
+    class ChipStrip : public juce::Component, public juce::TooltipClient
     {
     public:
         explicit ChipStrip(ModuleIconBar& o) : owner(o) {}
 
         void paint(juce::Graphics& g) override;
+        juce::String getTooltip() override;   // what a G1-Mods module is, or the name a short label stands for
         void mouseMove(const juce::MouseEvent& e) override;
         void mouseExit(const juce::MouseEvent& e) override;
         void mouseDown(const juce::MouseEvent& e) override;
         void mouseDrag(const juce::MouseEvent& e) override;
         void mouseUp(const juce::MouseEvent& e) override;
 
-        void setModules(std::vector<const ModuleDescriptor*> mods);
+        /** Lays the chips out in this width: a row that does not fit takes the short names. */
+        void fitTo(int width, int height);
+
+        /** A family's modules: Clavia's, and under them the G1-Mods ones, if any. */
+        void setModules(const std::vector<const ModuleDescriptor*>& clavias,
+                        const std::vector<const ModuleDescriptor*>& mods);
         /** The ANME tab: what this editor adds to the patch that Clavia never
             shipped. Nothing here has a module descriptor. */
         void setEditorExtras();
@@ -73,10 +83,10 @@ private:
         {
             const ModuleDescriptor* descriptor = nullptr;  // null for the ANME chips
             juce::String label;
-            juce::Rectangle<int> bounds;
+            bool mod = false;
+            juce::Rectangle<int> bounds {};
         };
 
-        void layOutChips();
         int chipIndexAt(juce::Point<int> p) const;
         /** The chip on its own, for the pointer to carry while dragging. */
         juce::Image renderChipImage(const Chip& chip) const;
@@ -105,6 +115,7 @@ private:
     juce::Rectangle<int> retileBounds;
     bool retileEnabled = false;
     bool retileHover = false;
+    bool modsRow = false;                     // the second row: the synth has the G1-Mods OS
 
     juce::Viewport viewport;
     ChipStrip strip { *this };

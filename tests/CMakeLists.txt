@@ -19,6 +19,7 @@ target_sources(nme_tests PRIVATE
     test_cable_colours.cpp
     test_store_confirmation.cpp
     test_mods_categories.cpp
+    test_mods_help.cpp
     test_escape_frames.cpp
     test_patch_title.cpp
     test_patch_file_name.cpp
@@ -60,6 +61,7 @@ target_sources(nme_tests PRIVATE
     test_shortcut_table.cpp
     test_cable_lift.cpp
     test_file_drop.cpp
+    test_nord_library.cpp
 
     # The units under test, pulled straight from the app tree
     ${CMAKE_SOURCE_DIR}/source/model/LightMeterLayout.cpp
@@ -68,6 +70,7 @@ target_sources(nme_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/source/ui/ThemeFile.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/CommunityThemes.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/VersionCheck.cpp
+    ${CMAKE_SOURCE_DIR}/source/help/ModsHelp.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/ShortcutTable.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/CableLift.cpp
     ${CMAKE_SOURCE_DIR}/source/ui/FileDrop.cpp

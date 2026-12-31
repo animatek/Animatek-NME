@@ -149,8 +149,9 @@ Source: [MainComponent.cpp](../source/MainComponent.cpp), `loadPatchFromFile()` 
 Omitting `PatchSynchronizer` is insufficient: parameter and undo callbacks also send
 directly. Local editing must not change an unrelated patch on the hardware.
 
-- [ ] Establish one slot-aware policy used by UI, undo, variations, assignments
-  and MCP instead of adding ad hoc guards to individual controls.
+- [x] Establish one slot-aware policy used by UI, undo, variations, assignments
+  and MCP instead of adding ad hoc guards to individual controls
+  (`ConnectionManager::setSlotDetached`, 2026-12-25).
 - [ ] Prevent outgoing patch edits and incoming hardware edits from modifying the
   wrong side of a LOCAL slot; an explicit fetch/upload is a separate operation.
 - [ ] Keep LOCAL until a successful transfer establishes correspondence. A failed

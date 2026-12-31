@@ -1506,7 +1506,7 @@ juce::var McpRequestHandler::getSynthStatus(const juce::var& /*params*/)
         auto* patch = owner_.getSlotPatch(slot);
         s->setProperty("patchName", patch != nullptr ? juce::var(patch->getName()) : juce::var());
         // LOCAL: the editor's patch is not known to match the synth's. Edits to
-        // a LOCAL slot are still sent while connected (plan item S4).
+        // a LOCAL slot are not sent until it is uploaded or fetched.
         s->setProperty("local", owner_.isSlotLocal(slot));
         s->setProperty("enabled", maskKnown ? juce::var(owner_.getLastEnabledSlots()[static_cast<size_t>(local)])
                                             : juce::var());

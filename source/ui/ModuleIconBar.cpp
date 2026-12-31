@@ -1,14 +1,13 @@
 #include "ModuleIconBar.h"
 #include "AppLookAndFeel.h"
 #include "AppTheme.h"
+#include "ColorScheme.h"
 #include "PatchCanvasComponent.h"
 
 // The tabs are labelled the way the original prints them, which is shorter than
 // the category names modules.xml uses.
 static juce::String tabLabelFor(const juce::String& category)
 {
-    if (ModuleDescriptions::isModsCategory(category))
-        return tabLabelFor(category.dropLastCharacters(juce::String(" (mods)").length())) + " mods";
     if (category == "Oscillator") return "Osc";
     if (category == "Envelope")   return "Env";
     if (category == "Control")    return "Ctrl";
@@ -112,13 +111,10 @@ void ModuleIconBar::rebuildTabs()
         const auto available = moduleDescs->getCategories();
         for (const auto& c : originalCategoryOrder())
             if (available.contains(c))
-            {
                 categories.add(c);
-                if (available.contains(ModuleDescriptions::modsCategoryFor(c)))
-                    categories.add(ModuleDescriptions::modsCategoryFor(c));
-            }
+        // The G1-Mods modules have no tab of their own: showCategory puts them under their family's
         for (const auto& c : available)
-            if (!categories.contains(c))
+            if (!categories.contains(c) && !ModuleDescriptions::isModsCategory(c))
                 categories.add(c);
     }
 
@@ -127,17 +123,19 @@ void ModuleIconBar::rebuildTabs()
     for (const auto& c : categories)
         tabLabels.add(tabLabelFor(c));
 
+    const bool hadModsRow = std::exchange(modsRow, moduleDescs != nullptr && moduleDescs->areModsShown());
+
     selectedTab = juce::jlimit(0, juce::jmax(0, categories.size() - 1), selectedTab);
     showCategory(selectedTab);
-    resized();
-    repaint();
+    if (hadModsRow != modsRow && onPreferredHeightChanged)
+        onPreferredHeightChanged();
 }
 
 void ModuleIconBar::showCategory(int tabIndex)
 {
     if (categories.isEmpty())
     {
-        strip.setModules({});
+        strip.setModules({}, {});
         return;
     }
 
@@ -146,9 +144,10 @@ void ModuleIconBar::showCategory(int tabIndex)
     if (categories[selectedTab] == anmeCategory)
         strip.setEditorExtras();
     else if (moduleDescs != nullptr)
-        strip.setModules(moduleDescs->getModulesInCategory(categories[selectedTab]));
+        strip.setModules(moduleDescs->getModulesInCategory(categories[selectedTab]),
+                         moduleDescs->getModsInFamily(categories[selectedTab]));
     else
-        strip.setModules({});
+        strip.setModules({}, {});
 
     viewport.setViewPosition(0, 0);
     resized();
@@ -162,7 +161,8 @@ juce::String ModuleIconBar::getSelectedCategory() const
 
 void ModuleIconBar::setSelectedCategory(const juce::String& category)
 {
-    const int index = categories.indexOf(category);
+    // One saved when each family had a tab for its mods (NME 0.29) opens the family's
+    const int index = categories.indexOf(ModuleDescriptions::familyOf(category));
     if (index >= 0)
         showCategory(index);
 }
@@ -190,7 +190,7 @@ void ModuleIconBar::resized()
     retileBounds = { 10, area.getY() + chipTopGap, 36, chipHeight };
     auto stripArea = area.withTrimmedLeft(retileColW);
     viewport.setBounds(stripArea);
-    strip.setSize(juce::jmax(stripArea.getWidth(), strip.getWidth()), stripArea.getHeight());
+    strip.fitTo(stripArea.getWidth(), stripArea.getHeight());
 }
 
 void ModuleIconBar::applyTheme()
@@ -263,6 +263,17 @@ void ModuleIconBar::paint(juce::Graphics& g)
         g.setColour(p.borderColor);
         const float lx = (static_cast<float>(retileBounds.getRight()) + static_cast<float>(retileColW)) * 0.5f;   // mid-gap
         g.drawLine(lx, rb.getY() + 2.0f, lx, rb.getBottom() - 2.0f, 1.0f);
+
+        if (modsRow)
+        {
+            const auto label = retileBounds.translated(0, chipRowHeight).withRight(static_cast<int>(lx));
+            const bool any = moduleDescs != nullptr && !moduleDescs->getModsInFamily(getSelectedCategory()).empty();
+            g.setColour(any ? ColorScheme::shown().knobArc : p.textMuted);
+            g.setFont(chipFont());
+            g.drawText("Mods", label, juce::Justification::centredLeft, false);
+            g.setColour(p.borderColor);
+            g.drawLine(lx, rb.getY() + 2.0f + chipRowHeight, lx, rb.getBottom() - 2.0f + chipRowHeight, 1.0f);
+        }
     }
 }
 
@@ -329,46 +340,67 @@ void ModuleIconBar::mouseExit(const juce::MouseEvent&)
 
 // ── The chip strip ──────────────────────────────────────────────────────────
 
-void ModuleIconBar::ChipStrip::setModules(std::vector<const ModuleDescriptor*> mods)
+void ModuleIconBar::ChipStrip::setModules(const std::vector<const ModuleDescriptor*>& clavias,
+                                         const std::vector<const ModuleDescriptor*>& mods)
 {
     chips.clear();
-    chips.reserve(mods.size());
-    for (const auto* d : mods)
-        chips.push_back({ d, chipLabelFor(d->fullname), {} });
+    chips.reserve(clavias.size() + mods.size());
+    for (const auto* d : clavias)
+        chips.push_back({ d, chipLabelFor(d->fullname) });
+    for (const auto* d : mods)   // their full name is a sentence: it is the tooltip
+        chips.push_back({ d, d->name, true });
 
     hoverIndex = -1;
-    layOutChips();
     repaint();
 }
 
 void ModuleIconBar::ChipStrip::setEditorExtras()
 {
     chips.clear();
-    chips.push_back({ nullptr, "Comment", {} });
+    chips.push_back({ nullptr, "Comment" });
 
     hoverIndex = -1;
-    layOutChips();
     repaint();
 }
 
-void ModuleIconBar::ChipStrip::layOutChips()
+void ModuleIconBar::ChipStrip::fitTo(int width, int height)
 {
+    const auto font = chipFont();
+    const auto chipWidth = [&font](const juce::String& label)
+    { return static_cast<int>(font.getStringWidthFloat(label)) + chipPadding * 2; };
+
+    // The names of Clavia's row in full if they fit, or else the short ones its modules carry
+    int full = chipGap;
+    for (const auto& chip : chips)
+        if (!chip.mod && chip.descriptor != nullptr)
+            full += chipWidth(chipLabelFor(chip.descriptor->fullname)) + chipGap;
+    const bool useShort = full > width;
+
     // Deliberately not centred: the chips sit high in the row so the gap under
     // them is bigger than the one above and the bar does not feel cramped
     // against the canvas below it.
-    const auto font = chipFont();
-    const int y = chipTopGap;
-
-    int x = chipGap;
+    int x[2] = { chipGap, chipGap };
     for (auto& chip : chips)
     {
-        const int w = static_cast<int>(font.getStringWidthFloat(chip.label))
-                    + chipPadding * 2;
-        chip.bounds = { x, y, w, chipHeight };
-        x += w + chipGap;
+        if (!chip.mod && chip.descriptor != nullptr)
+            chip.label = useShort ? chip.descriptor->name : chipLabelFor(chip.descriptor->fullname);
+        int& at = x[chip.mod ? 1 : 0];
+        chip.bounds = { at, (chip.mod ? chipRowHeight : 0) + chipTopGap, chipWidth(chip.label), chipHeight };
+        at += chip.bounds.getWidth() + chipGap;
     }
 
-    setSize(juce::jmax(1, x), juce::jmax(getHeight(), chipRowHeight));
+    setSize(juce::jmax(1, width, x[0], x[1]), height);
+    repaint();
+}
+
+juce::String ModuleIconBar::ChipStrip::getTooltip()
+{
+    const int i = chipIndexAt(getMouseXYRelative());
+    if (i < 0 || chips[static_cast<size_t>(i)].descriptor == nullptr)
+        return {};
+    const auto& chip = chips[static_cast<size_t>(i)];
+    return chip.mod || chip.label != chipLabelFor(chip.descriptor->fullname) ? chip.descriptor->fullname
+                                                                            : juce::String();
 }
 
 int ModuleIconBar::ChipStrip::chipIndexAt(juce::Point<int> p) const
@@ -395,7 +427,9 @@ void ModuleIconBar::ChipStrip::paint(juce::Graphics& g)
         // modules from the tabs above, which are bare words
         if (hovered)
             AppLookAndFeel::wash(g, r, pal.accentActive, 0.12f);
-        AppLookAndFeel::drawOutline(g, r, hovered ? pal.accentActive : AppLookAndFeel::outlineColour(true, false));
+        AppLookAndFeel::drawOutline(g, r, hovered ? pal.accentActive
+                                              : chip.mod ? ColorScheme::shown().knobArc   // the theme's secondary colour
+                                                         : AppLookAndFeel::outlineColour(true, false));
         g.setColour(hovered ? pal.textPrimary : pal.textSecondary);
         g.drawText(chip.label, chip.bounds, juce::Justification::centred, false);
     }

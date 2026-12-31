@@ -9,7 +9,7 @@ if(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
         "Minimum macOS version supported by Animatek NME")
 endif()
 
-project(AnimatekNME VERSION 0.29.0 LANGUAGES C CXX)
+project(AnimatekNME VERSION 0.30.0 LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 
@@ -197,6 +197,7 @@ set(NME_SHARED_SOURCES
     # Help system
     source/help/ModuleHelpData.cpp
     source/help/ModuleHelpPopup.cpp
+    source/help/ModsHelp.cpp
 )
 
 # --- Source hygiene ---
@@ -289,6 +290,7 @@ juce_add_binary_data(NmeData SOURCES
     data/classic-theme.xml
     data/mods-modules.xml
     data/mods-theme.xml
+    data/mods-help.json
     data/credits.txt
     data/images/single/decoration-1.png
     data/images/single/decoration-2.png

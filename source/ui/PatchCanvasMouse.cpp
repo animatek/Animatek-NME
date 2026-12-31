@@ -1775,18 +1775,18 @@ juce::PopupMenu PatchCanvas::buildAddModuleMenu() const
             }
     };
 
-    // Each family's submenu, and right under it the modules a modified OS adds to that
-    // family (G1-Mods: "<family> (mods)" in modules.xml), if there are any.
+    // Each family's submenu: Clavia's modules, and after them, under a "Mods" heading, the
+    // ones a modified OS adds to that family (G1-Mods), if there are any.
     auto addSubMenuIfNotEmpty = [this, &addMenu](const juce::String& title, juce::PopupMenu& subMenu,
                                                 const juce::String& category)
     {
+        const auto mods = moduleDescs->getModsInFamily(category);
+        if (!mods.empty())
+            subMenu.addSectionHeader("Mods");
+        for (const auto* desc : mods)
+            subMenu.addItem(addModuleMenuBase + desc->index, desc->name + " (" + formatDspCost(desc->cycles) + ")");
         if (subMenu.getNumItems() > 0)
             addMenu.addSubMenu(title, subMenu);
-        juce::PopupMenu mods;
-        for (const auto* desc : moduleDescs->getModulesInCategory(ModuleDescriptions::modsCategoryFor(category)))
-            mods.addItem(addModuleMenuBase + desc->index, desc->fullname + " (" + formatDspCost(desc->cycles) + ")");
-        if (mods.getNumItems() > 0)
-            addMenu.addSubMenu(title + " (mods)", mods);
     };
 
     {
@@ -1966,8 +1966,6 @@ juce::PopupMenu PatchCanvas::buildAddModuleMenu() const
         addModuleItem(sub, "EventSeq", "Event Sequencer");
         addModuleItem(sub, "NoteSeqB", "Note Sequencer B");
         addModuleItem(sub, "CtrlSeq", "Control Sequencer");
-        // the loader spells the family "Sequencer" (modules.xml has "Seqencer"), and so
-        // does the G1-Mods category, "Sequencer (mods)"
         addSubMenuIfNotEmpty("SEQUENCER", sub, "Sequencer");
     }
 
@@ -2958,7 +2956,10 @@ bool PatchCanvas::keyPressed(const juce::KeyPress& key)
             // can try each — e.g. "12/18/24dB Classic Low Pass Filter|FilterF"
             juce::String helpQuery = target->getDescriptor()->fullname
                                    + "|" + target->getDescriptor()->name;
-            auto* popup = ModuleHelpPopup::show(helpQuery, this, dialogParent);
+            // A module of the G1-Mods layer has its own help; its name may be one of Clavia's too
+            auto* popup = target->getDescriptor()->layer
+                ? ModuleHelpPopup::showMods(target->getDescriptor()->index, this, dialogParent)
+                : ModuleHelpPopup::show(helpQuery, this, dialogParent);
             if (dialogParent != nullptr)
             {
                 helpPopup.deleteAndZero();

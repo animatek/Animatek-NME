@@ -1,4 +1,5 @@
 #include "EditorOptionsDialog.h"
+#include "../patch/NordLibrary.h"
 #include "ThemeRegistry.h"
 
 // ─── Color palette ───────────────────────────────────────────────────────────
@@ -161,6 +162,11 @@ juce::File EditorOptions::getPatchesFolder() const
     return presetLibraryRoot == juce::File() ? juce::File() : presetLibraryRoot.getChildFile ("Patches");
 }
 
+juce::File EditorOptions::getUserPatchesFolder() const
+{
+    return presetLibraryRoot == juce::File() ? juce::File() : NordLibrary::userPatches (presetLibraryRoot);
+}
+
 juce::File EditorOptions::getSnippetsFolder() const
 {
     return presetLibraryRoot == juce::File() ? juce::File() : presetLibraryRoot.getChildFile ("Snippets");
@@ -189,13 +195,7 @@ bool EditorOptions::ensureLibraryFolders() const
     if (presetLibraryRoot == juce::File())
         return false;
 
-    auto rootOk = presetLibraryRoot.createDirectory().wasOk();
-    auto patchesOk = getPatchesFolder().createDirectory().wasOk();
-    auto snippetsOk = getSnippetsFolder().createDirectory().wasOk();
-    auto banksOk = getBanksFolder().createDirectory().wasOk();
-    auto presetsOk = getPresetsFolder().createDirectory().wasOk();
-    auto setsOk = getSetsFolder().createDirectory().wasOk();
-    return rootOk && patchesOk && snippetsOk && banksOk && presetsOk && setsOk;
+    return NordLibrary::createFolders (presetLibraryRoot);
 }
 
 // ─── EditorOptionsDialog ─────────────────────────────────────────────────────
@@ -719,7 +719,7 @@ void EditorOptionsDialog::close()
 void EditorOptionsDialog::browseLibraryRoot()
 {
     auto start = options.presetLibraryRoot == juce::File()
-        ? juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+        ? NordLibrary::defaultRoot().getParentDirectory()
         : options.presetLibraryRoot;
 
     folderChooser = std::make_shared<juce::FileChooser> ("Choose Preset Library Folder", start);
@@ -735,6 +735,7 @@ void EditorOptionsDialog::browseLibraryRoot()
             auto folder = fc.getResult();
             if (folder == juce::File())
                 return;
+            folder = NordLibrary::rootFor (folder);
 
             safeThis->options.presetLibraryRoot = folder;
             safeThis->libraryPath.setText (folder.getFullPathName(), juce::dontSendNotification);

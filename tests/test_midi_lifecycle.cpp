@@ -212,6 +212,27 @@ TEST_CASE("Nothing from the queue goes out between an upload's packets (G1-Emu #
     CHECK(frames.size() > 1);  // and once the upload is over, they go out
 }
 
+TEST_CASE("The synth's settings wait for an upload to end (G1-Emu #81)")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    frames.clear();
+    connection.uploadPatch(2, Patch{});
+    REQUIRE(connection.isUploadingPatch());
+    REQUIRE(frames.size() == 1);
+
+    // An emulator gets its own name a few seconds after it connects, which may be mid-upload.
+    connection.sendSynthSettings(SynthSettings{});
+    CHECK(frames.size() == 1);
+    receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+    CHECK(frames.size() == 1);
+
+    dispatchFor(300);
+    REQUIRE_FALSE(connection.isUploadingPatch());
+    CHECK(frames.size() > 1);
+}
+
 TEST_CASE("Disconnect reports an unfinished bank upload as failed once")
 {
     Frames frames;
@@ -480,4 +501,137 @@ TEST_CASE("An edit sent while acked edits wait goes out after them, in order")
     connection.sendParameter(0, 1, 2, 0, 50);
     REQUIRE(frames.size() == 6);
     CHECK(params(5) == std::vector<uint8_t>{1, 0x40, 1, 2, 0, 50});
+}
+
+// LOCAL: a patch open in the editor only. Undo, the inspector and the assignments used to reach
+// the synth's slot all the same, which holds another patch (2026-12-25).
+TEST_CASE("Nothing edited in a LOCAL slot reaches the synth, and the other slots still do")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    connection.setSlotDetached(1, true);
+    frames.clear();
+
+    const auto edit = [&connection](int slot) {
+        connection.sendParameter(slot, 1, 2, 0, 40);
+        connection.sendParameterFromUser(slot, 1, 2, 0, 41);
+        connection.queueParameter(slot, 1, 2, 1, 7);
+        connection.sendEdit(SysEx::encode(0x17, slot, {0x01, 0x25, 0x01, 0x02, 0x00}));
+        connection.sendPatchTitle(slot, "Other");
+        connection.sendModuleTitle(slot, 1, 2, "Osc");
+        dispatchFor(120);
+    };
+    edit(1);
+    CHECK(frames.empty());
+
+    edit(2);
+    CHECK(frames.size() >= 6);
+    for (const auto& f : frames)
+        CHECK((f[2] & 0x03) == 2);
+    receive(connection.getProtocol(), NmCmd::ACK, {0, 0x7f, 0});
+
+    // A change waiting its turn when the slot turns LOCAL does not go out either.
+    connection.setSlotDetached(1, false);
+    frames.clear();
+    connection.queueParameter(1, 1, 2, 1, 9);
+    connection.setSlotDetached(1, true);
+    dispatchFor(120);
+    CHECK(frames.empty());
+
+    connection.setSlotDetached(1, false);
+    connection.sendParameter(1, 1, 2, 0, 42);
+    CHECK(frames.size() == 1);
+}
+
+// The G1 answers each assignment, and of 18 sent together it kept ten and dropped the Store right
+// behind them: one Store in three was lost with a patch full of knobs (2026-12-26).
+TEST_CASE("After an upload its knob assignments go out one by one, and a Store waits for them")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    receive(connection.getProtocol(), NmCmd::ACK, {3, 0x7f, 3});   // the focused slot, A, has pid 3
+    Patch patch;
+    for (int k = 0; k < 3; ++k)
+        patch.knobAssignments[static_cast<size_t>(k)] = { true, 1, k + 1, 0 };
+    const auto store = SysEx::encode(0x17, 2, {0x41, 0x0b, 2, 8, 60});
+    connection.setUploadCompleteCallback([&] { connection.sendAckedSysEx(store); });
+    connection.uploadPatch(2, patch);
+    receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+    frames.clear();
+    dispatchFor(200);
+    REQUIRE_FALSE(connection.isUploadingPatch());
+
+    for (int k = 0; k < 3; ++k)
+    {
+        REQUIRE(frames.size() == static_cast<size_t>(k + 1));
+        CHECK(frames.back()[4] == 5);
+        CHECK(frames.back()[5] == 0x25);
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+    }
+    REQUIRE(frames.size() == 4);
+    CHECK(frames.back() == store);
+    CHECK(connection.getPatchId(2) == 5);
+    CHECK(connection.getPatchId(0) == 3);   // not slot C's
+
+    // What ends the Store is the entry it wrote, not an ACK: then the next edit goes out.
+    const auto next = SysEx::encode(0x17, 2, {5, 0x25, 1, 0, 0x20});
+    connection.sendAckedSysEx(next);
+    CHECK(frames.size() == 4);
+    std::vector<uint8_t> entry {1, 0x13, 0x4e, 0x05, 0x16, 0x00, 0x03, 8, 60, 'A', 'l', 'f', 'a', 0, 5};
+    receive(connection.getProtocol(), NmCmd::ACK, entry);
+    REQUIRE(frames.size() == 5);
+    CHECK(frames.back() == next);
+}
+
+// How many times the patch of `slot` was asked for (RequestPatch, not its sections).
+static int patchAsksFor(const Frames& frames, int slot)
+{
+    int asks = 0;
+    for (const auto& frame : frames)
+    {
+        const auto decoded = SysEx::decode(frame.data(), frame.size());
+        if (decoded.cc == NmCmd::PatchHandling && decoded.slot == slot && decoded.payload.size() >= 2
+            && decoded.payload[0] == 0x41 && decoded.payload[1] == 0x35)
+            ++asks;
+    }
+    return asks;
+}
+
+TEST_CASE("The slot on screen is read after connecting, though the synth never announces it")
+{
+    Frames frames;
+    ConnectionManager connection;
+    connection.setPatchDataCallback([](const auto&, int) {});
+    connectRecorder(connection, frames);
+    auto& protocol = connection.getProtocol();
+
+    SUBCASE("the synth's settings put it first in the queue")
+    {
+        // A G1's settings reply (test_synth_settings_clock.cpp), slot A in focus.
+        receive(protocol, 0x1f, { 0x01, 0x01, 0x40, 0x1f, 0x77, 0x44, 0x0c, 0x01, 0x40, 0x26, 0x5b, 0x6c, 0x47,
+                                  0x2b, 0x31, 0x42, 0x72, 0x00, 0x00, 0x03, 0x30, 0x08, 0x6c, 0x04, 0x1b, 0x01,
+                                  0x46, 0x60, 0x70, 0x40, 0x24, 0x00, 0x05, 0x00, 0x40, 0x00, 0x00, 0x00 });
+        REQUIRE(connection.getCurrentSlot() == 0);
+        CHECK(patchAsksFor(frames, 0) == 1);
+        // And the 3-second fallback does not ask again.
+        dispatchFor(200);
+        CHECK(patchAsksFor(frames, 0) == 1);
+    }
+    SUBCASE("another slot is on the wire when the fallback comes round")
+    {
+        dispatchFor(2600);
+        connection.requestPatch(1);
+        receive(protocol, NmCmd::ACK, { 0x0b, 0x36, 0x0b });
+        dispatchFor(700);
+        CHECK(patchAsksFor(frames, 1) == 1);
+        CHECK(patchAsksFor(frames, 0) == 0);
+
+        for (int i = 0; i < GetPatchMessage::NumSections; ++i)
+            receive(protocol, 0x1f, { 0x0b, 0x7f, 0x7f });
+        REQUIRE_FALSE(connection.isFetchingPatch());
+        dispatchFor(500);
+        CHECK(patchAsksFor(frames, 0) == 1);
+    }
 }

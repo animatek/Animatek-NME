@@ -1,6 +1,6 @@
 # Animatek NME Status
 
-Current version: **0.25.0** (2026-10-29; the tag and the binaries follow the Patreon post)
+Current version: **0.30.0** (2026-12-29; the tag and the binaries follow the Patreon post)
 
 The project was renamed from **Nomad2026** to **Animatek NME — Nord Modular Editor G1** in 0.6.0.
 
