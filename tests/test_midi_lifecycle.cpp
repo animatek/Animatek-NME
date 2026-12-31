@@ -233,6 +233,79 @@ TEST_CASE("The synth's settings wait for an upload to end (G1-Emu #81)")
     CHECK(frames.size() > 1);
 }
 
+TEST_CASE("An upload over one that got no answer closes it first (G1-Emu #81)")
+{
+    Frames frames;
+    std::vector<int> failed;
+    ConnectionManager connection;
+    connectRecorder(connection, frames);
+    connection.setUploadFailedCallback([&failed](int slot, const juce::String&) { failed.push_back(slot); });
+    // Long enough for several packets, so the first one does not end the transfer.
+    Patch longPatch;
+    for (int cc = 0; cc < 100; ++cc)
+        longPatch.ctrlAssignments.push_back({ cc, 1, 1, 0 });
+    const auto isFirstPacket = [](const std::vector<uint8_t>& f) { return f[2] >> 2 == 0x1d; };
+    frames.clear();
+    connection.uploadPatch(2, longPatch);
+    REQUIRE(frames.size() == 1);
+    REQUIRE(isFirstPacket(frames[0]));
+
+    SUBCASE("its ACK was lost: the new one goes after the close's ACK and a wait")
+    {
+        connection.uploadPatch(2, longPatch);
+        REQUIRE(frames.size() == 2);
+        CHECK(frames[1] == UploadPacketizer::closeTransferFrame(2));
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+        CHECK(frames.size() == 2);   // it may be the packet's own, late: not taken for the new upload's
+        dispatchFor(1200);
+        REQUIRE(frames.size() == 3);
+        CHECK(isFirstPacket(frames[2]));
+        CHECK(failed.empty());
+    }
+    SUBCASE("its ACK was only late: the new one goes as soon as both are in")
+    {
+        connection.uploadPatch(2, longPatch);
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x36, 1});
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+        REQUIRE(frames.size() == 3);
+        CHECK(isFirstPacket(frames[2]));
+    }
+    SUBCASE("between two packets: nothing of the old one goes out into the new")
+    {
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x36, 1});
+        connection.uploadPatch(2, longPatch);
+        REQUIRE(frames.size() == 2);
+        CHECK(frames[1] == UploadPacketizer::closeTransferFrame(2));
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+        REQUIRE(frames.size() == 3);
+        CHECK(isFirstPacket(frames[2]));
+        dispatchFor(200);            // the old upload's timer, 40 ms after its ACK
+        CHECK(frames.size() == 3);
+    }
+    SUBCASE("an error about the old one does not reject the new one")
+    {
+        connection.uploadPatch(2, longPatch);
+        receive(connection.getProtocol(), NmCmd::NMInfo, {1, 0x7e, 6});
+        receive(connection.getProtocol(), NmCmd::ACK, {5, 0x7f, 5});
+        CHECK(connection.isUploadingPatch());
+        REQUIRE(frames.size() == 3);
+        CHECK(isFirstPacket(frames[2]));
+    }
+    SUBCASE("a third one closes nothing more")
+    {
+        connection.uploadPatch(2, longPatch);
+        connection.uploadPatch(2, longPatch);
+        CHECK(frames.size() == 2);
+    }
+    SUBCASE("to another slot: the first is reported as failed")
+    {
+        connection.uploadPatch(1, longPatch);
+        dispatchFor(50);
+        CHECK(failed == std::vector<int>{2});
+        CHECK(connection.isUploadingPatch());
+    }
+}
+
 TEST_CASE("Disconnect reports an unfinished bank upload as failed once")
 {
     Frames frames;

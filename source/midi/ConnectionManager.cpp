@@ -325,6 +325,7 @@ void ConnectionManager::forgetSynthState(const char* _why)
 
     ++uploadAckGeneration;
     waitingForUploadAck = false;
+    staleUploadAnswers = 0;
     uploadWaitsForEditAck = false;
     uploadPackets.clear();
     uploadPacketIndex = 0;
@@ -879,6 +880,7 @@ void ConnectionManager::sendNextUploadPacket()
         std::cout << " " << std::hex << std::setw(2) << std::setfill('0') << (int)msg[k];
     std::cout << std::dec << std::endl;
 
+    uploadPacketUnacked = true;
     sendRawSysEx(msg);
     // waitingForUploadAck stays true — onAckReceived will call sendNextUploadPacket
     auto aliveFlag = alive;
@@ -995,6 +997,57 @@ void ConnectionManager::uploadPatchToBank(int section, int position, const Patch
     startUpload(0, patch, juce::jlimit(0, 8, section), juce::jlimit(0, 98, position));
 }
 
+void ConnectionManager::replaceUploadInFlight(int newSlot, bool newToBank)
+{
+    // Not in flight, never begun (held for an edit's ACK), or already replaced and being waited for.
+    if (!waitingForUploadAck || uploadWaitsForEditAck || uploadPackets.empty())
+        return;
+
+    if (staleUploadAnswers == 0)
+    {
+        // Once its last packet is out the transfer is over, and there is nothing to close.
+        const int total = static_cast<int>(uploadPackets.size());
+        const int sent = uploadPacketIndex + (uploadPacketUnacked ? 1 : 0);
+        staleUploadAnswers = uploadPacketUnacked ? 1 : 0;
+        if (sent < total)
+        {
+            closeUploadTransfer("replaced by another upload");
+            ++staleUploadAnswers;
+        }
+        if (staleUploadAnswers > 0)
+        {
+            // The answer that never came is often why there is a second upload: do not wait for ever.
+            auto aliveFlag = alive;
+            juce::Timer::callAfterDelay(staleUploadTimeoutMs, [this, aliveFlag, generation = ++staleUploadGeneration]() {
+                if (!*aliveFlag || staleUploadAnswers == 0 || generation != staleUploadGeneration)
+                    return;
+                staleUploadAnswers = 1;
+                takeStaleUploadAnswer();
+            });
+        }
+    }
+
+    // Its patch never got there. The same slot needs no word: the new upload fills it.
+    if (!uploadToBank && (newToBank || newSlot != uploadSlot))
+        notifyUploadFailed("Replaced by another upload");
+    if (uploadToBank && !newToBank && bankUploadResultCallback)
+    {
+        auto cb = std::move(bankUploadResultCallback);
+        bankUploadResultCallback = nullptr;
+        auto aliveFlag = alive;
+        juce::MessageManager::callAsync([cb, aliveFlag]() { if (*aliveFlag) cb(false); });
+    }
+}
+
+void ConnectionManager::takeStaleUploadAnswer()
+{
+    if (staleUploadAnswers == 0 || --staleUploadAnswers > 0)
+        return;
+    std::cout << "[UPLOAD] The replaced upload is over, starting the new one" << std::endl;
+    if (waitingForUploadAck && !uploadWaitsForEditAck)
+        sendNextUploadPacket();
+}
+
 void ConnectionManager::startUpload(int slot, const Patch& patch, int bankSection, int bankPosition)
 {
     if (!isConnected())
@@ -1015,6 +1068,8 @@ void ConnectionManager::startUpload(int slot, const Patch& patch, int bankSectio
             uploadCompleteCallback = nullptr;
         return;
     }
+
+    replaceUploadInFlight(slot, toBank);
 
     if (!toBank)
     {
@@ -1098,6 +1153,8 @@ void ConnectionManager::startUpload(int slot, const Patch& patch, int bankSectio
         std::cout << "[UPLOAD] Waiting for the ACK of the edit in flight" << std::endl;
         return;
     }
+    if (staleUploadAnswers > 0)
+        return;   // takeStaleUploadAnswer sends it
     sendNextUploadPacket();
 }
 
@@ -1608,6 +1665,13 @@ void ConnectionManager::onAckReceived(const AckMessage& msg)
     if (takeFlashDumpEmpty(msg))
         return;
 
+    if (staleUploadAnswers > 0)
+    {
+        if (msg.type == 0x36 || msg.type == 0x7f)
+            takeStaleUploadAnswer();
+        return;
+    }
+
     if (uploadWaitsForEditAck)
     {
         // The ACK of the edit that was in flight when the upload began: not the
@@ -1659,13 +1723,15 @@ void ConnectionManager::onAckReceived(const AckMessage& msg)
                 currentPatchId = msg.pid1;
         }
         ++uploadAckGeneration;  // invalidate timeout for the packet just ACKed
+        uploadPacketUnacked = false;
         uploadPacketIndex++;
         std::cout << "[UPLOAD] ACK for packet " << (uploadPacketIndex - 1)
                   << ", patchId=" << msg.pid1 << std::endl;
         auto aliveFlag = alive;
-        juce::Timer::callAfterDelay(uploadInterSectionDelayMs, [this, aliveFlag]() {
+        juce::Timer::callAfterDelay(uploadInterSectionDelayMs, [this, aliveFlag, generation = uploadAckGeneration]() {
             if (!*aliveFlag) return;
-            if (waitingForUploadAck)
+            // Another upload may have begun meanwhile: its packets are not this ACK's to send.
+            if (waitingForUploadAck && generation == uploadAckGeneration)
                 sendNextUploadPacket();  // sends next or completes if all done
         });
         return;
@@ -2443,7 +2509,9 @@ void ConnectionManager::onNMInfoReceived(const NMInfoMessage& msg)
                   << " (" << synthErrorName(errorCode) << ")"
                   << " (pid=" << msg.pid << ")" << std::endl;
 
-        if (waitingForUploadAck)
+        if (staleUploadAnswers > 0)
+            takeStaleUploadAnswer();   // about the upload that was replaced, not the one waiting
+        else if (waitingForUploadAck)
         {
             ++uploadAckGeneration;
             waitingForUploadAck = false;

@@ -486,6 +486,14 @@ private:
     // An upload that just stops leaves the synth parked in bulk-receive state,
     // deaf to all MIDI until something closes the transfer (issue #40).
     void closeUploadTransfer(const char* reason);
+    // An upload started over one still in flight: the old transfer is closed, and the new one waits
+    // for the answers the old one is still owed, or it would take them for its own (G1-Emu #81).
+    void replaceUploadInFlight(int newSlot, bool newToBank);
+    void takeStaleUploadAnswer();
+    bool uploadPacketUnacked = false;      // The packet at uploadPacketIndex is out, with no ACK yet
+    int staleUploadAnswers = 0;            // Answers owed to a replaced upload; the new one is held until 0
+    int staleUploadGeneration = 0;
+    static constexpr int staleUploadTimeoutMs = 1000;
     int uploadSlot = 0;
     bool uploadToBank = false;             // The upload names a bank position, not uploadSlot
     int uploadPacketIndex = 0;

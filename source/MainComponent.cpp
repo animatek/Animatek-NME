@@ -411,7 +411,9 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
     const int slot = SynthSlot::global(s, localSlot);
     if (localSlot < 0 || localSlot >= kSlotsPerSynth)
       return;
-    synthHub.synth(s).setUploadCompleteCallback(nullptr);
+    // Failed because another upload took its place: the callback is that one's by now.
+    if (!synthHub.synth(s).isUploadingPatch())
+      synthHub.synth(s).setUploadCompleteCallback(nullptr);
     slotSynchronizers[slot].reset();
     setSlotLocal(slot, true);
     const juce::String slotName = SynthSlot::label(slot);

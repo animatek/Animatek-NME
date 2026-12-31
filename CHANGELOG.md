@@ -12,3 +12,4 @@ Lo que cambia para quien lo usa, lo más reciente arriba. Lo de 2026, con todo e
 - Tender un cable donde ya había otro igual ya no deja un paso de deshacer que borraba el que estaba.
 - Se abren bien los patches escritos dos veces en el mismo archivo y los que llevan algo delante, como los sacados de un correo o de un Mac.
 - En Linux, NME ocupa 12 MB en vez de 20.
+- Cargar otro parche mientras el anterior aún se está subiendo, o se ha quedado sin respuesta, ya no falla con «Unfinished bubble error» (código 6): NME cierra antes la subida pendiente (G1-Emu #81).
