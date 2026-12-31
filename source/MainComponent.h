@@ -568,6 +568,9 @@ private:
     void notifySynthOfSlot(int slot);
     void refreshForActiveSynth();
     bool isSynthShown(int synth) const;
+    // What an AG1TEK is called: its OS says "Micro", the factory name, for every one of them. A
+    // name given by hand stays; two at once are "AG1TEK" and "AG1TEK 2".
+    void nameAg1tek(int synth);
     int  slotsOfSynth(int synth) const;   // the Micro Modular's one, or the rack's four
     bool slotExists(int slot) const;      // false for the slots a Micro does not have
     void updateSlotBarRows();
@@ -634,6 +637,24 @@ private:
     void markExtrasDirty(int slot) { if (slot >= 0 && slot < numSlots) extrasDirty[slot] = true; }
     void flushExtras(int slot);
     void flushAllExtras();
+    // The modules marked as left out of mutation, gathered from the patch into its variations.
+    void collectMutationExclusions(int slot);
+
+    // The variations shared with AG1TEK over the direct link (midi/VariationsLink.h): whoever
+    // changes them tells the other, and on a crossing this editor's stay.
+    struct SharedVariations
+    {
+        int generation = -1;          // of the patch they were last told for (slotPatchGeneration)
+        juce::String told;            // what both ends have
+        int sequence = 0;
+        juce::uint32 askedAt = 0;     // 0: no answer awaited
+    };
+    SharedVariations sharedVariations[kMaxSynths];
+    std::unique_ptr<juce::Timer> sharedVariationsTimer;
+    /** A patch fetched from AG1TEK: its variations are asked for before telling it ours. */
+    void askHostVariations(int slot);
+    void shareVariations();
+    void takeHostVariations(int synth, const VariationsLink::Message& message);
     /** A cheap summary of everything the library would store for this slot. The
         flush timer watches it, which is what catches the edits that never pass
         through a callback: an undo, a redo, or anything the MCP bridge did. */

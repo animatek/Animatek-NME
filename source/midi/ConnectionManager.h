@@ -62,19 +62,24 @@ public:
     bool hasModsOs() const { return modsOs; }
     bool takesModule(const ModuleDescriptor& d) const;
     juce::StringArray modulesRefused(const Patch& patch) const;   // each once; empty: it takes them all
+    std::function<void(const VariationsLink::Message&)> variationsCallback;   // outlives each connection's device
     using RefusedCallback = std::function<void(int slot, const juce::StringArray& modules)>;
     void setRefusedCallback(RefusedCallback cb) { refusedCallback = std::move(cb); }
-    // A Micro Modular answered: one slot, one DSP, and its own panel (Nord Micro Modular).
-    // How many slots the synth on this connection has: the Micro's one, or the rack's four.
-    int slotCount() const { return status.synthModel == SynthModel::Micro ? 1 : 4; }
-    bool isMicroModular() const { return status.state == State::Connected && status.synthModel == SynthModel::Micro; }
+    // How many slots the synth on this connection has: the Micro's one (AG1TEK's too), or the rack's four.
+    int slotCount() const { return IAmMessage::hasOneSlot(status.synthModel) ? 1 : 4; }
+    // The model connected, Unknown with none: each has its own knob panel.
+    SynthModel connectedModel() const { return status.state == State::Connected ? status.synthModel : SynthModel::Unknown; }
     // The banks the synth has: a Micro Modular has one (99 places; its OS refuses a Store into
     // banks 2-9), the rack nine.
-    int bankCount() const { return isMicroModular() ? 1 : 9; }
+    int bankCount() const { return IAmMessage::hasOneSlot(connectedModel()) ? 1 : 9; }
     // Ports (or a direct link) still open, whatever the state says: a synth that did not answer in
     // time is "Disconnected" but still listened to, and comes back by itself when it speaks.
     bool hasOpenPorts() const { return midiDevice != nullptr && midiDevice->isConnected(); }
     bool isDirectLink() const { return midiDevice != nullptr && midiDevice->isDirectLink(); }
+    // AG1TEK at the other end of a direct link: it takes the variations too (VariationsLink.h).
+    bool isVariationsHost() const { return midiDevice != nullptr && midiDevice->isVariationsHost(); }
+    void sendVariations(const VariationsLink::Message& m) { if (midiDevice != nullptr) midiDevice->sendVariations(m); }
+    void setVariationsCallback(std::function<void(const VariationsLink::Message&)> cb) { variationsCallback = std::move(cb); }
     const Status& getStatus() const { return status; }
     // The MIDI input port the editor is on, empty when not connected.
     juce::String getConnectedPortName() const { return midiDevice ? midiDevice->getInputDeviceName() : juce::String(); }

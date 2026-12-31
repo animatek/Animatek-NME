@@ -27,6 +27,7 @@ target_sources(nme_tests PRIVATE
     test_module_naming.cpp
     test_param_polarity.cpp
     test_var_morph_ab.cpp
+    test_variations_link.cpp
     test_bridge_script.cpp
     test_dangling_assignments.cpp
     test_midi_lifecycle.cpp

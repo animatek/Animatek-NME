@@ -1,6 +1,7 @@
 #include "KnobFloaterWindow.h"
 #include "AppTheme.h"
 #include "AppLookAndFeel.h"
+#include "KnobMenu.h"
 #include "../protocol/KnobAssignmentMessage.h"
 #include "../format/ValueFormatters.h"
 #include "SkeuoDraw.h"
@@ -374,6 +375,7 @@ void KnobFloaterPanel::cellRightClicked(int wireIndex)
     {
         if (!KnobAssignmentMessage::isValidKnob(k) || k == wireIndex) continue;
         if (patch->knobAssignments[static_cast<size_t>(k)].assigned) continue;
+        if (KnobMenu::panelKnobs < KnobMenu::kG1Knobs && k >= KnobMenu::panelKnobs && k != 20) continue;   // not on this synth
         reassignMenu.addItem(1 + k, KnobAssignmentMessage::getKnobName(k));
     }
 

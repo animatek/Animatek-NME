@@ -50,8 +50,15 @@ bool MidiDeviceManager::connectLink(int port)
     auto aliveFlag = alive;
     const bool ok = link.open(port,
         [this, aliveFlag](std::vector<uint8_t> m) {
-            if (*aliveFlag)
-                deliverSysEx(m.data(), static_cast<int>(m.size()));
+            if (!*aliveFlag)
+                return;
+            if (!VariationsLink::isMessage(m.data(), m.size()))
+                return deliverSysEx(m.data(), static_cast<int>(m.size()));
+            if (const auto vars = VariationsLink::decode(m))
+                juce::MessageManager::callAsync([this, aliveFlag, vars] {
+                    if (*aliveFlag && variationsCallback)
+                        variationsCallback(*vars);
+                });
         },
         [this, aliveFlag] {
             // The emulator closed (quit, or its instance was removed): like a MIDI port that left.

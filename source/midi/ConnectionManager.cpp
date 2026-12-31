@@ -206,6 +206,10 @@ bool ConnectionManager::connect(const juce::String& inputId, const juce::String&
         return false;
     }
 
+    midiDevice->setVariationsCallback([this](const VariationsLink::Message& m) {
+        if (variationsCallback)
+            variationsCallback(m);
+    });
     midiDevice->setPortsGoneCallback([this](const juce::String& ports) {
         std::cout << "[MIDI] Port gone: " << ports << " - disconnecting" << std::endl;
         disconnect("MIDI port gone: " + ports);
@@ -414,13 +418,14 @@ void ConnectionManager::onIAmReceived(const IAmMessage& msg)
         status.synthVersionHigh = msg.versionHigh;
         status.synthVersionLow = msg.versionLow;
         modsOs = isModsVersion(msg.versionHigh, msg.versionLow);
-        status.synthModel = msg.model();
+        status.synthModel = isVariationsHost() ? SynthModel::Ag1tek : msg.model();
         if (status.synthModel == SynthModel::Micro)
             std::cout << "[SYNTH] A Micro Modular answered (device byte 2): one slot, one DSP" << std::endl;
 
         setStatus(State::Connected,
-                  juce::String(status.synthModel == SynthModel::Micro ? "Connected: Nord Micro Modular v"
-                                                                      : "Connected: Nord Modular v") +
+                  juce::String(status.synthModel == SynthModel::Ag1tek ? "Connected: AG1TEK, G1 OS v"
+                               : status.synthModel == SynthModel::Micro ? "Connected: Nord Micro Modular v"
+                                                                        : "Connected: Nord Modular v") +
                   juce::String(msg.versionHigh) + "." +
                   juce::String(msg.versionLow) + (modsOs ? " - MODDED OS (G1-Mods)" : ""));
 

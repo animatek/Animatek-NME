@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "../midi/NmMessages.h"
 #include "../model/Patch.h"
 #include "../model/ModulePresets.h"
 
@@ -24,8 +25,9 @@ public:
     void setPatch(Patch* patch);
 
     // A Micro Modular has three knobs, not the G1's eighteen: its miniature of the front panel
-    // shows just those (issue #111). Assignments on the other knobs stay in the patch and in the list.
-    void setMicroModel(bool micro);
+    // shows just those (issue #111), and AG1TEK's its row of eight. Assignments on the other knobs
+    // stay in the patch and in the list.
+    void setSynthModel(SynthModel model);
 
     // Called when the user selects a module on the canvas
     void setModule(Module* module, int section);
@@ -120,7 +122,7 @@ private:
     static constexpr int moduleHeaderH = 32;   // the "MODULE" heading
     static constexpr int moduleInfoRowH = 28;  // each line of the Module block
     int moduleTopY = 0, moduleBottomY = 0, nameRowY = -1;
-    bool microModel = false;    // the synth being edited is a Micro Modular: three knobs
+    SynthModel synthModel = SynthModel::Unknown;    // of the synth being edited: whose knobs to draw
     bool moduleShown = false;   // the Module block is there only while a module is selected
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(InspectorPanel)

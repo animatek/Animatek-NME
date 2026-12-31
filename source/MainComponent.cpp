@@ -429,6 +429,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
     auto& st = synthState[static_cast<size_t>(s)];
     st.settings = settings;
     st.settingsKnown = true;
+    nameAg1tek(s);
     // A name this editor gave: kept when the synth says it back; when it does not, it was ignored
     // (sent under a patch id the synth no longer had, as a project opened), and is sent again, the
     // same name, a few times. It used to stay "Modular" (Javier, 2026-11-03).
@@ -448,14 +449,14 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
     // of its own. Never a real G1, nor a port set by hand.
     if (giveDuplicateEmulatorAName(s))
       return;   // the new name is shown already; the rest below would put the old one back
-    setSynthDisplayName(s, settings.name.empty() ? juce::String("Modular")
-                                                  : juce::String(settings.name));
+    setSynthDisplayName(s, st.settings.name.empty() ? juce::String("Modular")
+                                                     : juce::String(st.settings.name));
     if (s != synthHub.activeSynth())
       return;
-    if (!settings.name.empty())
-      mainLayout->getHeaderBar().setSynthName(juce::String(settings.name));
+    if (!st.settings.name.empty())
+      mainLayout->getHeaderBar().setSynthName(juce::String(st.settings.name));
     if (synthSettingsDialog != nullptr)
-      synthSettingsDialog->setSettings(settings);
+      synthSettingsDialog->setSettings(st.settings);
     if (pendingSynthSettingsDialogOpen)
     {
       pendingSynthSettingsDialogOpen = false;
@@ -689,6 +690,7 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
             // And give it back its comments, notes, variations and Mutator
             // exclusions, which could not travel over the wire.
             safeThis->attachExtrasFromLibrary(targetSlot);
+            safeThis->askHostVariations(targetSlot);
 
             // The sweep on the way in threw away assignments naming a module
             // this patch does not have. The synth is the one holding the patch,
@@ -1158,6 +1160,17 @@ MainComponent::MainComponent(juce::ApplicationProperties &props)
   extrasFlushTimer = std::make_unique<ExtrasTimer>(*this);
   extrasFlushTimer->startTimer(3000);
 
+  struct SharedVariationsTimer : public juce::Timer {
+    MainComponent& mc;
+    explicit SharedVariationsTimer(MainComponent& m) : mc(m) {}
+    void timerCallback() override { mc.shareVariations(); }
+  };
+  forEachSynth([this](int s, ConnectionManager& cm) {
+    cm.setVariationsCallback([this, s](const VariationsLink::Message& m) { takeHostVariations(s, m); });
+  });
+  sharedVariationsTimer = std::make_unique<SharedVariationsTimer>(*this);
+  sharedVariationsTimer->startTimer(250);
+
   if (juce::SystemStats::getEnvironmentVariable("NME_SNAPSHOT_DIR", {}).isEmpty()) {
     startedAt = juce::Time::getMillisecondCounter();
     NordLibrary::leaveEditorPath();
@@ -1319,6 +1332,8 @@ MainComponent::~MainComponent() {
   // Last chance to write out comments and variations: the timer that normally
   // does it is about to stop, and the patches are about to be destroyed.
   handedPatchTimer.reset();
+  sharedVariationsTimer.reset();
+  forEachSynth([](int, ConnectionManager& cm) { cm.setVariationsCallback(nullptr); });
   if (extrasFlushTimer)
     extrasFlushTimer->stopTimer();
   flushAllExtras();
@@ -2297,10 +2312,29 @@ void MainComponent::renameSynth(int synth) {
   }), true);
 }
 
+void MainComponent::nameAg1tek(int synth) {
+  auto& name = synthState[static_cast<size_t>(synth)].settings.name;
+  const auto current = juce::String(name).trim();
+  if (synthHub.synth(synth).connectedModel() != SynthModel::Ag1tek
+      || (current.isNotEmpty() && !current.equalsIgnoreCase("Micro") && !current.startsWith("AG1TEK")))
+    return;
+  const auto taken = [&](const juce::String& candidate) {
+    for (int other = 0; other < kMaxSynths; ++other)
+      if (const auto& st = synthState[static_cast<size_t>(other)];
+          other != synth && st.settingsKnown && candidate == juce::String(st.settings.name))
+        return true;
+    return false;
+  };
+  juce::String mine = "AG1TEK";
+  for (int n = 2; taken(mine); ++n)
+    mine = "AG1TEK " + juce::String(n);
+  name = mine.toStdString();
+}
+
 bool MainComponent::giveDuplicateEmulatorAName(int synth) {
   auto& state = synthState[static_cast<size_t>(synth)];
   auto& cm = synthHub.synth(synth);
-  if (!cm.isConnected() || !DirectLink::isDeviceId(state.lastInputId))
+  if (!cm.isConnected() || !DirectLink::isDeviceId(state.lastInputId) || cm.connectedModel() == SynthModel::Ag1tek)
     return false;
   auto* st = appProperties.getUserSettings();
   if (st == nullptr || !st->getBoolValue(portKey("midiAutoPort", synth), false))
@@ -3378,8 +3412,9 @@ void MainComponent::updateStoreLocationDisplay() {
   headerBar.setStoreUncertain(!slotBankCandidates[activeSlot].empty());
   // Same moments (connecting, changing slot or synth): the inspector's miniature of the knob
   // panel follows the model of the synth being edited (issue #111).
-  KnobMenu::panelKnobs = synthHub.active().isMicroModular() ? KnobMenu::kMicroKnobs : KnobMenu::kG1Knobs;
-  mainLayout->getInspector().setMicroModel(synthHub.active().isMicroModular());
+  const auto model = synthHub.active().connectedModel();
+  KnobMenu::panelKnobs = IAmMessage::knobsOf(model);
+  mainLayout->getInspector().setSynthModel(model);
 }
 
 bool MainComponent::storeSlotPatchToBank(int slot, int bankSection, int position,
@@ -5844,7 +5879,7 @@ void MainComponent::onConnectionStatusChanged(
   else if (state.settingsKnown && !state.settings.name.empty())
     setSynthDisplayName(synth, juce::String(state.settings.name));
   else
-    setSynthDisplayName(synth, "Modular");
+    setSynthDisplayName(synth, synthHub.synth(synth).connectedModel() == SynthModel::Ag1tek ? "AG1TEK" : "Modular");
 
   if (!isActive)
     return;   // what follows is the editor's own display: it shows the synth being edited
@@ -5862,7 +5897,7 @@ void MainComponent::onConnectionStatusChanged(
     // seen to above, for every synth.
 
     // Show synth name in header bar (will be replaced by real name from SynthSettings later)
-    mainLayout->getHeaderBar().setSynthName("Nord Modular");
+    mainLayout->getHeaderBar().setSynthName(synthHub.synth(synth).connectedModel() == SynthModel::Ag1tek ? "AG1TEK" : "Nord Modular");
     mainLayout->getPatchBrowser().setLoadingState(true);
   } else {
     // Disable the synchronizers of this synth's slots (done above); the keyboard
@@ -6749,14 +6784,7 @@ void MainComponent::flushExtras(int slot) {
 
   auto& patch = *slotPatches[slot];
 
-  // Mutation exclusions live on the modules while a patch is open; collect
-  // them back before writing, the way saving the .var sidecar does.
-  variations[slot].mutationExcluded.clear();
-  for (int section = 0; section <= 1; ++section)
-    for (const auto& modulePtr : patch.getContainer(section).getModules())
-      if (modulePtr != nullptr && modulePtr->isExcludedFromMutation())
-        variations[slot].mutationExcluded.emplace_back(section,
-                                                       modulePtr->getContainerIndex());
+  collectMutationExclusions(slot);
 
   auto& entry = patchExtras.obtain(slotExtrasId[slot]);
   entry.name = patch.getName();
@@ -6767,6 +6795,80 @@ void MainComponent::flushExtras(int slot) {
   entry.variations = variations[slot];
 
   patchExtras.write(entry);
+}
+
+// Mutation exclusions live on the modules while a patch is open; collected back
+// before writing or sending, the way saving the .var sidecar does.
+void MainComponent::collectMutationExclusions(int slot) {
+  variations[slot].mutationExcluded.clear();
+  for (int section = 0; section <= 1; ++section)
+    for (const auto& modulePtr : slotPatches[slot]->getContainer(section).getModules())
+      if (modulePtr != nullptr && modulePtr->isExcludedFromMutation())
+        variations[slot].mutationExcluded.emplace_back(section, modulePtr->getContainerIndex());
+}
+
+// ─── The variations, shared with AG1TEK ──────────────────────────────────────
+
+void MainComponent::askHostVariations(int slot) {
+  const int synth = SynthSlot::synthOf(slot);
+  auto& cm = synthHub.synth(synth);
+  if (SynthSlot::localOf(slot) != 0 || !cm.isVariationsHost()) return;
+  auto& shared = sharedVariations[synth];
+  shared.generation = slotPatchGeneration[slot];
+  shared.told = {};
+  shared.askedAt = juce::jmax<juce::uint32>(1, juce::Time::getMillisecondCounter());
+  cm.sendVariations({ VariationsLink::Ask, shared.sequence, {} });
+}
+
+void MainComponent::shareVariations() {
+  forEachSynth([this](int synth, ConnectionManager& cm) {
+    auto& shared = sharedVariations[synth];
+    const int slot = SynthSlot::global(synth, 0);
+    if (!cm.isConnected() || !cm.isVariationsHost()) {
+      shared = {};
+      return;
+    }
+    if (!slotPatches[slot] || slotIsLocal[slot]) return;
+    const bool another = shared.generation != slotPatchGeneration[slot];   // opened here: its variations are ours to tell
+    if (!another && shared.askedAt != 0 && juce::Time::getMillisecondCounter() - shared.askedAt < 5000) return;
+    collectMutationExclusions(slot);
+    const auto text = varToText(variations[slot]);
+    if (!another && text == shared.told) return;
+    shared.generation = slotPatchGeneration[slot];
+    shared.askedAt = 0;
+    shared.told = text;
+    shared.sequence = (shared.sequence + 1) & 0x3fff;
+    cm.sendVariations({ VariationsLink::Text, shared.sequence, text });
+  });
+}
+
+void MainComponent::takeHostVariations(int synth, const VariationsLink::Message& message) {
+  auto& shared = sharedVariations[synth];
+  const int slot = SynthSlot::global(synth, 0);
+  if (message.kind != VariationsLink::Text || message.sequence != shared.sequence
+      || !slotPatches[slot] || shared.generation != slotPatchGeneration[slot])
+    return;
+  const bool answer = std::exchange(shared.askedAt, 0u) != 0;
+  if (answer && message.text.isEmpty())
+    return;   // it has none: ours, if there are any, go to it
+
+  PatchVariations incoming;
+  if (message.text.isNotEmpty() && !varFromText(incoming, juce::StringArray::fromLines(message.text)))
+    return;
+  variations[slot] = std::move(incoming);
+  const auto& excluded = variations[slot].mutationExcluded;
+  for (int section = 0; section <= 1; ++section)
+    for (const auto& module : slotPatches[slot]->getContainer(section).getModules())
+      module->setExcludedFromMutation(std::find(excluded.begin(), excluded.end(),
+                                                std::make_pair(section, module->getContainerIndex())) != excluded.end());
+  collectMutationExclusions(slot);
+  shared.told = varToText(variations[slot]);
+  markExtrasDirty(slot);
+  if (slot == activeSlot) {
+    refreshSnapshotUi();
+    resetMorphAB();
+  }
+  canvasFor(slot).repaint();
 }
 
 void MainComponent::flushAllExtras() {

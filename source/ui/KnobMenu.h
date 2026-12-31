@@ -9,12 +9,12 @@
 // after touch and on/off switch.
 //
 // A Micro Modular has three knobs and no pedals, so with one as the synth being edited the list is
-// those three and after touch (it arrives over MIDI); an editor with a panel of its own says how
-// many that one has. Whatever knob the target already has stays in the list, ticked, so an
+// those three and after touch (it arrives over MIDI); AG1TEK has eight, and sets them itself in its
+// own canvas. Whatever knob the target already has stays in the list, ticked, so an
 // assignment made on a G1 can still be seen and changed (issue #111).
 struct KnobMenu
 {
-    static constexpr int kG1Knobs = 18, kMicroKnobs = 3;
+    static constexpr int kG1Knobs = 18;
     inline static int panelKnobs = kG1Knobs;
 
     static void fill(juce::PopupMenu& menu, const Patch* patch, int currentKnob)

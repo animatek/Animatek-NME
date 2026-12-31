@@ -1823,11 +1823,11 @@ void InspectorPanel::setSharedSettings(juce::PropertiesFile* settings)
     }
 }
 
-void InspectorPanel::setMicroModel(bool micro)
+void InspectorPanel::setSynthModel(SynthModel model)
 {
-    if (microModel == micro)
+    if (synthModel == model)
         return;
-    microModel = micro;
+    synthModel = model;
     repaint();
 }
 
@@ -1848,19 +1848,22 @@ void InspectorPanel::paint(juce::Graphics& g)
     if (currentPatch != nullptr && getWidth() >= 170)
     {
         constexpr float mapW = 108.0f;
-        constexpr float mapH = 38.0f;
+        const bool oneRow = synthModel == SynthModel::Ag1tek;
+        const int rows = oneRow ? 1 : 3;
+        const float mapH = oneRow ? 14.0f : 38.0f;
         constexpr float groupGap = 3.0f;
         constexpr float cellW = 12.0f;
         constexpr float groupPad = 3.0f;
-        // The G1: six columns in four groups. The Micro: one column, its three knobs.
-        const std::vector<int> groupColumns = microModel ? std::vector<int>{ 1 }
-                                                         : std::vector<int>{ 2, 2, 1, 1 };
+        // The G1: six columns in four groups. The Micro: one column, its three knobs. AG1TEK: a row of eight.
+        const std::vector<int> groupColumns = oneRow ? std::vector<int>{ 8 }
+                                            : synthModel == SynthModel::Micro ? std::vector<int>{ 1 }
+                                                                              : std::vector<int>{ 2, 2, 1, 1 };
         float groupsW = 0.0f;
         for (int columns : groupColumns)
             groupsW += groupPad * 2.0f + columns * cellW + groupGap;
         groupsW -= groupGap;
         auto map = juce::Rectangle<float>(static_cast<float>(getWidth() - margin) - juce::jmin(mapW, groupsW),
-                                          static_cast<float>(margin), mapW, mapH);
+                                          static_cast<float>(margin) + (38.0f - mapH) * 0.5f, mapW, mapH);
         float x = map.getX();
         int knobColumn = 0;
 
@@ -1875,9 +1878,9 @@ void InspectorPanel::paint(juce::Graphics& g)
 
             for (int col = 0; col < columns; ++col, ++knobColumn)
             {
-                for (int row = 0; row < 3; ++row)
+                for (int row = 0; row < rows; ++row)
                 {
-                    const int knob = knobColumn * 3 + row;
+                    const int knob = knobColumn * rows + row;
                     const bool assigned = currentPatch->knobAssignments[static_cast<size_t>(knob)].assigned;
                     const float cx = group.getX() + groupPad + cellW * (static_cast<float>(col) + 0.5f);
                     const float cy = group.getY() + 7.0f + static_cast<float>(row) * 12.0f;
@@ -1922,8 +1925,14 @@ void InspectorPanel::paint(juce::Graphics& g)
     {
         g.setColour(theme.textMuted);
         g.setFont(AppTheme::uiFont(11.0f).withStyle("Bold"));
-        g.drawText(microModel ? "KNOB PANEL - MICRO" : "KNOB PANEL", margin + 2, margin, getWidth() - margin * 2 - (microModel ? 44 : 116), 38,
-                   juce::Justification::centredLeft, true);
+        auto label = juce::Rectangle<int>(margin + 2, margin, getWidth() - margin * 2 - (synthModel == SynthModel::Micro ? 44 : 116), 38);
+        if (synthModel == SynthModel::Ag1tek)   // its row takes the width: the name goes on a second line
+        {
+            g.drawText("KNOB PANEL", label.removeFromTop(19), juce::Justification::bottomLeft, true);
+            g.drawText("AG1TEK", label, juce::Justification::topLeft, true);
+        }
+        else
+            g.drawText(synthModel == SynthModel::Micro ? "KNOB PANEL - MICRO" : "KNOB PANEL", label, juce::Justification::centredLeft, true);
     }
 
     // The Module block: a heading with the module's type in the accent, then its facts. Not drawn

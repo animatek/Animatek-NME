@@ -14,5 +14,6 @@ TEST_CASE("the status bar says where the editor is connected")
 {
     CHECK(SynthLink::describe(true, "UM-ONE") == "Real G1 (UM-ONE)");
     CHECK(SynthLink::describe(true, "G1Emu 2") == "G1-Emu (G1Emu 2)");
+    CHECK(SynthLink::describe(true, "AG1TEK (direct link)") == "AG1TEK (direct link)");
     CHECK(SynthLink::describe(false, "UM-ONE") == "Not connected");
 }

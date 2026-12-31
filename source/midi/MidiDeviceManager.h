@@ -3,6 +3,7 @@
 #include <juce_audio_devices/juce_audio_devices.h>
 #include "NmProtocol.h"
 #include "DirectLink.h"
+#include "VariationsLink.h"
 #include <atomic>
 #include <memory>
 
@@ -23,6 +24,12 @@ public:
     bool isConnected() const { return (midiInput != nullptr && midiOutput != nullptr) || link.isOpen(); }
     // Connected to G1-Emu over its direct link rather than through MIDI ports.
     bool isDirectLink() const { return link.isOpen(); }
+
+    // The other end is AG1TEK, which keeps the patch's variations as this editor does.
+    bool isVariationsHost() const { return link.isOpen() && VariationsLink::isHost(link.name()); }
+    void sendVariations(const VariationsLink::Message& m) { if (isVariationsHost()) link.send(VariationsLink::encode(m)); }
+    // Called on the message thread, in order with the SysEx around it.
+    void setVariationsCallback(std::function<void(const VariationsLink::Message&)> cb) { variationsCallback = std::move(cb); }
 
     // Send raw SysEx data
     void sendSysEx(const std::vector<uint8_t>& data);
@@ -53,6 +60,7 @@ private:
     juce::String inputId, outputId, inputName, outputName;
     juce::MidiDeviceListConnection deviceListConnection;
     std::function<void(const juce::String&)> portsGoneCallback;
+    std::function<void(const VariationsLink::Message&)> variationsCallback;
     std::shared_ptr<std::atomic<bool>> alive { std::make_shared<std::atomic<bool>>(true) };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiDeviceManager)

@@ -26,7 +26,8 @@ enum class SynthModel
     Unknown  = -1,
     Keyboard = 0,
     Rack     = 1,
-    Micro    = 2
+    Micro    = 2,
+    Ag1tek   = 3    // no device byte: AG1TEK runs the Micro's OS and is told by its link's greeting
 };
 
 struct IAmMessage
@@ -46,8 +47,17 @@ struct IAmMessage
     }
     static const char* modelName(SynthModel m)
     {
-        return m == SynthModel::Keyboard ? "Keyboard" : m == SynthModel::Rack ? "Rack" : m == SynthModel::Micro ? "Micro" : "Unknown";
+        return m == SynthModel::Keyboard ? "Keyboard" : m == SynthModel::Rack ? "Rack" : m == SynthModel::Micro ? "Micro"
+             : m == SynthModel::Ag1tek ? "AG1TEK" : "Unknown";
     }
+
+    // How many knobs its panel has.
+    static constexpr int knobsOf(SynthModel m)
+    {
+        return m == SynthModel::Micro ? 3 : m == SynthModel::Ag1tek ? 8 : 18;
+    }
+    // One slot and one bank, not the rack's four and nine.
+    static constexpr bool hasOneSlot(SynthModel m) { return m == SynthModel::Micro || m == SynthModel::Ag1tek; }
 
     std::vector<uint8_t> encode() const;
     static IAmMessage decode(const uint8_t* data, size_t length);

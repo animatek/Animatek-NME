@@ -19,6 +19,18 @@ TEST_CASE("IAm: the device byte says which Nord Modular answered")
     CHECK(std::string(IAmMessage::modelName(iamWithDevice(2).model())) == "Micro");
 }
 
+TEST_CASE("each model has its own panel, and the Micro's OS has one slot")
+{
+    CHECK(IAmMessage::knobsOf(SynthModel::Rack) == 18);
+    CHECK(IAmMessage::knobsOf(SynthModel::Unknown) == 18);
+    CHECK(IAmMessage::knobsOf(SynthModel::Micro) == 3);
+    CHECK(IAmMessage::knobsOf(SynthModel::Ag1tek) == 8);
+    CHECK(IAmMessage::hasOneSlot(SynthModel::Micro));
+    CHECK(IAmMessage::hasOneSlot(SynthModel::Ag1tek));
+    CHECK_FALSE(IAmMessage::hasOneSlot(SynthModel::Rack));
+    CHECK(iamWithDevice(3).model() == SynthModel::Unknown);   // AG1TEK is not a device byte
+}
+
 TEST_CASE("IAm: the editor's own greeting and a short one name no model")
 {
     IAmMessage mine;   // sender 0, what the editor sends

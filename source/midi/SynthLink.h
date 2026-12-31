@@ -10,7 +10,7 @@ namespace SynthLink
     inline bool isEmulatorPort (const juce::String& portName)
     {
         const auto n = portName.toLowerCase().removeCharacters (" -_");
-        return n.contains ("g1emu");
+        return n.contains ("g1emu") || n.startsWith ("ag1tek");
     }
 
     // "Real G1 (UM-ONE)", "G1-Emu (G1Emu 2)", or "Not connected" without a port.
@@ -18,6 +18,8 @@ namespace SynthLink
     {
         if (! connected)
             return "Not connected";
+        if (portName.startsWith ("AG1TEK"))   // the plugin with this same canvas in it: its name says it
+            return portName;
         const auto kind = isEmulatorPort (portName) ? "G1-Emu" : "Real G1";
         return portName.isEmpty() ? juce::String (kind) : juce::String (kind) + " (" + portName + ")";
     }
