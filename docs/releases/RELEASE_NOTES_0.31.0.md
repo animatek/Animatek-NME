@@ -2,7 +2,7 @@
 
 ## AG1TEK
 
-AG1TEK is a new plugin, in private beta: one Nord Modular patch on a track of your DAW. Press its NME button
+AG1TEK is a new plugin, in beta: one Nord Modular patch on a track of your DAW. Press its NME button
 and NME connects to it like to any other synth. You edit the patch in NME, and it plays in your DAW.
 
 - **It has its own name and its eight knobs** in the knob panel and in every control's Knob menu.
